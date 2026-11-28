@@ -4856,7 +4856,11 @@ const OKV = t => `<span>○ ${t}</span>`, NGV = t => `<span class="ng">× ${t}</
 const ROWS = ['up', 'mid', 'low'];
 const rowsOf = (reel, P, name) => [...new Set(reach(reel, P, name, ROWS).map(o => o.r))];
 const line = (a, b) => a === b || (a === 'up' && b === 'low') || (a === 'low' && b === 'up');
-const robust = (first, second) => first.length > 0 && first.every(a => second.some(b => line(a, b)));
+// 先に止まるリールの段の候補ごとに、後のリールで揃えられるか：'ok'＝どの段でも揃う／'some'＝止まり方によっては揃わない／'ng'＝必ず揃わない
+const status = (first, second) => {
+  const hit = first.filter(a => second.some(b => line(a, b))).length;
+  return hit === 0 ? 'ng' : hit === first.length ? 'ok' : 'some';
+};
 // 左第1停止の止まり方（中段番号ごと）：6＝白7上段（本人説明：スイカでも白7は上段、スイカは中段）、7＝白7中段（中段白7はBIG確定目、REGは下段）、8＝白7下段、9＝白7枠下（白7に届かない）
 const LFIRST = { 6: { suika: ['mid'], big: ['up'], reg: ['up'] }, 7: { suika: ['mid', 'low'], big: ['mid'], reg: ['low'] },
   8: { suika: ['mid', 'low'], big: ['low'], reg: ['low'] }, 9: { suika: ['low'], big: [], reg: [] } };
@@ -4867,19 +4871,22 @@ function judge(order, L, R) {
     let rr = rowsOf('right', R, SY[k][1]);
     // 右第1停止の⑧スイカ中段はハズレかスイカ重複BIG（本人説明）。スイカ単独のときの右のスイカは上段か下段（角）
     if (order === 'RL' && k === 'suika') rr = rr.filter(r => r !== 'mid');
-    j[k] = order === 'LR' ? robust(LFIRST[L][k], rr) : robust(rr, rowsOf('left', L, SY[k][0]));
+    j[k] = order === 'LR' ? status(LFIRST[L][k], rr) : status(rr, rowsOf('left', L, SY[k][0]));
   }
-  j.cherry = reach('left', L, 'cherry', ['up', 'low']).length > 0;   // 左のチェリーは12番・2番
+  j.cherry = reach('left', L, 'cherry', ['up', 'low']).length > 0 ? 'ok' : 'ng';   // 左のチェリーは12番・2番
   return j;
 }
 const ROLE = { suika: 'スイカ', big: 'BIG', reg: 'REG', cherry: 'チェリー' };
 const verdict = order => (L, R) => {
   const j = judge(order, L, R), daky = order === 'RL' && R === 6;   // 右→左の⑧枠上は白BARに届かない（次G告知時のREGは分からなくなる）
-  const miss = Object.keys(ROLE).filter(k => !j[k]).map(k => ROLE[k]);
-  if (!miss.length) return OKV('スイカ・BIG・REG・チェリーに全部届く');
-  // 右⑧枠上で取りこぼすのがREGだけのとき（狙いどおり）は○。ほかも取りこぼすときはREGも含めて×
-  if (daky && miss.length === 1 && miss[0] === 'REG') return OKV('スイカ・BIG・チェリーに届く。白BARには届かないので、次G告知時のREGは分からない');
-  return NGV(`${miss.join('・')}を取りこぼす`);
+  const ng = Object.keys(ROLE).filter(k => j[k] === 'ng').map(k => ROLE[k]);
+  const some = Object.keys(ROLE).filter(k => j[k] === 'some').map(k => ROLE[k]);
+  const who = order === 'RL' ? '右' : '左';   // 先に止まるリール
+  if (!ng.length && !some.length) return OKV('スイカ・BIG・REG・チェリーに全部届く');
+  // 右⑧枠上で取りこぼすのがREGだけのとき（狙いどおり）は○
+  if (daky && ng.length === 1 && ng[0] === 'REG' && !some.length) return OKV('スイカ・BIG・チェリーに届く。白BARには届かないので、次G告知時のREGは分からない');
+  if (!ng.length) return `<span class="ng">△ ${who}の止まり方によっては${some.join('・')}を取りこぼす</span>`;
+  return NGV(`${ng.join('・')}を取りこぼす${some.length ? `。${who}の止まり方によっては${some.join('・')}も取りこぼす` : ''}`);
 };
 
 function drawStatic() {
