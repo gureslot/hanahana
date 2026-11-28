@@ -4864,7 +4864,9 @@ const SY = { suika: ['suika', 'suika'], big: ['white7', 'white7'], reg: ['white7
 function judge(order, L, R) {
   const j = {};
   for (const k in SY) {
-    const rr = rowsOf('right', R, SY[k][1]);
+    let rr = rowsOf('right', R, SY[k][1]);
+    // 右第1停止の⑧スイカ中段はハズレかスイカ重複BIG（本人説明）。スイカ単独のときの右のスイカは上段か下段（角）
+    if (order === 'RL' && k === 'suika') rr = rr.filter(r => r !== 'mid');
     j[k] = order === 'LR' ? robust(LFIRST[L][k], rr) : robust(rr, rowsOf('left', L, SY[k][0]));
   }
   j.cherry = reach('left', L, 'cherry', ['up', 'low']).length > 0;   // 左のチェリーは12番・2番
