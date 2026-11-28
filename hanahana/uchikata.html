@@ -2933,7 +2933,7 @@ footer { border-top: 1px solid var(--border); padding: 26px 24px; text-align: ce
     </section>
     <section class="hs-step">
       <div class="hs-head"><span class="hs-no">3</span><h2 class="hs-title">左　白7を中段にビタ押し</h2></div>
-      <div class="hs-list" data-fig="rl3"></div>
+      <div data-mv="rl-l"></div>
     </section>
     <h3 class="hs-sub2">止まり方と成立役　右第1停止</h3>
     <div class="hs-list" data-fig="rf"></div>
@@ -2943,7 +2943,7 @@ footer { border-top: 1px solid var(--border); padding: 26px 24px; text-align: ce
   <div data-mode="LR" style="display:none">
     <section class="hs-step">
       <div class="hs-head"><span class="hs-no">2</span><h2 class="hs-title">左　白7を中段にビタ押し</h2></div>
-      <div class="hs-list" data-fig="lr2"></div>
+      <div data-mv="lr-l"></div>
     </section>
     <section class="hs-step">
       <div class="hs-head"><span class="hs-no">3</span><h2 class="hs-title">右　⑧スイカが上段か中段の位置で押す<small>目押しはしない。完全攻略</small></h2></div>
@@ -2985,7 +2985,7 @@ footer { border-top: 1px solid var(--border); padding: 26px 24px; text-align: ce
   <ul>
     <li>⑧スイカ＝左の8番（白7の1つ上）と右の8番（白7の3つ下）のスイカ</li>
     <li>1の図は、リールを回す前に止まっている出目。3リールは同時に同じ速さで回り始めるので、止まっている左右の⑧スイカの位置関係が、そのまま次ゲームの傾きになる</li>
-    <li>右の回せるリールの明るいコマ＝押した瞬間に中段にあれば成功する位置。数字は余裕コマ数。左は白7中段ビタで押す計算</li>
+    <li>回せるリールの明るいコマ＝枠内に入るコマ。赤い囲みと数字＝押した瞬間に中段にあれば成功する位置と、その余裕コマ数</li>
     <li>右→左は、次G告知時のREGを妥協してスイカ・BIGに届く位置（⑧スイカが枠上〜下段）。左→右は、スイカ・BIG・REGに全部届く位置（⑧スイカが上段・中段）</li>
     <li>目押し難易度＝右・中もリズム押しの余裕コマ数で数える。右→左は右⑧枠上・左白7中段の狙い方（中は白7枠上付近の3コマ）、左→右は完全攻略の狙い方（中は2コマ）</li>
     <li>リール配列からの計算値（スベリ最大4コマ、5ライン）。左第1停止の中段白7はBIG確定目で、REGのときは中段に止まらない（本人説明）</li>
@@ -4792,8 +4792,6 @@ const blank = () => `<div class="hs-col blank" style="height:75px"></div>`;
 const item = (cols, cap) => `<div class="hs-item"><div class="hs-win">${cols}</div><div class="hs-cap">${cap}</div></div>`;
 // ⑧スイカ以外を暗く
 const col8 = (reel, X) => `<div class="hs-col">${[1, 0, -1].map(o => `<img class="${wrap(X + o) === 8 ? '' : 'dim'}" src="${IMG[sym(reel, X + o)]}" alt="">`).join('')}</div>`;
-// 左の狙う図：中段に白7だけ
-const aimL = `<div class="hs-col aim"><div style="height:25px;background:#1c1c1c"></div><img src="${IMG.white7}" alt=""><div style="height:25px;background:#1c1c1c"></div></div>`;
 
 /* ─── 回せるリール1本 ─── */
 function makeViewer(host, o) {
@@ -4814,7 +4812,7 @@ function makeViewer(host, o) {
   const track = document.createElement('div'); track.className = 'mv-track'; host.appendChild(track);
   for (let i = 0; i < NN * 3; i++) {
     const n = wr(NN - (i % NN));
-    track.insertAdjacentHTML('beforeend', `<div class="mv-cell${o.ok(n) ? '' : ' ng'}"><img src="${IMG[sym(o.reel, n)]}" alt=""></div>`);
+    track.insertAdjacentHTML('beforeend', `<div class="mv-cell${(o.lit ? o.lit(n) : o.ok(n)) ? '' : ' ng'}"><img src="${IMG[sym(o.reel, n)]}" alt=""></div>`);
   }
   // 連続する区間ごとに、余裕の囲み
   const ok = []; for (let p = 1; p <= NN; p++) ok[p] = !!o.ok(p);
@@ -4834,6 +4832,7 @@ function makeViewer(host, o) {
   for (const off of o.marks) host.insertAdjacentHTML('beforeend', `<div class="mv-mark" style="top:${(MID - off) * H}px"></div>`);
   let vd = host.nextElementSibling;
   if (!vd || !vd.classList.contains('mv-verdict')) { vd = document.createElement('div'); vd.className = 'mv-verdict'; host.after(vd); }
+  const cl = v => o.min == null ? v : Math.min(o.max, Math.max(o.min, v));
   let m = o.start, last = null;
   const P = () => wr(Math.round(m));
   const place = () => {
@@ -4852,10 +4851,10 @@ function makeViewer(host, o) {
   };
   let y0 = null, base = 0, moved = false;
   host.addEventListener('pointerdown', e => { y0 = e.clientY; base = m; moved = false; host.setPointerCapture(e.pointerId); });
-  host.addEventListener('pointermove', e => { if (y0 === null) return; if (Math.abs(e.clientY - y0) > 4) moved = true; if (moved) { m = base + (e.clientY - y0) / H; place(); } });
+  host.addEventListener('pointermove', e => { if (y0 === null) return; if (Math.abs(e.clientY - y0) > 4) moved = true; if (moved) { m = cl(base + (e.clientY - y0) / H); place(); } });
   const end = e => {
     if (y0 === null) return;
-    if (!moved) { const r = host.getBoundingClientRect(); anim(Math.round(m) + (MID - Math.floor((e.clientY - r.top) / H)), 320); }
+    if (!moved) { const r = host.getBoundingClientRect(); anim(cl(Math.round(m) + (MID - Math.floor((e.clientY - r.top) / H))), 320); }
     else anim(Math.round(m), 140);
     y0 = null;
   };
@@ -4889,8 +4888,6 @@ function drawStatic() {
     item(col8('left', 8) + blank() + col8('right', 8), '水平<small>右→左</small>') +
     item(col8('left', 8) + blank() + col8('right', 9), '右下がり<small>右→左</small>') +
     item(col8('left', 8) + blank() + col8('right', 7), '左下がり<small>左→右</small>');
-  ROOT.querySelector('[data-fig="rl3"]').innerHTML = item(aimL + SM + blank(), '白7を中段にビタ押し');
-  ROOT.querySelector('[data-fig="lr2"]').innerHTML = item(aimL + SM + SR, '白7を中段にビタ押し');
   ROOT.querySelector('[data-fig="rf"]').innerHTML =
     item(spin('left') + SM + col('right', 9), 'スイカ角<small><strong>小役確定</strong>（ベル・リプレイ・スイカ）</small>') +
     item(spin('left') + SM + col('right', 8), 'スイカ中段<small>ハズレorスイカ重複BIG</small>');
@@ -4903,8 +4900,14 @@ function drawStatic() {
 }
 
 function viewers() {
+  // 動く範囲は中段6〜9番（左：白7上段〜枠下／右：⑧枠上〜下段）。明るいのは枠内に入るコマ（5〜10番）
+  const R = { min: 6, max: 9, lit: n => n >= 5 && n <= 10 };
+  // 左：白7中段ビタ（中段7番）
+  const left = { ...R, reel: 'left', start: 7, marks: [0], labels: { 7: '白7' }, ok: P => P === 7, verdict: () => '' };
+  mvq('[data-mv="rl-l"]', left);
+  mvq('[data-mv="lr-l"]', left);
   // 右→左：⑧スイカが枠上〜下段（中段6〜9番）ならスイカ・BIGに届く。枠上はREGに届かない（妥協）
-  mvq('[data-mv="rl"]', { reel: 'right', start: 6, marks: [2], labels: { 8: '⑧スイカ' },
+  mvq('[data-mv="rl"]', { ...R, reel: 'right', start: 6, marks: [2], labels: { 8: '⑧スイカ' },
     ok: P => P >= 6 && P <= 9,
     verdict: P => {
       if (P === 6) return OKV('スイカ・BIGに届く。白BARには届かないので、次G告知時のREGは分からない');
@@ -4912,7 +4915,7 @@ function viewers() {
       return NGV(`${missOf(follow('RL', P)).join('・')}を取りこぼす`);
     } });
   // 左→右：⑧スイカが上段・中段（中段7・8番）ならスイカ・BIG・REGに全部届く
-  mvq('[data-mv="lr"]', { reel: 'right', start: 8, marks: [1, 0], labels: { 8: '⑧スイカ' },
+  mvq('[data-mv="lr"]', { ...R, reel: 'right', start: 8, marks: [1, 0], labels: { 8: '⑧スイカ' },
     ok: P => P === 7 || P === 8,
     verdict: P => (P === 7 || P === 8) ? OKV('スイカ・BIG・REGに全部届く') : NGV(`${missOf(follow('LR', P)).join('・')}を取りこぼす`) });
 }
