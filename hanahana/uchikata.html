@@ -2935,7 +2935,7 @@ footer { border-top: 1px solid var(--border); padding: 26px 24px; text-align: ce
 
   <div data-mode="RL">
     <section class="hs-step">
-      <div class="hs-head"><span class="hs-no">2</span><h2 class="hs-title">右　⑧スイカが枠上の位置で押す<small>1コマずらしのタイミングで押す。次G告知時のREGは妥協</small></h2></div>
+      <div class="hs-head"><span class="hs-no">2</span><h2 class="hs-title">右　⑧スイカが枠上の位置で押す<small>1コマずらしのタイミングで押す<br>⑧水平のときは、左の白7を中段にビタ押しするので、右は⑧枠上で押すことになる。白BARに届かないので、次G告知時のREGは分からなくなる</small></h2></div>
     </section>
     <section class="hs-step">
       <div class="hs-head"><span class="hs-no">3</span><h2 class="hs-title">左　白7を中段にビタ押し</h2></div>
@@ -2991,8 +2991,8 @@ footer { border-top: 1px solid var(--border); padding: 26px 24px; text-align: ce
     <li>⑧スイカ＝左の8番（白7の1つ上）と右の8番（白7の3つ下）のスイカ</li>
     <li>1の図は、リールを回す前に止まっている出目。3リールは同時に同じ速さで回り始めるので、止まっている左右の⑧スイカの位置関係が、そのまま次ゲームの傾きになる</li>
     <li>回せるリールの明るいコマ＝取りこぼさない位置で押したときに枠内に入るコマ。赤い囲みと数字＝押した瞬間に中段にあれば取りこぼさない位置と、その余裕コマ数</li>
-    <li>右→左は、次G告知時のREGを妥協してスイカ・BIG・チェリーに届く位置（右⑧スイカが枠上〜下段、左白7が中段）。左→右は、スイカ・BIG・REG・チェリーに全部届く位置（左白7が中段・下段、右⑧スイカが上段・中段）。左白7を上段で押すとチェリーに届かない</li>
-    <li>目押し難易度＝リズム押しも余裕コマ数で数える。右→左はREG妥協の狙い方（右4・左1・中2）、左→右は完全攻略の狙い方（左2・右2・中3）。中は白7枠上付近で、左右がそれぞれの範囲のどこに止まっても届くコマ数</li>
+    <li>右→左は、スイカ・BIG・チェリーに届く位置（⑧枠上では次G告知時のREGは分からなくなる）（右⑧スイカが枠上〜下段、左白7が中段）。左→右は、スイカ・BIG・REG・チェリーに全部届く位置（左白7が中段・下段、右⑧スイカが上段・中段）。左白7を上段で押すとチェリーに届かない</li>
+    <li>目押し難易度＝リズム押しも余裕コマ数で数える。右→左は右4・左1・中2、左→右は完全攻略で左2・右2・中3。中は白7枠上付近で、左右がそれぞれの範囲のどこに止まっても届くコマ数</li>
     <li>リール配列からの計算値（スベリ最大4コマ、5ライン）。左第1停止の中段白7はBIG確定目で、REGのときは中段に止まらない（本人説明）</li>
   </ul>
 </details>
@@ -4872,7 +4872,7 @@ function judge(order, L, R) {
 }
 const ROLE = { suika: 'スイカ', big: 'BIG', reg: 'REG', cherry: 'チェリー' };
 const verdict = order => (L, R) => {
-  const j = judge(order, L, R), daky = order === 'RL' && R === 6;   // 右→左の⑧枠上はREGを妥協
+  const j = judge(order, L, R), daky = order === 'RL' && R === 6;   // 右→左の⑧枠上は白BARに届かない（次G告知時のREGは分からなくなる）
   const miss = Object.keys(ROLE).filter(k => !j[k] && !(daky && k === 'reg')).map(k => ROLE[k]);
   if (miss.length) return NGV(`${miss.join('・')}を取りこぼす`);
   return daky ? OKV('スイカ・BIG・チェリーに届く。白BARには届かないので、次G告知時のREGは分からない') : OKV('スイカ・BIG・REG・チェリーに全部届く');
@@ -4933,7 +4933,7 @@ document.fonts ? document.fonts.ready.then(init) : init();
 
 /* ─── 目押し難易度（押す順のフロー・点数・ゲージ） ─── */
 (function () {
-  const FLOWS = [{"label": "右→左（REG妥協）", "nodes": [["右", 4, "⑧枠上〜下段"], ["左", 1, "白7中段ビタ"], ["中", 2, "白7枠上付近"]]}, {"label": "左→右（完全攻略）", "nodes": [["左", 2, "白7中段・下段"], ["右", 2, "⑧上中段"], ["中", 3, "白7枠上付近"]]}];
+  const FLOWS = [{"label": "右→左（REG不明）", "nodes": [["右", 4, "⑧枠上〜下段"], ["左", 1, "白7中段ビタ"], ["中", 2, "白7枠上付近"]]}, {"label": "左→右（完全攻略）", "nodes": [["左", 2, "白7中段・下段"], ["右", 2, "⑧上中段"], ["中", 3, "白7枠上付近"]]}];
   const root = ROOT.querySelector('[data-droot="0"]') || document;
   const unit = w => Math.log2(21 / w) / Math.log2(21);
   // 狙う場所が複数あるリールは、ボタンを縦に並べて選ぶ
