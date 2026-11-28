@@ -4875,9 +4875,11 @@ function judge(order, L, R) {
 const ROLE = { suika: 'スイカ', big: 'BIG', reg: 'REG', cherry: 'チェリー' };
 const verdict = order => (L, R) => {
   const j = judge(order, L, R), daky = order === 'RL' && R === 6;   // 右→左の⑧枠上は白BARに届かない（次G告知時のREGは分からなくなる）
-  const miss = Object.keys(ROLE).filter(k => !j[k] && !(daky && k === 'reg')).map(k => ROLE[k]);
-  if (miss.length) return NGV(`${miss.join('・')}を取りこぼす`);
-  return daky ? OKV('スイカ・BIG・チェリーに届く。白BARには届かないので、次G告知時のREGは分からない') : OKV('スイカ・BIG・REG・チェリーに全部届く');
+  const miss = Object.keys(ROLE).filter(k => !j[k]).map(k => ROLE[k]);
+  if (!miss.length) return OKV('スイカ・BIG・REG・チェリーに全部届く');
+  // 右⑧枠上で取りこぼすのがREGだけのとき（狙いどおり）は○。ほかも取りこぼすときはREGも含めて×
+  if (daky && miss.length === 1 && miss[0] === 'REG') return OKV('スイカ・BIG・チェリーに届く。白BARには届かないので、次G告知時のREGは分からない');
+  return NGV(`${miss.join('・')}を取りこぼす`);
 };
 
 function drawStatic() {
