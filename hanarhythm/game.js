@@ -1,0 +1,2363 @@
+"use strict";
+(() => {
+  var __defProp = Object.defineProperty;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+  // src/chart.ts
+  var BPM = 140;
+  var BEAT = 60 / BPM;
+  var BAR = 4;
+  var LEAD = 2;
+  var ch = (root, ...tones) => ({ root, tones });
+  var C = {
+    F: ch(41, 57, 60, 65, 69),
+    Dm: ch(38, 57, 62, 65, 69),
+    Gm: ch(43, 58, 62, 65, 70),
+    C7: ch(36, 58, 60, 64, 70),
+    Bb: ch(46, 58, 62, 65, 70),
+    Cc: ch(36, 60, 64, 67, 72),
+    Am: ch(45, 57, 60, 64, 69),
+    Fj: ch(41, 57, 60, 64, 67),
+    Gm9: ch(43, 58, 62, 65, 69),
+    C9: ch(36, 58, 62, 64, 69),
+    D7: ch(38, 60, 66, 69, 74),
+    Bbm: ch(46, 58, 61, 65, 70),
+    G: ch(43, 59, 62, 67, 71),
+    Em: ch(40, 59, 64, 67, 71),
+    Am2: ch(45, 60, 64, 69, 72),
+    D7b: ch(38, 60, 66, 69, 72)
+  };
+  function remix() {
+    const c2 = { file: "remix", notes: [], scenes: [], marks: [], phrases: [], end: 0, finale: 0 };
+    let at2 = 8;
+    const scene = (game, bars, i = 0, fast = false) => c2.scenes.push({ game, from: c2.scenes.length ? at2 : -99, to: at2 + bars * BAR, bar: i, fast });
+    const mark = (game, kind, b, n = 0) => c2.marks.push({ game, kind, beat: at2 + b, n });
+    const say = (game, len, calls, taps) => {
+      const p = { game, from: at2, to: at2 + len, calls: calls.map(([b, m]) => ({ b: at2 + b, m })), taps: taps.map((t) => at2 + t[1]), you: [], first: !c2.phrases.some((q) => q.game === game) };
+      for (const [cue, tap, snd2] of taps) c2.notes.push({ id: c2.notes.length, game, cue: at2 + cue, tap: at2 + tap, snd: snd2 });
+      for (const t of p.taps) {
+        const l = p.you[p.you.length - 1];
+        if (l && !p.calls.some((q) => q.b > l[1] && q.b < t)) l[1] = t;
+        else p.you.push([t, t]);
+      }
+      for (const y of p.you) {
+        const before = p.calls.filter((q) => q.b < y[0]).pop();
+        y[0] = Math.max(y[0] - 0.75, before ? before.b + 0.2 : -99);
+        y[1] += 0.4;
+      }
+      c2.phrases.push(p);
+      at2 += len;
+    };
+    const echo = (game, half, r, call, ans, snd2, hai2 = -1) => {
+      if (hai2 >= 0) mark(game, "hai", hai2);
+      say(game, half * 2, r.map((b, i) => [b, call[i]]), r.map((b, i) => [b, b + half, `${snd2}:${ans[i]}`]));
+    };
+    scene("coco", 8);
+    echo("coco", 4, [0, 1, 2], [72, 72, 77], [77, 77, 81], "boin", 3);
+    echo("coco", 4, [0, 1, 1.5, 2], [74, 70, 74, 77], [76, 72, 76, 79], "boin", 3);
+    echo("coco", 4, [0, 0.5, 1, 2], [76, 76, 72, 76], [74, 74, 77, 81], "boin", 3);
+    echo("coco", 4, [0, 0.5, 1.5, 2], [77, 77, 74, 70], [76, 79, 76, 84], "boin", 3);
+    const relay = (len, st, ch2, rev, extra = [], from = 0) => {
+      const k = [], tp = [], tn = C[ch2].tones;
+      for (let b = from; b < from + (extra.length ? 2 : len) && b < len; b += st * 4) {
+        for (let i = 0; i < 3; i++) {
+          const x = b + (rev ? i + 1 : i) * st;
+          k.push([x, tn[rev ? 3 - i : i] + 12]);
+          mark("crown", "kn", x, rev ? i + 1 : 3 - i);
+        }
+        const y = b + (rev ? 0 : 3 * st);
+        tp.push([y - 0.5, y, `stab:${ch2}`]);
+      }
+      for (const [b, q] of extra) {
+        tp.push([b - 0.5, b, `stab:${q}`]);
+        for (const i of [1, 2, 3]) mark("crown", "kn", b, i);
+      }
+      say("crown", len, k, tp);
+    };
+    scene("crown", 8);
+    relay(4, 1, "Bb", false);
+    relay(4, 1, "Cc", false);
+    relay(4, 0.5, "Am", false);
+    mark("crown", "call", 2, 0);
+    mark("crown", "call", 3, 1);
+    relay(2, 0.5, "Dm", false);
+    at2 += 2;
+    relay(4, 1, "Gm", true);
+    relay(4, 1, "C7", true);
+    relay(4, 0.5, "F", true);
+    relay(4, 0.5, "C7", true, [[2, "C7"], [3, "C7"]]);
+    const talk = (len, ne, ans, m) => {
+      ne.forEach((b, i) => mark("phone", "ne", b, i));
+      say("phone", len, ne.map((b, i) => [b, 69 + i * 2]), ans.map((b, i) => [ne[i], b, `hai:${m[i]}`]));
+    };
+    scene("phone", 8);
+    talk(2, [0], [1], [69]);
+    talk(2, [0], [1], [74]);
+    talk(2, [0, 0.5], [1, 1.5], [67, 70]);
+    talk(2, [0], [1], [72]);
+    talk(2, [0], [1], [69]);
+    talk(2, [0, 0.5], [1, 1.5], [72, 76]);
+    talk(2, [0, 0.5], [1, 1.5], [74, 72]);
+    talk(2, [0, 0.5], [1, 1.5], [69, 66]);
+    talk(4, [0, 1, 1.5], [2, 3, 3.5], [70, 74, 70]);
+    talk(4, [0, 0.5, 1], [2, 2.5, 3], [70, 72, 76]);
+    talk(4, [0, 0.5, 1, 1.5], [2, 2.5, 3, 3.5], [69, 72, 76, 72]);
+    [0, 0.5, 1, 1.5].forEach((b, i) => mark("phone", "syl", b, i));
+    talk(4, [2], [3], [74]);
+    const burn = (len, wait2, ch2, count) => {
+      for (let i = 0; i < count; i++) mark("phoenix", "cnt", i, 3 - i);
+      say("phoenix", len, [[0, 0], ...Array.from({ length: Math.max(0, count - 1) }, (_, i) => [i + 1, 0])], [[0, wait2, `baan:${ch2}`]]);
+    };
+    scene("phoenix", 8);
+    burn(4, 3, "Gm", 3);
+    burn(4, 3, "Am", 3);
+    burn(4, 3, "Bb", 0);
+    burn(2, 1, "Bb", 0);
+    burn(2, 1, "Bbm", 0);
+    burn(6, 4, "Gm", 0);
+    burn(2, 1, "Am", 0);
+    burn(2, 1, "Bb", 0);
+    burn(2, 1, "Bbm", 0);
+    burn(4, 3, "C7", 0);
+    for (const i of [0, 1]) {
+      scene("coco", 1, i, true);
+      if (i) echo("coco", 2, [0, 0.5, 1], [77, 77, 81], [81, 81, 84], "boin");
+      else echo("coco", 2, [0, 0.5], [72, 77], [77, 81], "boin");
+      scene("crown", 1, i, true);
+      relay(4, 0.5, "Dm", false);
+      scene("phone", 1, i, true);
+      if (i) talk(4, [0, 0.5, 1, 1.5], [2, 2.5, 3, 3.5], [70, 72, 76, 79]);
+      else {
+        talk(2, [0, 0.5], [1, 1.5], [70, 72]);
+        talk(2, [0, 0.5], [1, 1.5], [72, 76]);
+      }
+      scene("phoenix", 1, i, true);
+      if (i) burn(4, 3, "C7", 0);
+      else {
+        burn(2, 1, "Bb", 0);
+        burn(2, 1, "C7", 0);
+      }
+    }
+    scene("all", 8);
+    echo("all", 4, [0, 1, 2], [71, 71, 74], [74, 74, 79], "joy", 3);
+    echo("all", 4, [0, 0.5, 1, 2], [76, 76, 71, 76], [76, 79, 76, 83], "joy", 3);
+    echo("all", 4, [0, 1, 1.5, 2, 2.5], [72, 69, 72, 76, 72], [76, 72, 76, 81, 84], "joy", 3);
+    echo("all", 4, [0, 0.5, 1, 1.5, 2, 2.5], [78, 78, 74, 74, 78, 81], [78, 81, 78, 81, 84, 86], "joy", 3);
+    c2.finale = at2;
+    c2.scenes.push({ game: "end", from: at2, to: 9999, bar: 0, fast: false });
+    c2.notes.push({ id: c2.notes.length, game: "end", cue: at2 + 6, tap: at2 + 7, snd: "boin:79" });
+    c2.end = at2 + 12;
+    return c2;
+  }
+  var REMIX = remix();
+
+  // src/synth.ts
+  var hz = (m) => 440 * 2 ** ((m - 69) / 12);
+  function rng(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = s + 1831565813 | 0;
+      let t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var TAU = Math.PI * 2;
+  var make = (sr, sec, f) => {
+    const n = Math.floor(sr * sec), b = new Float32Array(n), fade = Math.min(n, Math.floor(sr * 0.01));
+    for (let i = 0; i < n; i++) b[i] = f(i / sr, i) * Math.min(1, (n - i) / fade);
+    return b;
+  };
+  function pan(sr, midi, sec = 1.1) {
+    const f = hz(midi), P = [[1, 1, 3.2], [2, 0.62, 4.4], [2.006, 0.3, 4], [3.01, 0.26, 7], [4.07, 0.16, 11], [5.4, 0.07, 18]];
+    return make(sr, sec, (t) => {
+      const bend = 1 + 0.012 * Math.exp(-t * 45);
+      let s = 0;
+      for (const [r, a, d] of P) if (f * r < sr / 2.2) s += a * Math.exp(-t * d) * Math.sin(TAU * f * r * bend * t);
+      return s * Math.min(1, t * 500) * 0.42;
+    });
+  }
+  function pop(sr, midi) {
+    const f = hz(midi), r = rng(midi);
+    let ph = 0, lp = 0;
+    return make(sr, 0.32, (t) => {
+      ph += TAU * f * (1 - 0.45 * Math.exp(-t * 60)) / sr;
+      lp += 0.35 * (r() * 2 - 1 - lp);
+      return (Math.sin(ph) * Math.exp(-t * 13) + 0.35 * Math.sin(ph * 2) * Math.exp(-t * 24)) * 0.7 * Math.min(1, t * 900) + lp * Math.exp(-t * 160) * 0.8;
+    });
+  }
+  function slap(sr) {
+    const r = rng(9);
+    let a = 0;
+    return make(sr, 0.12, (t) => {
+      a += 0.45 * (r() * 2 - 1 - a);
+      return a * Math.exp(-t * 55) * 0.8 + Math.sin(TAU * 190 * t) * Math.exp(-t * 40) * 0.3;
+    });
+  }
+  function guitar(sr, midi, sec, seed = 1, bright = 0.5) {
+    const f = hz(midi), N = sr / f, n = Math.floor(N), fr = N - n, d = new Float32Array(n + 2), r = rng(seed + midi * 31);
+    let lp = 0;
+    for (let i = 0; i < d.length; i++) {
+      lp += bright * (r() * 2 - 1 - lp);
+      d[i] = lp;
+    }
+    let p = 0, prev = 0;
+    return make(sr, sec, (t) => {
+      const i1 = (p + 1) % d.length, x = d[p] * fr + d[i1] * (1 - fr);
+      const y = 0.5 * (x + prev) * 0.9965;
+      prev = x;
+      d[p] = y;
+      p = i1;
+      return y * Math.min(1, (sec - t) * 25) * 1.3;
+    });
+  }
+  function kick(sr) {
+    return make(sr, 0.24, (t) => Math.sin(TAU * (48 * t + 60 * (1 - Math.exp(-t * 34)) / 34)) * Math.exp(-t * 14) * Math.min(1, t * 600) * 0.95);
+  }
+  function clap(sr, seed = 2) {
+    const r = rng(seed);
+    let a = 0, b = 0;
+    return make(sr, 0.2, (t) => {
+      const x = r() * 2 - 1;
+      a += 0.45 * (x - a);
+      b += 0.1 * (a - b);
+      const e = [0, 0.011, 0.023].reduce((s, d) => s + (t >= d ? Math.exp(-(t - d) * (d === 0.023 ? 26 : 170)) : 0), 0);
+      return (a - b) * e * 0.75;
+    });
+  }
+  function brass(sr, midi, sec) {
+    const f = hz(midi);
+    let l1 = 0, l2 = 0;
+    const ph = [0, 0.3, 0.7];
+    return make(sr, sec, (t) => {
+      let s = 0;
+      [1, 1.004, 0.9965].forEach((d, i) => {
+        ph[i] = (ph[i] + f * d * (1 - 0.03 * Math.exp(-t * 40)) / sr) % 1;
+        s += 2 * ph[i] - 1;
+      });
+      const c2 = Math.min(0.75, TAU * (500 + 3200 * Math.min(1, t * 22) * Math.exp(-t * 2.2)) / sr);
+      l1 += c2 * (s / 3 - l1);
+      l2 += c2 * (l1 - l2);
+      return l2 * Math.min(1, t * 75) * Math.min(1, (sec - t) * 22) * 0.5;
+    });
+  }
+  function cymbal(sr, sec) {
+    const r = rng(77);
+    let l = 0;
+    return make(sr, sec, (t) => {
+      const x = r() * 2 - 1;
+      l += 0.4 * (x - l);
+      return (x - l) * Math.exp(-t * 3.2) * Math.min(1, t * 300) * 0.4;
+    });
+  }
+  var VOW = { a: [820, 1250, 2700], i: [310, 2350, 3100], u: [340, 1250, 2400], e: [520, 1950, 2700], o: [500, 880, 2600], n: [270, 1050, 2300] };
+  function voice(sr, syl, size = 1, buzz = 1) {
+    const sec = Math.max(...syl.map((s) => s.at + s.d)) + 0.05, r = rng(21), st = [[0, 0], [0, 0], [0, 0]];
+    let ph = 0, F = [...VOW[syl[0].v]], nz = 0;
+    return make(sr, sec, (t) => {
+      let k = syl.findIndex((s2) => t < s2.at + s2.d);
+      if (k < 0) k = syl.length - 1;
+      const s = syl[k], x = (t - s.at) / s.d;
+      const tgt = VOW[s.v];
+      F = F.map((f, i) => f + (tgt[i] - f) * Math.min(1, 55 / sr));
+      if (x < 0) return 0;
+      const f0 = hz(s.m + ((s.to ?? s.m) - s.m) * Math.min(1, x)) * (1 + 0.012 * Math.sin(TAU * 6 * t));
+      ph = (ph + f0 / sr) % 1;
+      const gl = (ph < 0.6 ? 2.5 * ph * ph * (1 - ph / 0.6 * 0.66) : 0.3 * (1 - ph)) * 2 - 0.45;
+      nz = r() * 2 - 1;
+      const br = (s.h ?? 0) * Math.max(0, 1 - x * s.d / 0.055), ex = gl * buzz * (1 - br) + nz * (0.05 + br * 0.7);
+      let y = 0;
+      for (let i = 0; i < 3; i++) {
+        const w = TAU * F[i] * size / sr, bw = Math.exp(-Math.PI * (70 + 45 * i) / sr), z = st[i], o = ex * (1 - bw) * 5 + 2 * bw * Math.cos(w) * z[0] - bw * bw * z[1];
+        z[1] = z[0];
+        z[0] = o;
+        y += o * [1, 0.65, 0.3][i];
+      }
+      const env = Math.min(1, x * s.d * 90) * Math.min(1, (1 - x) * s.d * 40);
+      return Math.tanh(y * env * (s.g ?? 1) * 0.75) * 0.6;
+    });
+  }
+  function boing(sr, midi) {
+    let ph = 0;
+    const f = hz(midi - 24);
+    return make(sr, 0.42, (t) => {
+      ph += TAU * f * (1 + 0.9 * Math.exp(-t * 16) + 0.16 * Math.sin(TAU * 13 * t) * Math.exp(-t * 5)) / sr;
+      return (Math.sin(ph) + 0.5 * Math.sin(2 * ph) + 0.22 * Math.sin(3 * ph)) * Math.exp(-t * 8) * Math.min(1, t * 700) * 0.55;
+    });
+  }
+  function agogo(sr, hi) {
+    const f = hi ? 1180 : 790;
+    return make(sr, 0.22, (t) => (Math.sin(TAU * f * t) + 0.6 * Math.sin(TAU * f * 2.41 * t) + 0.3 * Math.sin(TAU * f * 3.9 * t)) * Math.exp(-t * 19) * 0.3);
+  }
+  function surdo(sr, lo) {
+    let ph = 0;
+    return make(sr, 0.5, (t) => {
+      ph += TAU * (lo ? 62 : 84) * (1 + 0.5 * Math.exp(-t * 40)) / sr;
+      return Math.sin(ph) * Math.exp(-t * (lo ? 6 : 10)) * 0.9;
+    });
+  }
+  function vibe(sr, midi, sec) {
+    const f = hz(midi);
+    return make(sr, sec, (t) => (Math.sin(TAU * f * t) * Math.exp(-t * 2.4) + 0.35 * Math.sin(TAU * f * 4 * t) * Math.exp(-t * 9)) * (1 + 0.25 * Math.sin(TAU * 5.5 * t)) * Math.min(1, t * 700) * 0.3);
+  }
+  function organ(sr, midi, sec) {
+    const f = hz(midi);
+    return make(sr, sec, (t) => (Math.sin(TAU * f * t) + 0.6 * Math.sin(TAU * 2 * f * t) + 0.35 * Math.sin(TAU * 3 * f * t)) * Math.min(1, t * 200) * Math.min(1, (sec - t) * 60) * 0.16);
+  }
+  function fall(sr, a, b, sec) {
+    let ph = 0;
+    return make(sr, sec, (t) => {
+      ph += TAU * hz(a + (b - a) * (t / sec) ** 1.4) * (1 + 0.012 * Math.sin(TAU * 7 * t)) / sr;
+      return Math.sin(ph) * Math.min(1, t * 20) * Math.min(1, (sec - t) * 25) * 0.25;
+    });
+  }
+  var sum = (...bs) => {
+    const n = Math.max(...bs.map(([b, , o = 0]) => b.length + o)), out2 = new Float32Array(n);
+    for (const [b, g, o = 0] of bs) for (let i = 0; i < b.length; i++) out2[i + o] += b[i] * g;
+    return out2;
+  };
+
+  // src/taps.ts
+  function tapSound(key, sr) {
+    const [k, v] = key.split(":"), m = Number(v), ms = (x) => Math.round(sr * x);
+    if (k === "boin") return sum([boing(sr, m), 0.75], [pan(sr, m, 0.8), 0.85]);
+    if (k === "joy") return sum([boing(sr, m), 0.5], [pan(sr, m, 0.9), 0.75], [brass(sr, m, 0.3), 0.4], [clap(sr, 3), 0.45]);
+    if (k === "stab") {
+      const t = C[v].tones;
+      return sum([voice(sr, [{ v: "u", at: 0, d: 0.05, m: 76, to: 86 }, { v: "i", at: 0.05, d: 0.07, m: 86, to: 89 }], 1.3), 0.4], ...t.map((x, i) => [guitar(sr, x + 12, 0.13, i + 3, 0.8), 0.42, ms(i * 3e-3)]), ...t.slice(1).map((x) => [organ(sr, x + 12, 0.11), 0.5]));
+    }
+    if (k === "hai") return sum([voice(sr, [{ v: "a", at: 0, d: 0.1, m: m - 12, h: 1 }, { v: "i", at: 0.1, d: 0.09, m: m - 12, to: m - 14 }], 1.12), 0.85], [vibe(sr, m + 12, 0.7), 0.6]);
+    if (k === "baan") {
+      const t = C[v].tones;
+      return sum([cymbal(sr, 0.9), 0.5], [kick(sr), 0.8], ...t.map((x) => [brass(sr, x + 12, 0.62), 0.42]), [brass(sr, t[3] + 24, 0.62), 0.25]);
+    }
+    throw new Error(key);
+  }
+  function missSound(game, sr) {
+    if (game === "crown") return sum([agogo(sr, false), 0.9], [agogo(sr, true), 0.6, Math.round(sr * 0.07)], [agogo(sr, false), 0.5, Math.round(sr * 0.15)]);
+    if (game === "phone") return voice(sr, [{ v: "n", at: 0, d: 0.1, m: 50 }, { v: "a", at: 0.1, d: 0.25, m: 52, to: 64 }], 0.95);
+    if (game === "phoenix") return sum([fall(sr, 98, 108, 0.07), 1], [fall(sr, 100, 106, 0.08), 1, Math.round(sr * 0.12)]);
+    return sum([surdo(sr, false), 0.6], [voice(sr, [{ v: "u", at: 0, d: 0.3, m: 45, to: 52 }], 0.8), 0.7, Math.round(sr * 0.06)]);
+  }
+
+  // src/audio.ts
+  var FILES = ["remix"];
+  var MARK = 0.1;
+  function silentAudio() {
+    const sr = 8e3, n = sr, b = new Uint8Array(44 + n), d = new DataView(b.buffer), w = (o, t) => {
+      for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i);
+    };
+    w(0, "RIFF");
+    d.setUint32(4, 36 + n, true);
+    w(8, "WAVEfmt ");
+    d.setUint32(16, 16, true);
+    d.setUint16(20, 1, true);
+    d.setUint16(22, 1, true);
+    d.setUint32(24, sr, true);
+    d.setUint32(28, sr, true);
+    d.setUint16(32, 1, true);
+    d.setUint16(34, 8, true);
+    w(36, "data");
+    d.setUint32(40, n, true);
+    b.fill(128, 44);
+    const a = new Audio();
+    a.src = URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+    a.loop = true;
+    a.preload = "auto";
+    a.setAttribute("playsinline", "");
+    a.setAttribute("x-webkit-airplay", "deny");
+    a.title = "タタタン";
+    return a;
+  }
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.userAgent.includes("Mac") && navigator.maxTouchPoints > 1;
+  var wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  var Sound = class {
+    constructor() {
+      /** 電話の着信などで音が止められたとき */
+      __publicField(this, "onCut", () => {
+      });
+      __publicField(this, "keep", null);
+      __publicField(this, "ctx", null);
+      __publicField(this, "raw", /* @__PURE__ */ new Map());
+      __publicField(this, "clip", /* @__PURE__ */ new Map());
+      __publicField(this, "fx", /* @__PURE__ */ new Map());
+      __publicField(this, "master");
+      __publicField(this, "music", []);
+      __publicField(this, "gap", -Infinity);
+      __publicField(this, "last", 0);
+      __publicField(this, "t0", 0);
+    }
+    // 拍0の時刻(AudioContextの秒)
+    async fetchAll() {
+      await Promise.all(FILES.map(async (f) => {
+        const r = await fetch(`audio/${f}.mp3?v=${"3e34be86"}`);
+        if (!r.ok) throw new Error(`audio/${f}.mp3: ${r.status}`);
+        this.raw.set(f, await r.arrayBuffer());
+      }));
+    }
+    /** 必ず操作の中から呼ぶ */
+    async open() {
+      if (IOS) {
+        this.keep ??= silentAudio();
+        void this.keep.play().catch(() => {
+        });
+      }
+      if (!this.ctx) {
+        const nav = navigator;
+        try {
+          if (nav.audioSession) nav.audioSession.type = "playback";
+        } catch {
+        }
+        const made = this.ctx = new AudioContext({ latencyHint: "interactive" });
+        made.onstatechange = () => {
+          if (made === this.ctx && made.state !== "running") this.onCut();
+        };
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.8;
+        this.master.connect(this.ctx.destination);
+      }
+      const ctx = this.ctx;
+      void ctx.resume().catch(() => {
+      });
+      if (!this.clip.size) {
+        await Promise.all([...this.raw].map(async ([k, v]) => {
+          const buf = await ctx.decodeAudioData(v);
+          this.clip.set(k, { buf, head: this.findHead(buf) });
+        }));
+        this.raw.clear();
+        const sr = ctx.sampleRate, put = (k, b) => {
+          const a = ctx.createBuffer(1, b.length, sr);
+          a.getChannelData(0).set(b);
+          this.fx.set(k, a);
+        };
+        for (const k of new Set([...REMIX.notes].map((n) => n.snd))) put(k, tapSound(k, sr));
+        for (const g of ["coco", "crown", "phone", "phoenix"]) put(`miss:${g}`, missSound(g, sr));
+        put("slap", slap(sr));
+        put("clap", clap(sr));
+        put("click", pop(sr, 84));
+      }
+      const from = ctx.currentTime;
+      for (let i = 0; i < 30 && !(ctx.state === "running" && ctx.currentTime > from); i++) await wait(50);
+      if (!(ctx.state === "running" && ctx.currentTime > from)) {
+        this.ctx = null;
+        void ctx.close().catch(() => {
+        });
+        throw new Error("音の出口が開きませんでした");
+      }
+    }
+    /** MP3は再生環境ごとに先頭の無音の長さが変わるため、目印の音から本編の頭を割り出す */
+    findHead(b) {
+      const d = b.getChannelData(0), n = Math.min(d.length, Math.floor(b.sampleRate * 0.09));
+      let m = 0, at2 = 0;
+      for (let i = 0; i < n; i++) if (Math.abs(d[i]) > m) {
+        m = Math.abs(d[i]);
+        at2 = i;
+      }
+      return Math.max(0, at2 / b.sampleRate - 44 / 44100 + MARK);
+    }
+    /** なめらかなAudioContextの現在時刻 */
+    now(perf = performance.now()) {
+      const c2 = this.ctx;
+      if (c2.state !== "running") {
+        this.gap = -Infinity;
+        return this.last;
+      }
+      const p = performance.now() / 1e3, g = c2.currentTime - p;
+      if (Math.abs(g - this.gap) > 0.08) this.gap = g;
+      else this.gap += (g - this.gap) * (g > this.gap ? 0.2 : 0.01);
+      this.last = perf / 1e3 + this.gap;
+      return this.last;
+    }
+    /** 出力の遅れ。取れない環境は0(手動で合わせる) */
+    latency() {
+      const c2 = this.ctx;
+      const l = c2.outputLatency || c2.baseLatency || 0;
+      return l > 0 && l < 0.4 ? l : 0;
+    }
+    src(b, gain, at2 = 0, off = 0, rate = 1) {
+      const c2 = this.ctx, s = c2.createBufferSource(), g = c2.createGain();
+      s.buffer = b;
+      s.playbackRate.value = rate;
+      g.gain.value = gain;
+      s.connect(g).connect(this.master);
+      s.start(at2, off);
+      return s;
+    }
+    /** 一時停止と再開。再開は操作の中から呼ぶ */
+    suspend() {
+      this.keep?.pause();
+      void this.ctx?.suspend().catch(() => {
+      });
+    }
+    async resume() {
+      void this.keep?.play().catch(() => {
+      });
+      const c2 = this.ctx;
+      if (!c2) return false;
+      void c2.resume().catch(() => {
+      });
+      for (let i = 0; i < 30 && c2.state !== "running"; i++) await wait(50);
+      return c2.state === "running";
+    }
+    hit(k, gain, rate = 1) {
+      const b = this.fx.get(k);
+      if (b) this.src(b, gain, 0, 0, rate);
+    }
+    click(at2) {
+      this.src(this.fx.get("click"), 0.9, at2);
+    }
+    start(ch2) {
+      this.stop();
+      const at2 = this.ctx.currentTime + 0.3, m = this.clip.get(ch2.file);
+      this.t0 = at2 + LEAD * BEAT;
+      this.music.push(this.src(m.buf, 0.7, at2, m.head));
+    }
+    stop() {
+      for (const s of this.music) try {
+        s.stop();
+      } catch {
+      }
+      this.music = [];
+    }
+  };
+
+  // src/draw.ts
+  var INK = "#2a2140";
+  var clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+  var lerp = (a, b, t) => a + (b - a) * t;
+  var mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+  var ease = (x) => {
+    x = clamp(x);
+    return x * x * (3 - 2 * x);
+  };
+  var out = (x) => 1 - (1 - clamp(x)) ** 3;
+  var spring = (t, f = 17, d = 7) => t <= 0 ? 0 : 1 - Math.exp(-d * t) * Math.cos(f * t);
+  var jolt = (t, f = 20, d = 8) => t <= 0 ? 0 : Math.exp(-d * t) * Math.sin(f * t);
+  function hex(a, b, t) {
+    const n = (s, i) => parseInt(s.slice(i, i + 2), 16);
+    t = clamp(t);
+    return `rgb(${[1, 3, 5].map((i) => Math.round(lerp(n(a, i), n(b, i), t))).join(",")})`;
+  }
+  function shape(c2, fill, w, path, ink = INK) {
+    c2.beginPath();
+    path();
+    if (fill) {
+      c2.fillStyle = fill;
+      c2.fill();
+    }
+    if (w) {
+      c2.lineWidth = w;
+      c2.strokeStyle = ink;
+      c2.lineJoin = "round";
+      c2.lineCap = "round";
+      c2.stroke();
+    }
+  }
+  var oval = (c2, x, y, rx, ry, fill, w = 7, rot = 0) => shape(c2, fill, w, () => c2.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), rot, 0, 7));
+  function joint(a, b, l1, l2, side) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], d = clamp(Math.hypot(dx, dy), 1, l1 + l2 - 0.5);
+    const k = (d * d + l1 * l1 - l2 * l2) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - k * k));
+    const ux = dx / Math.hypot(dx, dy || 1e-6), uy = dy / Math.hypot(dx, dy || 1e-6);
+    return [a[0] + ux * k - uy * h * side, a[1] + uy * k + ux * h * side];
+  }
+  function limb(c2, a, j, b, w0, w1, fill, shade = fill) {
+    const m = mix(a, b, 0.5), k = mix(m, j, 1.62), n = 26, pts = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, p = mix(mix(a, k, t), mix(k, b, t), t), dx = lerp(k[0] - a[0], b[0] - k[0], t), dy = lerp(k[1] - a[1], b[1] - k[1], t), l = Math.hypot(dx, dy) || 1;
+      pts.push([p[0], p[1], lerp(w0, w1, t) / 2, -dy / l, dx / l]);
+    }
+    const pass = (col, d, off) => {
+      c2.fillStyle = col;
+      c2.beginPath();
+      for (const [x, y, r, nx, ny] of pts) {
+        const q = Math.max(1, r * (1 - off) + d);
+        c2.moveTo(x + nx * r * off + q, y + ny * r * off);
+        c2.arc(x + nx * r * off, y + ny * r * off, q, 0, 7);
+      }
+      c2.fill();
+    };
+    pass(INK, 3.5, 0);
+    pass(shade, -3.5, 0);
+    if (shade !== fill) pass(fill, -3, 0.2);
+  }
+  function elbow(a, b, l1, l2, d) {
+    return mix(joint(a, b, l1, l2, -d), joint(a, b, l1, l2, d), ease((a[1] + 40 - b[1]) / 90));
+  }
+  function hand(c2, p, rot, spread, flip, skin = "#f2b48a", s = 1) {
+    c2.save();
+    c2.translate(...p);
+    c2.rotate(rot);
+    c2.scale(s, s * flip);
+    const fingers = [[-15, -0.5, 30], [-5, -0.16, 37], [6, 0.14, 36], [16, 0.45, 28]];
+    const line = (w, col) => {
+      c2.strokeStyle = col;
+      c2.lineWidth = w;
+      c2.lineCap = "round";
+      for (const [y, a, l] of fingers) {
+        const len = lerp(9, l, spread), an = a * spread;
+        c2.beginPath();
+        c2.moveTo(14, y);
+        c2.quadraticCurveTo(20 + len * 0.5, y + Math.sin(an) * len * 0.3, 18 + Math.cos(an) * len, y + Math.sin(an) * len);
+        c2.stroke();
+      }
+      c2.beginPath();
+      c2.moveTo(4, -14);
+      c2.quadraticCurveTo(10, -28, lerp(18, 16, spread), lerp(-22, -38, spread));
+      c2.stroke();
+    };
+    line(25, INK);
+    oval(c2, 6, 0, 23, 22, INK, 6);
+    line(13, skin);
+    oval(c2, 6, 0, 20, 19, skin, 0);
+    c2.restore();
+  }
+  function petal(c2, L, W, ruffle, fill, vein, w = 7, curl = 0) {
+    c2.save();
+    if (curl) c2.transform(1, curl, 0, 1, 0, 0);
+    shape(c2, fill, w, () => {
+      c2.moveTo(0, -W * 0.13);
+      c2.bezierCurveTo(L * 0.22, -W * 0.3, L * 0.35, -W * 0.66, L * 0.7, -W * 0.56);
+      const n = 5;
+      let px = L * 0.7, py = -W * 0.56;
+      for (let i = 1; i <= n; i++) {
+        const a = lerp(-1, 1, i / n), x = L * (0.7 + 0.27 * Math.cos(a * 1.45)), y = W * 0.56 * Math.sin(a * 1.5708), am = lerp(-1, 1, (i - 0.5) / n);
+        const bump = 1.05 + ruffle * (i % 2 ? 0.13 : 0.05);
+        c2.quadraticCurveTo(L * (0.7 + 0.3 * Math.cos(am * 1.4) * bump), W * 0.6 * Math.sin(am * 1.5708) * bump, x, y);
+        px = x;
+        py = y;
+      }
+      void px;
+      void py;
+      c2.bezierCurveTo(L * 0.35, W * 0.66, L * 0.22, W * 0.3, 0, W * 0.13);
+      c2.closePath();
+    });
+    c2.strokeStyle = vein;
+    c2.lineWidth = Math.max(2, w * 0.55);
+    c2.lineCap = "round";
+    for (const k of [-0.27, 0, 0.27]) {
+      c2.beginPath();
+      c2.moveTo(L * 0.3, W * k * 0.5);
+      c2.quadraticCurveTo(L * 0.52, W * k, L * (k ? 0.68 : 0.78), W * k * 1.25);
+      c2.stroke();
+    }
+    c2.restore();
+  }
+
+  // src/sim.ts
+  var newSim = (chart) => ({ chart, judge: chart.notes.map(() => 0), at: chart.notes.map(() => Infinity), strays: [] });
+  var MISS_AT = 0.32;
+  function autoplay(s, beat) {
+    for (const n of s.chart.notes) if (!s.judge[n.id] && beat >= n.tap) {
+      s.judge[n.id] = 1;
+      s.at[n.id] = n.tap;
+    }
+  }
+  var hit = (s, n) => s.judge[n.id] === 1 || s.judge[n.id] === 2;
+
+  // src/scenes.ts
+  function makeView(w, h) {
+    const s = Math.min(w / 900, h / 1200), vw = w / s, vh = h / s, x0 = 450 - vw / 2, y0 = -(vh - 1200) * 0.62;
+    return { w, h, s, x0, x1: x0 + vw, y0, y1: y0 + vh };
+  }
+  var wob = (t, f = 20, d = 8) => t.acts.reduce((k, a) => t.b > a && t.b - a < 4 ? k + jolt((t.b - a) * BEAT, f, d) : k, 0);
+  var beatPulse = (b) => Math.exp(-((b % 1 + 1) % 1) * 5);
+  var sway = (b) => Math.sin(b * Math.PI);
+  var rnd = (i) => (Math.sin(i * 127.1) * 43758.5453 % 1 + 1) % 1;
+  var poly = (c2, ps) => {
+    ps.forEach((p, i) => i ? c2.lineTo(...p) : c2.moveTo(...p));
+    c2.closePath();
+  };
+  var at = (c2, x, y, s, r, f) => {
+    c2.save();
+    c2.translate(x, y);
+    c2.rotate(r);
+    c2.scale(s, s);
+    f();
+    c2.restore();
+  };
+  function impact(c2, x, y, age, col = "#fff", r = 90, n = 9) {
+    if (age < 0 || age > 0.24) return;
+    const k = age / 0.24;
+    c2.strokeStyle = col;
+    c2.lineCap = "round";
+    c2.lineWidth = 13 * (1 - k) + 1;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283 + 0.3, p = r * (0.55 + out(k) * 0.75), q = r * (0.75 + out(k) * 1.05);
+      c2.beginPath();
+      c2.moveTo(x + Math.cos(a) * p, y + Math.sin(a) * p);
+      c2.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+      c2.stroke();
+    }
+  }
+  function bubble(c2, x, y, txt, s, rot = 0, tail = [-40, 90], fill = "#fff") {
+    if (s <= 0.02) return;
+    at(c2, x, y, s, rot, () => {
+      c2.font = '66px HanaPop, "Hiragino Maru Gothic ProN", sans-serif';
+      const w = c2.measureText(txt).width / 2 + 38;
+      shape(c2, fill, 7, () => {
+        c2.moveTo(-14, 40);
+        c2.lineTo(...tail);
+        c2.lineTo(28, 40);
+      });
+      shape(c2, fill, 7, () => c2.ellipse(0, 0, w, 58, 0, 0, 7));
+      c2.fillStyle = fill;
+      c2.beginPath();
+      c2.ellipse(4, 36, 20, 16, 0, 0, 7);
+      c2.fill();
+      c2.fillStyle = INK;
+      c2.textAlign = "center";
+      c2.textBaseline = "middle";
+      c2.fillText(txt, 0, 4);
+    });
+  }
+  function nut(c2, x, y, r, rot) {
+    at(c2, x, y, r / 46, rot, () => {
+      oval(c2, 0, 0, 46, 43, "#8a5230", 7);
+      shape(c2, null, 5, () => {
+        for (const k of [-24, 0, 24]) {
+          c2.moveTo(k, -30);
+          c2.quadraticCurveTo(k * 1.5, 0, k, 30);
+        }
+      }, "#6b3b20");
+      for (const [a, b] of [[-12, -14], [10, -16], [0, 4]]) oval(c2, a, b, 5.5, 6.5, INK, 0);
+      oval(c2, -20, -26, 9, 5, "#c08a5c", 0, -0.6);
+    });
+  }
+  var BUTT = [318, 742];
+  function shisa(c2, b, sq, awake, load) {
+    const br = Math.sin(b * Math.PI / 2) * 7, col = "#ee7f45", sh = "#d4622f", mane = "#1c9f97", by = BUTT[1] + sq * 34, bx = BUTT[0] - sq * 12;
+    oval(c2, 500, 938, 410, 34, "rgba(120,70,40,.25)", 0);
+    at(c2, bx - 82, by - 78, 1, -0.5 + 0.16 * sway(b) - sq * 0.9, () => {
+      shape(c2, mane, 8, () => {
+        c2.moveTo(16, 24);
+        c2.bezierCurveTo(-60, 0, -96, -60, -52, -112);
+        c2.bezierCurveTo(-52, -76, -34, -74, -22, -86);
+        c2.bezierCurveTo(-30, -130, 4, -156, 26, -164);
+        c2.bezierCurveTo(12, -128, 36, -112, 46, -84);
+        c2.bezierCurveTo(60, -44, 46, 6, 16, 24);
+      });
+      shape(c2, null, 6, () => {
+        c2.moveTo(8, 4);
+        c2.bezierCurveTo(-24, -26, -18, -58, 6, -80);
+      }, "#0f7a75");
+    });
+    at(c2, 190 - sq * 16, 900, 1, 0.1, () => {
+      shape(c2, sh, 8, () => c2.ellipse(0, 0, 74, 40, -0.12, 0, 7));
+    });
+    const body = () => {
+      c2.moveTo(150, 930);
+      c2.bezierCurveTo(100, 850 + sq * 20, bx - 178 - sq * 26, by - 150, bx - 4, by - 146 + sq * 22);
+      c2.bezierCurveTo(bx + 158 + sq * 22, by - 146, 500, 742 - br + load * 6, 600, 782 - br);
+      c2.bezierCurveTo(720, 800, 760, 860, 740, 932);
+      c2.closePath();
+    };
+    shape(c2, col, 0, body);
+    c2.save();
+    c2.beginPath();
+    body();
+    c2.clip();
+    c2.fillStyle = sh;
+    c2.beginPath();
+    c2.ellipse(430, 985, 420, 96, 0, 0, 7);
+    c2.fill();
+    c2.fillStyle = "#ff9c62";
+    c2.beginPath();
+    c2.ellipse(bx - 18, by - 92, 74, 30, -0.35, 0, 7);
+    c2.fill();
+    c2.strokeStyle = sh;
+    c2.lineWidth = 9;
+    c2.lineCap = "round";
+    c2.beginPath();
+    c2.moveTo(bx + 26, by - 140 + sq * 20);
+    c2.quadraticCurveTo(bx + 52 + sq * 16, by - 80, bx + 14, by - 22);
+    c2.stroke();
+    c2.strokeStyle = "#ffd08a";
+    c2.lineWidth = 7;
+    for (const k of [0, 1, 2]) {
+      const x = 396 + k * 54;
+      c2.beginPath();
+      for (let i = 0; i <= 22; i++) {
+        const g = i * 0.42 + k, q = 3 + i * 0.92;
+        c2.lineTo(x + Math.cos(g) * q, 846 - br + Math.sin(g) * q);
+      }
+      c2.stroke();
+    }
+    c2.restore();
+    shape(c2, null, 9, body);
+    at(c2, 236 - sq * 20, 912, 1, -0.06 - sq * 0.3, () => {
+      shape(c2, col, 8, () => c2.ellipse(0, 0, 82, 44, 0, 0, 7));
+      shape(c2, "#ffc9a0", 0, () => {
+        c2.ellipse(4, 4, 32, 20, 0, 0, 7);
+      });
+      for (let i = 0; i < 4; i++) oval(c2, -58 + Math.cos(i * 0.55 - 0.85) * 12, Math.sin(i * 0.55 - 0.85) * 38, 10, 10, "#ffc9a0", 0);
+    });
+    at(c2, 712, 818 - br * 0.6 - awake * 34, 1, 0.1 + sq * 0.05 - awake * 0.16, () => {
+      for (let i = 0; i < 11; i++) {
+        const a = 1.2 + i * 0.49, r = 128 + sq * 6;
+        at(c2, Math.cos(a) * r, Math.sin(a) * r * 0.9, 1, a, () => {
+          oval(c2, 0, 0, 44, 41, mane, 8);
+          shape(c2, null, 6, () => {
+            c2.arc(2, 0, 20, 0.3, 4.9);
+          }, "#0f7a75");
+        });
+      }
+      for (const d of [-1, 1]) shape(c2, col, 8, () => {
+        c2.moveTo(d * 64, -84);
+        c2.quadraticCurveTo(d * 122, -138, d * 116, -58);
+        c2.closePath();
+      });
+      shape(c2, col, 9, () => {
+        c2.moveTo(-122, -14);
+        c2.bezierCurveTo(-122, -112, 122, -112, 122, -14);
+        c2.bezierCurveTo(134, 70, 84, 112, 0, 112);
+        c2.bezierCurveTo(-84, 112, -134, 70, -122, -14);
+      });
+      const mo = 14 + br * 1.4 + awake * 16;
+      shape(c2, "#8d2338", 7, () => {
+        c2.moveTo(-74, 46);
+        c2.quadraticCurveTo(0, 74, 74, 46);
+        c2.quadraticCurveTo(56, 62 + mo * 1.6, 0, 66 + mo * 1.7);
+        c2.quadraticCurveTo(-56, 62 + mo * 1.6, -74, 46);
+      });
+      for (const d of [-1, 1]) shape(c2, "#fffaf0", 5, () => {
+        c2.moveTo(d * 58, 50);
+        c2.lineTo(d * 47, 82);
+        c2.lineTo(d * 34, 56);
+        c2.closePath();
+      });
+      shape(c2, "#d9483b", 8, () => {
+        c2.moveTo(-42, -2);
+        c2.bezierCurveTo(-30, -34, 30, -34, 42, -2);
+        c2.bezierCurveTo(58, 34, 22, 40, 0, 32);
+        c2.bezierCurveTo(-22, 40, -58, 34, -42, -2);
+      });
+      for (const d of [-1, 1]) oval(c2, d * 18, 12, 6, 7, INK, 0);
+      for (const d of [-1, 1]) {
+        shape(c2, null, 13, () => {
+          c2.moveTo(d * 34, -58 - awake * 22);
+          c2.quadraticCurveTo(d * 64, -84 - awake * 26, d * 94, -52 - awake * 14);
+        }, "#0f7a75");
+        if (awake > 0.05) {
+          oval(c2, d * 60, -26, 27, 30 * awake, "#fffaf0", 7);
+          oval(c2, d * 60 - 8, -28, 9, 11 * awake, INK, 0);
+        } else shape(c2, null, 8, () => {
+          c2.moveTo(d * 38, -28);
+          c2.quadraticCurveTo(d * 60, -10, d * 82, -30);
+        });
+      }
+      if (awake < 0.05) {
+        const z = 26 + 17 * Math.sin(b * Math.PI / 2 + 0.5);
+        oval(c2, 38 + z * 0.8, 20 - z * 0.3, z, z, "rgba(210,245,255,.8)", 5);
+        oval(c2, 38 + z * 0.55, 20 - z * 0.75, z * 0.2, z * 0.13, "#fff", 0, -0.6);
+      }
+    });
+    at(c2, 640, 924, 1, 0, () => {
+      shape(c2, col, 8, () => c2.ellipse(0, 0, 80, 32, 0.03, 0, 7));
+      for (const k of [-46, -20, 6]) shape(c2, null, 5, () => {
+        c2.moveTo(k - 14, 4);
+        c2.lineTo(k - 16, 22);
+      }, sh);
+    });
+  }
+  function crab(c2, x, y, thr, b) {
+    at(c2, x, y + 4 * sway(b * 2) - thr * 14, 1, -thr * 0.12, () => {
+      for (const d of [-1, 1]) for (const k of [0, 1, 2]) shape(c2, null, 9, () => {
+        c2.moveTo(d * 40, 14 + k * 8);
+        c2.lineTo(d * (74 + k * 5), 24 + k * 14 + 5 * sway(b * 2 + k));
+        c2.lineTo(d * (80 + k * 5), 46 + k * 9);
+      }, INK);
+      const claw = (sx, sy, r, op) => at(c2, sx, sy, 1, r, () => {
+        shape(c2, "#f0465a", 7, () => {
+          c2.arc(0, 0, 32, -1.1 + op, -1.9 - op + 6.283);
+          c2.lineTo(0, -6);
+          c2.closePath();
+        });
+      });
+      shape(c2, null, 17, () => {
+        c2.moveTo(-46, -6);
+        c2.quadraticCurveTo(-90, -20, -82, -62);
+        c2.moveTo(46, -6);
+        c2.quadraticCurveTo(92, -20 - thr * 20, 74 + thr * 22, -66 - thr * 58);
+      }, INK);
+      claw(-82, -72, -0.2, 0.25 + 0.1 * sway(b * 2));
+      claw(76 + thr * 22, -76 - thr * 60, 0.2 + thr * 0.4, 0.2 + clamp(thr) * 0.4);
+      shape(c2, "#f0465a", 8, () => {
+        c2.ellipse(0, 0, 66, 46, 0, 0, 7);
+      });
+      shape(c2, "#ff7a86", 0, () => c2.ellipse(-18, -20, 26, 12, -0.3, 0, 7));
+      for (const d of [-1, 1]) {
+        shape(c2, null, 8, () => {
+          c2.moveTo(d * 18, -36);
+          c2.lineTo(d * 20, -58);
+        });
+        oval(c2, d * 20, -66, 13, 14, "#fffaf0", 6);
+        oval(c2, d * 20 + 3, -68, 5, 6, INK, 0);
+      }
+      shape(c2, null, 6, () => {
+        c2.moveTo(-14, 6);
+        c2.quadraticCurveTo(0, 20, 16, 4);
+      });
+    });
+  }
+  function beach(c2, v, b, night = 0) {
+    const g = c2.createLinearGradient(0, v.y0, 0, 430);
+    g.addColorStop(0, hex("#3fc7ec", "#7b4bd1", night));
+    g.addColorStop(1, hex("#d6fbf4", "#ffb35c", night));
+    c2.fillStyle = g;
+    c2.fillRect(v.x0, v.y0, v.x1 - v.x0, 440 - v.y0);
+    if (!night) {
+      oval(c2, 720, 110, 74, 74, "#fff3a8", 0);
+      for (let i = -2; i < 4; i++) {
+        const x = ((i * 430 + b * 5) % 2580 + 2580) % 2580 - 800;
+        c2.fillStyle = "#fff";
+        for (const [dx, dy, r] of [[0, 0, 44], [50, -24, 56], [108, 0, 46]]) {
+          c2.beginPath();
+          c2.arc(x + dx, 200 + (i & 1) * 70 + dy, r, 0, 7);
+          c2.fill();
+        }
+      }
+    }
+    c2.fillStyle = hex("#1fb2c4", "#8a3f9e", night);
+    c2.fillRect(v.x0, 430, v.x1 - v.x0, 230);
+    c2.fillStyle = hex("#55d3cf", "#d9608f", night);
+    c2.fillRect(v.x0, 540, v.x1 - v.x0, 120);
+    c2.strokeStyle = "#ffffffcc";
+    c2.lineWidth = 6;
+    c2.lineCap = "round";
+    for (let i = Math.floor(v.x0 / 130); i * 130 < v.x1; i++) for (const r of [0, 1]) {
+      const x = i * 130 + r * 60 + 12 * sway(b / 2 + r), y = 470 + r * 74;
+      c2.beginPath();
+      c2.moveTo(x, y);
+      c2.quadraticCurveTo(x + 20, y - 10, x + 44, y);
+      c2.stroke();
+    }
+    shape(c2, hex("#ffe2a0", "#ffc27d", night), 0, () => {
+      c2.moveTo(v.x0, 640);
+      for (let x = v.x0; x <= v.x1 + 60; x += 60) c2.quadraticCurveTo(x + 30, 620 + 8 * Math.sin(b * 0.8 + x), x + 60, 640);
+      c2.lineTo(v.x1 + 60, v.y1);
+      c2.lineTo(v.x0, v.y1);
+    });
+    c2.fillStyle = hex("#f3c97b", "#e89a62", night);
+    for (let i = 0; i < 40; i++) {
+      c2.beginPath();
+      c2.ellipse(lerp(v.x0, v.x1, rnd(i)), 690 + rnd(i + 50) * (v.y1 - 690), 11, 5, 0, 0, 7);
+      c2.fill();
+    }
+  }
+  function ship(c2, x, y, s, n, b) {
+    at(c2, x, y + 5 * sway(b / 2) + n * 5, s, 0.03 * sway(b / 2 + 0.5), () => {
+      shape(c2, null, 9, () => {
+        c2.moveTo(-60, -20);
+        c2.lineTo(-60, -190);
+      });
+      shape(c2, "#fffaf0", 7, () => {
+        c2.moveTo(-52, -188);
+        c2.quadraticCurveTo(24 + 12 * sway(b), -130, -52, -60);
+        c2.closePath();
+      });
+      for (let i = 0; i < n; i++) {
+        let r = 0, k = i;
+        while (k >= 4 - r && r < 3) {
+          k -= 4 - r;
+          r++;
+        }
+        nut(c2, 2 + k * 44 + r * 22, -34 - r * 36, 24, i);
+      }
+      shape(c2, "#e8433f", 8, () => {
+        c2.moveTo(-130, -16);
+        c2.lineTo(196, -16);
+        c2.quadraticCurveTo(170, 60, 126, 62);
+        c2.lineTo(-80, 62);
+        c2.quadraticCurveTo(-122, 50, -130, -16);
+      });
+      c2.fillStyle = "#fffaf0";
+      c2.fillRect(-116, 6, 296, 13);
+    });
+    c2.fillStyle = "rgba(85,211,207,.85)";
+    c2.beginPath();
+    c2.ellipse(x + 30 * s, y + 72 * s, 200 * s, 24 * s, 0, 0, 7);
+    c2.fill();
+  }
+  function nuts(c2, t, sx, sy, ship0, onShip, draw) {
+    let n = 0, stuck = 0;
+    const top = (sq = 0) => [BUTT[0], BUTT[1] - 188 + sq * 22];
+    for (const q of t.notes) {
+      if (t.b < q.cue) continue;
+      const h = hit(t.s, q), a = t.s.at[q.id], T0 = q.tap;
+      if (t.b < Math.min(a, T0 + 0.05) || !h && t.b < T0) {
+        if (draw === "front") {
+          const k = clamp((t.b - q.cue) / (T0 - q.cue)), p = mix([sx, sy], top(), k);
+          nut(c2, p[0], p[1] - 4 * k * (1 - k) * 375 * (T0 - q.cue), 46, t.b * 5);
+        }
+      } else if (h) {
+        const k = (t.b - a) / 1.1;
+        if (k >= 1) n++;
+        else if (draw === (k > 0.4 ? "back" : "front")) {
+          const p = mix(top(), [ship0[0] + 40, ship0[1] - 60], k);
+          nut(c2, p[0], p[1] - 4 * k * (1 - k) * 330, lerp(46, 17, k), t.b * 9);
+        }
+      } else {
+        const k = clamp((t.b - T0) / 0.7), slot = stuck % 7, to = [430 + slot % 4 * 72 + (slot > 3 ? 36 : 0), 690 + slot % 4 * 15 - (slot > 3 ? 62 : 0)];
+        stuck++;
+        if (draw === "front") nut(c2, lerp(top()[0], to[0], k), lerp(top()[1], to[1], k) - Math.abs(Math.sin(k * 6.28)) * 40 * (1 - k), 42, k * 5);
+      }
+    }
+    if (draw === "back") onShip(n);
+    return stuck;
+  }
+  function toss(t) {
+    let k = 0;
+    for (const n of t.notes) {
+      const d = t.b - n.cue;
+      if (d >= -0.2 && d < 0) k = -0.5 * ease((d + 0.2) / 0.16);
+      else if (d >= 0 && d < 0.6) k = (1 - ease((d - 0.08) / 0.4)) * 1.1;
+    }
+    return k;
+  }
+  function hai(c2, t, x, y) {
+    for (const m of t.s.chart.marks) if (m.kind === "hai") {
+      const d = t.b - m.beat;
+      if (d > 0 && d < 1) bubble(c2, x + 176, y - 152, "はい！", spring(d * BEAT, 24, 9) * 1.25 * (1 - ease((d - 0.7) / 0.25)), 0.06, [-104, 60], "#fff3a8");
+    }
+  }
+  function coco(c2, v, t) {
+    beach(c2, v, t.b);
+    const sh = [660, 520];
+    nuts(c2, t, 0, 0, sh, (n) => ship(c2, sh[0], sh[1], 0.92, Math.min(9, Math.ceil(n * 0.62)), t.b), "back");
+    at(c2, Math.min(v.x0 + 40, 30), 700, 1.15, 0.03 * sway(t.b / 2), () => {
+      shape(c2, "#b97a42", 9, () => {
+        c2.moveTo(-34, 60);
+        c2.bezierCurveTo(-10, -160, 20, -300, 60, -430);
+        c2.lineTo(96, -418);
+        c2.bezierCurveTo(60, -280, 40, -120, 34, 60);
+      });
+      for (let i = 0; i < 6; i++) at(c2, 78, -426, 1, -2.9 + i * 0.62 + 0.04 * sway(t.b + i), () => {
+        shape(c2, i & 1 ? "#2f9d5c" : "#1f8355", 8, () => {
+          c2.moveTo(0, 0);
+          c2.quadraticCurveTo(110, -70, 236, 34);
+          c2.lineTo(190, 26);
+          c2.lineTo(176, 50);
+          c2.lineTo(142, 24);
+          c2.lineTo(118, 44);
+          c2.lineTo(88, 14);
+          c2.closePath();
+        });
+      });
+    });
+    const sq = -wob(t, 21, 6.5) * 1.15 + t.acts.reduce((k, a) => k + (t.b >= a && t.b < a + 0.12 ? 1 - (t.b - a) / 0.12 : 0), 0) * 0.9;
+    shisa(c2, t.b, sq, 0, 0);
+    crab(c2, 128, 1042, toss(t), t.b);
+    hai(c2, t, 128, 1042);
+    nuts(c2, t, 222, 850, sh, () => 0, "front");
+    for (const a of t.acts) impact(c2, BUTT[0], BUTT[1] - 150, (t.b - a) * BEAT, "#fffaf0", 120);
+  }
+  function knight(c2, x, y, s, col, step, dr, up, crown2, fallR, look = 0) {
+    at(c2, x, y, s, fallR, () => {
+      const ph = step % 2, lift = (k) => {
+        const u = ((ph + k) % 2 + 2) % 2;
+        return u < 1 ? { x: lerp(52, -52, u), y: 0 } : { x: lerp(-52, 52, u - 1), y: -Math.sin((u - 1) * Math.PI) * 52 };
+      };
+      const bob = -Math.abs(Math.sin(step * Math.PI)) * 13, leg = (k, f) => {
+        const l = lift(k), h = [0, -158 + bob], ft = [l.x, -20 + l.y];
+        limb(c2, h, joint(h, ft, 74, 74, -1), ft, 50, 40, f, "#aeb8cc");
+        shape(c2, f, 8, () => {
+          c2.moveTo(ft[0] - 24, ft[1] + 20);
+          c2.lineTo(ft[0] - 22, ft[1] - 14);
+          c2.lineTo(ft[0] + 18, ft[1] - 14);
+          c2.quadraticCurveTo(ft[0] + 54, ft[1], ft[0] + 50, ft[1] + 20);
+          c2.closePath();
+        });
+      };
+      oval(c2, 0, 4, 92, 15, "rgba(60,30,60,.25)", 0);
+      leg(1, "#c6cede");
+      const sw = Math.sin(step * Math.PI) * 26;
+      limb(c2, [18, -286 + bob], [54, -226 + bob], [66 + sw * 0.4, -190 + bob], 42, 32, "#c6cede");
+      shape(c2, "#8a5230", 6, () => c2.roundRect(62 + sw * 0.4, -420 + bob, 13, 330, 5));
+      shape(c2, "#eef3fb", 7, () => poly(c2, [[50 + sw * 0.4, -418 + bob], [69 + sw * 0.4, -482 + bob], [88 + sw * 0.4, -418 + bob]]));
+      leg(0, "#e6ecf6");
+      shape(c2, "#e6ecf6", 9, () => {
+        c2.moveTo(-68, -290 + bob);
+        c2.quadraticCurveTo(0, -330 + bob, 68, -290 + bob);
+        c2.quadraticCurveTo(78, -200 + bob, 56, -138 + bob);
+        c2.lineTo(-56, -138 + bob);
+        c2.quadraticCurveTo(-78, -200 + bob, -68, -290 + bob);
+      });
+      shape(c2, col, 7, () => {
+        c2.moveTo(-46, -304 + bob);
+        c2.lineTo(46, -304 + bob);
+        c2.lineTo(54, -132 + bob);
+        c2.lineTo(26 + sw * 0.3, -108 + bob);
+        c2.lineTo(sw * 0.4, -128 + bob);
+        c2.lineTo(-28 + sw * 0.3, -108 + bob);
+        c2.lineTo(-54, -132 + bob);
+        c2.closePath();
+      });
+      at(c2, 0, -216 + bob, 0.36, 0, () => {
+        for (let i = 0; i < 5; i++) {
+          c2.save();
+          c2.rotate(-1.57 + i * 1.2566);
+          petal(c2, 78, 66, 0.4, "#fffaf0", "#ffe39a", 0);
+          c2.restore();
+        }
+        oval(c2, 0, 0, 18, 18, "#ffc629", 0);
+      });
+      const hy = -372 + bob;
+      shape(c2, "#e6ecf6", 9, () => {
+        c2.moveTo(-62, hy + 66);
+        c2.lineTo(-66, hy - 26);
+        c2.quadraticCurveTo(0, hy - 96, 66, hy - 26);
+        c2.lineTo(62, hy + 66);
+        c2.quadraticCurveTo(0, hy + 86, -62, hy + 66);
+      });
+      shape(c2, "#ffcfa3", 7, () => c2.roundRect(-30, hy - 26, 92, 66, 24));
+      for (const e of [0, 1]) {
+        oval(c2, 6 + e * 32 + look, hy - 2, 6.5, 10, INK, 0);
+      }
+      shape(c2, "#5a3a28", 5, () => {
+        c2.moveTo(24, hy + 20);
+        c2.bezierCurveTo(6, hy + 10, -8, hy + 22, -22, hy + 12);
+        c2.bezierCurveTo(-14, hy + 40, 12, hy + 38, 24, hy + 26);
+        c2.bezierCurveTo(38, hy + 38, 62, hy + 38, 68, hy + 12);
+        c2.bezierCurveTo(52, hy + 22, 40, hy + 10, 24, hy + 20);
+      });
+      const cy = hy - 58 + dr * 62, w = 74 * crown2, H = 78 * crown2;
+      c2.save();
+      c2.translate(0, cy);
+      c2.rotate(0.05 * Math.sin(step * Math.PI) + (dr - 0.5) * 0.05);
+      shape(c2, "#ffc629", 9, () => {
+        c2.moveTo(-w, 26);
+        c2.lineTo(-w * 1.14, -H);
+        c2.lineTo(-w * 0.52, -H * 0.42);
+        c2.lineTo(0, -H * 1.24);
+        c2.lineTo(w * 0.52, -H * 0.42);
+        c2.lineTo(w * 1.14, -H);
+        c2.lineTo(w, 26);
+        c2.quadraticCurveTo(0, 46, -w, 26);
+      });
+      shape(c2, "#ff9d1e", 0, () => {
+        c2.moveTo(-w + 6, 20);
+        c2.quadraticCurveTo(0, 40, w - 6, 20);
+        c2.lineTo(w - 5, 0);
+        c2.quadraticCurveTo(0, 20, -w + 5, 0);
+      });
+      for (const k of [-1, 0, 1]) {
+        oval(c2, k * w * 1.12, -H * (k ? 1 : 1.24), 11, 11, "#ff5d73", 6);
+        oval(c2, k * w * 0.55, 4 - Math.abs(k) * 5, 10, 10, k ? "#28b5ae" : "#ff5d73", 5);
+      }
+      c2.restore();
+      const sh = [-30, -282 + bob], tg = mix([-56 - sw, -186 + bob], [-54, cy + 34], up);
+      limb(c2, sh, elbow(sh, tg, 74, 72, -1), tg, 46, 34, "#e6ecf6", "#aeb8cc");
+      hand(c2, tg, up > 0.4 ? -1.2 : 1.6, up, 1, "#e6ecf6", 0.9);
+    });
+  }
+  function crownState(b, list, strays = []) {
+    let dr = 0, up = 0, bump = 0;
+    for (const n of list) {
+      const f = Math.min(n.tap - 0.5, n.push);
+      if (b < f || b > n.tap + 4) continue;
+      if (b < n.push) {
+        const late = b > n.tap + 0.3 ? 0.75 * out((b - n.tap - 0.3) / 0.2) : 0;
+        dr = spring((b - f) * BEAT, 30, 14) + late;
+        up = 0.55 * ease((b - f) / 0.4);
+        if (n.miss) bump = Math.max(bump, 1 - (b - n.tap - 0.3) / 1.4);
+      } else {
+        dr = 1 - spring((b - n.push) * BEAT, 34, 13);
+        up = 1 - ease((b - n.push - 0.22) / 0.3);
+      }
+    }
+    for (const a of strays) if (b > a && b - a < 0.8) up = Math.max(up, 1 - ease((b - a - 0.2) / 0.5));
+    return { dr, up, bump: clamp(bump) };
+  }
+  function castle(c2, v, t) {
+    c2.fillStyle = "#ffd84f";
+    c2.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    c2.fillStyle = "#ffe787";
+    for (let i = 0; i < 16; i++) {
+      c2.beginPath();
+      c2.moveTo(620, 330);
+      c2.arc(620, 330, 2400, i * 0.3927 + t.b * 0.03, i * 0.3927 + 0.196 + t.b * 0.03);
+      c2.fill();
+    }
+    const scr = t.b * 46;
+    for (let i = -1; i < 9; i++) {
+      const x = ((i * 300 - scr * 0.5) % 2700 + 2700) % 2700 - 900;
+      shape(c2, "#ff9f5a", 0, () => {
+        c2.moveTo(x, 760);
+        c2.quadraticCurveTo(x + 170, 560 + i % 3 * 30, x + 340, 760);
+      });
+    }
+    shape(c2, "#ff7f8e", 9, () => {
+      c2.moveTo(430, 780);
+      c2.lineTo(430, 300);
+      for (let i = 0; i < 5; i++) {
+        const x = 430 + i * 80;
+        c2.lineTo(x, 262);
+        c2.lineTo(x + 46, 262);
+        c2.lineTo(x + 46, 300);
+        c2.lineTo(x + 80, 300);
+      }
+      c2.lineTo(830, 780);
+    });
+    for (const [x, y] of [[470, 640], [600, 690], [760, 640], [480, 350], [742, 360]]) shape(c2, "#e8596d", 0, () => c2.roundRect(x, y, 54, 22, 6));
+    shape(c2, "#6a2f6b", 9, () => {
+      c2.moveTo(505, 610);
+      c2.lineTo(505, 450);
+      c2.arc(625, 450, 120, Math.PI, 0);
+      c2.lineTo(745, 610);
+      c2.closePath();
+    });
+    const call = t.s.chart.marks.filter((m) => m.kind === "call" && t.b >= m.beat - 0.3 && t.b < m.beat + 0.85).pop(), o = call ? t.b < call.beat ? -0.3 * ease((t.b - call.beat + 0.3) / 0.25) : spring((t.b - call.beat) * BEAT, 24, 8) * (1 - ease((t.b - call.beat - 0.45) / 0.3)) : 0;
+    c2.save();
+    c2.beginPath();
+    c2.rect(505, 200, 240, 408);
+    c2.clip();
+    at(c2, 625, 520 - o * 12 + 4 * sway(t.b), 1 + o * 0.12, call ? (call.n ? 0.08 : -0.08) * o : 0, () => {
+      shape(c2, "#f2f2f8", 8, () => {
+        c2.moveTo(-86, -20);
+        c2.bezierCurveTo(-120, 110, 120, 110, 86, -20);
+        c2.closePath();
+      });
+      shape(c2, "#ffcfa3", 8, () => c2.ellipse(0, -26, 80, 74, 0, 0, 7));
+      for (const d of [-1, 1]) {
+        oval(c2, d * 30, -44, 7, 11, INK, 0);
+        shape(c2, null, 9, () => {
+          c2.moveTo(d * 14, -66 - o * 8);
+          c2.lineTo(d * 48, -74 + o * 6);
+        }, "#b9b9cc");
+      }
+      oval(c2, 0, -18, 17, 14, "#ff8f7a", 6);
+      shape(c2, "#f2f2f8", 7, () => {
+        c2.moveTo(0, -4);
+        c2.bezierCurveTo(-30, -14, -60, 0, -84, 18);
+        c2.bezierCurveTo(-60, 34, -26, 28, 0, 10);
+        c2.bezierCurveTo(26, 28, 60, 34, 84, 18);
+        c2.bezierCurveTo(60, 0, 30, -14, 0, -4);
+      });
+      shape(c2, "#8d2338", 6, () => c2.ellipse(0, 34 + o * 8, 26 + (call?.n ? 14 : 0) * o, 6 + 26 * clamp(o), 0, 0, 7));
+      shape(c2, "#ffc629", 8, () => poly(c2, [[-62, -78], [-74, -136], [-34, -108], [0, -150], [34, -108], [74, -136], [62, -78]]));
+    });
+    c2.restore();
+    if (call && t.b >= call.beat) bubble(c2, call.n ? 800 : 440, 330 - call.n * 30, call.n ? "たい！" : "はん", clamp(o, 0, 1.2) * 1.1, call.n ? 0.08 : -0.1, call.n ? [-86, 74] : [86, 74]);
+    c2.fillStyle = "#5fc27e";
+    c2.fillRect(v.x0, 760, v.x1 - v.x0, v.y1 - 760);
+    c2.fillStyle = "#4bb06c";
+    for (let i = -2; i < 14; i++) {
+      const x = ((i * 220 - scr * 2) % 3080 + 3080) % 3080 - 1100;
+      c2.beginPath();
+      c2.moveTo(x, 760);
+      c2.lineTo(x + 110, 760);
+      c2.lineTo(x + 110 + (x - 450) * 0.5, v.y1);
+      c2.lineTo(x + (x - 450) * 0.5 - 60, v.y1);
+      c2.fill();
+    }
+  }
+  function crown(c2, v, t) {
+    castle(c2, v, t);
+    const mates = [1, 2, 3].map((k) => crownState(t.b, t.s.chart.marks.filter((q) => q.kind === "kn" && q.n === k && q.beat >= t.b - t.lb && q.beat < t.b + 1).map((q) => ({ tap: q.beat, push: q.beat, miss: false })))), m = crownState(t.b, t.notes.map((n) => ({ tap: n.tap, push: hit(t.s, n) ? t.s.at[n.id] : Infinity, miss: t.s.judge[n.id] === 3 })), t.s.strays), grow = 1 + (t.fast ? 0.7 : clamp(t.lb / 32) * 1.1), lead = t.b;
+    const dom = (k) => m.bump > 0 ? 0.5 * Math.sin(clamp((1 - m.bump) * 1.5 - k * 0.12) * Math.PI) : 0;
+    for (let i = 6; i >= 1; i--) {
+      const x = 380 + i * 148, o = mates[(i - 1) % 3];
+      if (x < v.x1 + 200) knight(c2, x, 960 - i * 12, 0.74, ["#4b7be0", "#9a62d8", "#f07ab0"][i % 3], lead + (i & 1), o.dr, o.up, grow, dom(i));
+    }
+    for (let i = 1; i <= 5; i++) {
+      const x = 100 - i * 220, o = mates[2 - (i - 1) % 3];
+      if (x > v.x0 - 200) knight(c2, x, 960, 0.74, ["#4b7be0", "#9a62d8", "#f07ab0"][i % 3], lead + (i & 1), o.dr, o.up, grow, 0);
+    }
+    knight(c2, 262, 1110, 1.22, "#ef3b36", lead, m.dr, m.up, grow, dom(0) * 0.7 + 0.02 * wob(t));
+    for (const a of t.acts) impact(c2, 262, 560, (t.b - a) * BEAT, "#ef3b36", 150 * grow, 10);
+  }
+  function flowerHead(c2, r, b, open) {
+    at(c2, 0, 0, r, 0, () => {
+      for (const i of [2, 3, 4, 1, 0]) {
+        c2.save();
+        c2.rotate((-90 + 72 * i) * Math.PI / 180);
+        petal(c2, 128 + 34 * open, 122 + 14 * open, 0.5 + open * 0.4, hex("#ef3b36", "#ff6a4d", open), "#c4203a", 9, 0.05 * Math.sin(b * Math.PI + i * 2));
+        c2.restore();
+      }
+      oval(c2, 0, 0, 25, 25, "#9d1433", 0);
+      const p = -0.85 + 0.08 * sway(b), tip = [Math.cos(p) * 108, Math.sin(p) * 108], st = () => {
+        c2.moveTo(0, 0);
+        c2.quadraticCurveTo(44, -20, ...tip);
+      };
+      shape(c2, null, 26, st);
+      shape(c2, null, 13, st, "#ffb62e");
+      for (let i = -2; i <= 2; i++) oval(c2, tip[0] + Math.cos(p + i * 0.45) * 17, tip[1] + Math.sin(p + i * 0.45) * 17, 8, 8, "#ffd84f", 5);
+    });
+  }
+  function toucan(c2, x, y, s, op, b, stare, ne) {
+    at(c2, x, y, s, -0.05 - ne * 0.16 + stare * 0.05, () => {
+      shape(c2, "#2c2747", 9, () => {
+        c2.moveTo(-10, 330);
+        c2.bezierCurveTo(-30, 120, -10, 90, 10, 40);
+        c2.bezierCurveTo(-60, -130, 190, -170, 190, 10);
+        c2.bezierCurveTo(250, 110, 260, 210, 250, 330);
+        c2.closePath();
+      });
+      shape(c2, "#fffaf0", 0, () => {
+        c2.moveTo(16, 40);
+        c2.bezierCurveTo(-4, 120, 30, 160, 90, 150);
+        c2.bezierCurveTo(150, 130, 130, 40, 100, 20);
+        c2.closePath();
+      });
+      const e = 1 + stare * 0.45;
+      oval(c2, 74, -38, 38 * e, 38 * e, "#35b6e8", 7);
+      oval(c2, 72, -38, 24 * e, stare ? 26 * e : 24 - ne * 12, "#fffaf0", 6);
+      oval(c2, 66 - stare * 4, -36 + stare * 4, 8, 10 - ne * 4, INK, 0);
+      const jaw = op * 0.42;
+      at(c2, 28, 22, 1, -jaw * 0.6, () => shape(c2, "#d9481f", 8, () => {
+        c2.moveTo(20, 6);
+        c2.bezierCurveTo(-60, 46, -150, 60, -196, 44);
+        c2.bezierCurveTo(-150, 24, -70, 6, 10, -10);
+        c2.closePath();
+      }));
+      at(c2, 28, 8, 1, jaw * 0.75, () => {
+        shape(c2, "#ffb01f", 9, () => {
+          c2.moveTo(20, 16);
+          c2.bezierCurveTo(-90, 22, -170, 34, -214, 58);
+          c2.bezierCurveTo(-232, -20, -130, -84, 14, -62);
+          c2.closePath();
+        });
+        shape(c2, INK, 0, () => {
+          c2.moveTo(-214, 56);
+          c2.bezierCurveTo(-228, 6, -196, -28, -160, -44);
+          c2.quadraticCurveTo(-190, 0, -184, 44);
+          c2.closePath();
+        });
+        shape(c2, "#ffd76a", 0, () => c2.ellipse(-60, -36, 54, 11, -0.18, 0, 7));
+      });
+      shape(c2, null, 15, () => {
+        c2.arc(98, -8, 96, -2.7, -0.5);
+      }, "#ff5d73");
+      oval(c2, 176, -20, 26, 38, "#ff5d73", 8);
+      shape(c2, null, 9, () => {
+        c2.moveTo(168, 14);
+        c2.quadraticCurveTo(120, 118, 6, 96);
+      });
+      oval(c2, 0, 94, 17, 13, "#ff5d73", 6);
+      limb(c2, [226, 170], [300, 230 - op * 20], [330 + 10 * sway(b), 150 - op * 46], 70, 38, "#2c2747");
+    });
+  }
+  function chores(c2, v, t, bar) {
+    const bg = ["#ffe3c2", "#bfe8ff", "#ffd3e4", "#2b2a63"][bar], fl = ["#e9a56b", "#8fcf7f", "#ff9cbf", "#c9c4e6"][bar];
+    c2.fillStyle = bg;
+    c2.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    if (bar === 0) {
+      for (let x = Math.floor(v.x0 / 90) * 90; x < v.x1; x += 90) for (let y = 620; y < 1010; y += 90) shape(c2, x / 90 + (y - 620) / 90 & 1 ? "#fff4e4" : "#ffcf9f", 0, () => c2.rect(x, y, 90, 90));
+    }
+    if (bar === 1) for (let i = 0; i < 9; i++) {
+      const x = ((i * 260 - t.b * 60) % 2340 + 2340) % 2340 - 800;
+      shape(c2, ["#ff9b7a", "#ffd76a", "#9ad0a0"][i % 3], 7, () => c2.rect(x, 760 - i % 3 * 50, 170, 300));
+      shape(c2, "#c9473f", 7, () => poly(c2, [[x - 18, 764 - i % 3 * 50], [x + 85, 690 - i % 3 * 50], [x + 188, 764 - i % 3 * 50]]));
+    }
+    if (bar === 2) {
+      for (let i = 0; i < 26; i++) at(c2, lerp(v.x0, v.x1, rnd(i)), 560 + (rnd(i + 9) * 560 + t.b * 60) % 560, 0.4, t.b + i, () => petal(c2, 60, 44, 0.4, i & 1 ? "#fff" : "#ff8fb0", "#e9527f", 5));
+      shape(c2, "#fffaf0", 8, () => {
+        c2.moveTo(40, 1080);
+        c2.lineTo(40, 760);
+        c2.arc(400, 760, 360, Math.PI, 0);
+        c2.lineTo(760, 1080);
+        c2.lineTo(716, 1080);
+        c2.lineTo(716, 760);
+        c2.arc(400, 760, 316, 0, Math.PI, true);
+        c2.lineTo(84, 1080);
+      });
+    }
+    if (bar === 3) {
+      for (let i = 0; i < 40; i++) oval(c2, lerp(v.x0, v.x1, rnd(i)), 520 + rnd(i + 70) * 560, 4 + 3 * rnd(i + 3), 4 + 3 * rnd(i + 3), "#fff3a8", 0);
+      oval(c2, 720, 740, 112, 112, "#3aa8e6", 9);
+      shape(c2, "#66cf7c", 0, () => {
+        c2.ellipse(690, 710, 44, 26, 0.5, 0, 7);
+        c2.ellipse(752, 776, 34, 22, -0.4, 0, 7);
+      });
+    }
+    c2.fillStyle = fl;
+    if (bar === 3) {
+      c2.beginPath();
+      c2.ellipse(450, 1700, 1500, 640, 0, 0, 7);
+      c2.fill();
+      for (const [x, y, r] of [[120, 1150, 50], [640, 1120, 34], [500, 1210, 64]]) oval(c2, x, y, r, r * 0.34, "#aba5d0", 0);
+    } else c2.fillRect(v.x0, 1060, v.x1 - v.x0, v.y1 - 1060);
+  }
+  function phone(c2, v, t) {
+    const bar = t.fast ? 3 : Math.floor(clamp(t.lb / 8, 0, 99)) % 4;
+    chores(c2, v, t, bar);
+    let nod = 0, lift = 0;
+    for (const a of t.acts) if (t.b > a && t.b - a < 1.6) {
+      const d = t.b - a;
+      nod = Math.max(nod, out(d / 0.12) * (1 - ease((d - 0.3) / 0.4)));
+      lift += jolt(d * BEAT, 24, 9);
+    }
+    const miss = t.notes.reduce((k, n) => t.s.judge[n.id] === 3 && t.b - n.tap < 1.7 ? Math.max(k, ease((t.b - n.tap - 0.3) / 0.12) * (1 - ease((t.b - n.tap - 1.3) / 0.4))) : k, 0), hy = 1120, hop = bar === 1 ? -Math.abs(sway(t.b)) * 16 : bar === 3 ? -34 - 18 * Math.sin(t.b * 0.8) : 0;
+    at(c2, 340, hy + hop + nod * 10, 1.02, 0, () => {
+      const lean = nod * 0.34 - lift * 0.08;
+      if (bar !== 3) oval(c2, 0, 72 - hop / 1.22, 130, 18, "rgba(90,40,60,.22)", 0);
+      for (const d of [-1, 1]) {
+        const st = bar === 1 ? Math.sin(t.b * Math.PI) * d : 0, f = [d * 44 + st * 40, 50 - Math.max(0, st) * 26], h = [d * 30, -80];
+        limb(c2, h, joint(h, f, 66, 66, -d * 0.4), f, 56, 42, "#fff0d2", "#f2d2a2");
+        shape(c2, "#fffdf6", 7, () => {
+          c2.moveTo(f[0] - 26, f[1] + 24);
+          c2.quadraticCurveTo(f[0] - 26, f[1] - 14, f[0] + 6, f[1] - 14);
+          c2.quadraticCurveTo(f[0] + 50, f[1] - 2, f[0] + 46, f[1] + 24);
+          c2.closePath();
+        });
+      }
+      c2.save();
+      c2.translate(0, -76);
+      c2.rotate(lean);
+      const sR = [84, -158], sL = [-84, -158];
+      const b = t.b, prop = bar === 0 ? [176, -96 + 10 * lift] : bar === 1 ? [120, -350] : bar === 2 ? [150, -100] : [186, -230 + 14 * sway(b / 2)];
+      shape(c2, "#fff0d2", 9, () => {
+        c2.moveTo(-30, -204);
+        c2.bezierCurveTo(-100, -196, -116, -170, -112, -130);
+        c2.bezierCurveTo(-104, -60, -92, -30, -84, 24);
+        c2.quadraticCurveTo(0, 44, 84, 24);
+        c2.bezierCurveTo(92, -30, 104, -60, 112, -130);
+        c2.bezierCurveTo(116, -170, 100, -196, 30, -204);
+        c2.closePath();
+      });
+      shape(c2, "#17a7a5", 6, () => poly(c2, [[-34, -204], [34, -204], [2, -50]]));
+      shape(c2, "#f2b48a", 6, () => {
+        c2.moveTo(-23, -244);
+        c2.lineTo(23, -244);
+        c2.lineTo(24, -200);
+        c2.lineTo(0, -150);
+        c2.lineTo(-24, -200);
+        c2.closePath();
+      });
+      for (const d of [-1, 1]) shape(c2, "#fff8e6", 7, () => poly(c2, [[d * 30, -208], [d * 74, -164], [d * 52, -146], [d * 64, -124], [d * 4, -42]]));
+      oval(c2, 2, -18, 7, 7, "#a9643a", 4);
+      if (bar === 0) {
+        shape(c2, "#ef3b7a", 7, () => {
+          c2.moveTo(-70, -96);
+          c2.quadraticCurveTo(0, -80, 70, -96);
+          c2.lineTo(84, 30);
+          c2.quadraticCurveTo(0, 52, -84, 30);
+          c2.closePath();
+        });
+      }
+      const hd = [nod * 8, -318 + nod * 26 - lift * 14];
+      if (bar === 1) {
+        limb(c2, sR, elbow(sR, prop, 120, 118, 1), prop, 62, 46, "#fff0d2", "#f2d2a2");
+      }
+      if (bar === 2) {
+        shape(c2, "#ffffffd0", 6, () => {
+          c2.moveTo(hd[0] - 60, hd[1] - 116);
+          c2.bezierCurveTo(-190, -330, -200, -60, -170 + 14 * sway(b), 60);
+          c2.quadraticCurveTo(0, 20, 170 + 14 * sway(b), 60);
+          c2.bezierCurveTo(200, -60, 190, -330, hd[0] + 60, hd[1] - 116);
+          c2.closePath();
+        });
+      }
+      at(c2, hd[0], hd[1], 0.93, nod * 0.32 - lift * 0.14 + 0.04 * sway(b / 2), () => {
+        flowerHead(c2, 1, b, clamp(nod + miss));
+        if (bar === 3) {
+          c2.globalAlpha = 0.32;
+          oval(c2, 0, 0, 186, 182, "#bfe8ff", 0);
+          c2.globalAlpha = 1;
+          oval(c2, 0, 0, 186, 182, null, 9);
+          shape(c2, null, 12, () => c2.arc(0, 0, 160, 3.6, 4.4), "#fff");
+        }
+      });
+      const ph = [hd[0] - 116, hd[1] + 26 + nod * 12];
+      limb(c2, sL, elbow(sL, [ph[0], ph[1] + 24], 112, 108, -1), [ph[0], ph[1] + 24], 62, 46, "#fff0d2", "#f2d2a2");
+      at(c2, ph[0], ph[1], 1, -0.18 + nod * 0.2, () => {
+        shape(c2, "#28b5ae", 8, () => c2.roundRect(-17, -70, 34, 142, 14));
+        shape(c2, "#28b5ae", 8, () => c2.roundRect(-10, -80, 46, 40, 13));
+        shape(c2, "#28b5ae", 8, () => c2.roundRect(-10, 40, 46, 40, 13));
+      });
+      hand(c2, [ph[0] - 6, ph[1] + 18], -0.5, 0.35, -1, "#f2b48a", 0.95);
+      if (bar !== 1) limb(c2, sR, elbow(sR, prop, 112, 108, 1), prop, 62, 46, "#fff0d2", "#f2d2a2");
+      if (bar === 0) {
+        shape(c2, INK, 6, () => c2.roundRect(prop[0] - 6, prop[1] - 9, 80, 18, 8));
+        oval(c2, prop[0] + 128, prop[1] + 2, 74, 20, "#4b4a68", 8);
+        const fl = b % 2 / 2, y = prop[1] - 14 - 4 * fl * (1 - fl) * 210;
+        at(c2, prop[0] + 128, y, 1, fl * 6.283, () => {
+          oval(c2, 0, 0, 50, 13, "#fffaf0", 6);
+          oval(c2, 4, -5, 17, 9, "#ffc629", 0);
+        });
+      }
+      if (bar === 1) {
+        at(c2, 110, -400 + 5 * sway(b * 2), 1, 0.05 * sway(b), () => {
+          shape(c2, "#d99a5b", 9, () => c2.rect(-130, -150, 270, 160));
+          shape(c2, "#f7d9a0", 0, () => c2.rect(-14, -146, 34, 152));
+          shape(c2, "#7a4a9c", 8, () => {
+            c2.moveTo(-90, -154);
+            c2.lineTo(-76, -206);
+            c2.lineTo(-14, -206);
+            c2.lineTo(0, -154);
+          });
+          shape(c2, LEAF, 7, () => {
+            c2.moveTo(80, -154);
+            c2.quadraticCurveTo(20, -214, 60, -250);
+            c2.quadraticCurveTo(84, -210, 80, -154);
+            c2.quadraticCurveTo(140, -200, 124, -240);
+            c2.quadraticCurveTo(84, -220, 80, -154);
+          });
+        });
+      }
+      if (bar === 2) for (let i = 0; i < 5; i++) at(c2, prop[0] + 14 + Math.cos(i * 1.26) * 26, prop[1] - 28 + Math.sin(i * 1.26) * 20, 0.34, i, () => {
+        for (let k = 0; k < 5; k++) {
+          c2.save();
+          c2.rotate(k * 1.2566);
+          petal(c2, 80, 66, 0.4, i & 1 ? "#fff" : "#ffc629", "#ffb0c8", 13);
+          c2.restore();
+        }
+      });
+      if (bar === 3) {
+        shape(c2, "#8c87b0", 7, () => c2.rect(prop[0] - 7, prop[1] - 150, 13, 220));
+        shape(c2, "#ff5d73", 7, () => {
+          c2.moveTo(prop[0] + 6, prop[1] - 148);
+          c2.quadraticCurveTo(prop[0] + 60, prop[1] - 170 + 14 * sway(b), prop[0] + 116, prop[1] - 146);
+          c2.lineTo(prop[0] + 116, prop[1] - 78);
+          c2.quadraticCurveTo(prop[0] + 60, prop[1] - 100 + 14 * sway(b), prop[0] + 6, prop[1] - 78);
+        });
+      }
+      hand(c2, prop, bar === 1 ? -1.5 : 0, 0.3, 1, "#f2b48a", 0.95);
+      c2.restore();
+    });
+    const dy = miss * 60;
+    c2.save();
+    c2.beginPath();
+    c2.moveTo(v.x0, v.y0);
+    c2.lineTo(v.x1, v.y0);
+    c2.lineTo(v.x1, 392 + dy);
+    c2.lineTo(v.x0, 482 + dy);
+    c2.closePath();
+    c2.fillStyle = "#ff9db4";
+    c2.fill();
+    c2.clip();
+    c2.fillStyle = "#ffb4c5";
+    for (let i = 0; i < 30; i++) for (let k = 0; k < 10; k++) {
+      c2.beginPath();
+      c2.arc(v.x0 + i * 90 + (k & 1) * 45, v.y0 + k * 90 + t.b * 12 % 90, 17, 0, 7);
+      c2.fill();
+    }
+    let op = 0, ne = 0;
+    for (const m of t.s.chart.marks) {
+      const d = t.b - m.beat;
+      if (m.kind !== "ne" && m.kind !== "syl" || d < -0.25 || d > 0.9) continue;
+      if (d >= 0) op = Math.max(op, d < 0.1 ? d / 0.1 : 1 - ease((d - 0.16) / 0.2));
+      if (m.kind === "ne" && d >= 0) ne = Math.max(ne, out(d / 0.12) * (1 - ease((d - 0.5) / 0.35)));
+    }
+    const ts = clamp((430 - v.y0) / 430, 1, 1.5), ty = lerp(186, 80, (ts - 1) * 2);
+    toucan(c2, 440 - miss * 40, ty + 8 * sway(t.b) + dy * 0.6, ts + miss * 0.24, miss ? 0 : op, t.b, miss, ne);
+    c2.restore();
+    shape(c2, null, 20, () => {
+      c2.moveTo(v.x0 - 20, 484 + dy);
+      c2.lineTo(v.x1 + 20, 390 + dy);
+    }, "#fffaf0");
+    shape(c2, null, 7, () => {
+      c2.moveTo(v.x0 - 20, 474 + dy);
+      c2.lineTo(v.x1 + 20, 380 + dy);
+      c2.moveTo(v.x0 - 20, 494 + dy);
+      c2.lineTo(v.x1 + 20, 400 + dy);
+    });
+    for (const m of t.s.chart.marks) if (m.kind === "ne") {
+      const d = t.b - m.beat;
+      if (d > 0 && d < 0.95 && !miss) bubble(c2, [170, 130, 330, 660][m.n], ty + [-90, 180, -150, 190][m.n], "ネ？", spring(d * BEAT, 24, 9) * (1 - ease((d - 0.7) / 0.25)), -0.12, [120, 46], "#fff3a8");
+    }
+    t.acts.forEach((a, i) => {
+      const d = t.b - a;
+      if (d > 0 && d < 1) bubble(c2, 640 + i % 3 * 60, 640 + i % 3 * 112, "はい", spring(d * BEAT, 24, 9) * 1.1 * (1 - ease((d - 0.6) / 0.3)), 0.07, [-116, 30]);
+    });
+  }
+  var LEAF = "#3c9e4b";
+  function flame(c2, x, y, s, b, line = 8) {
+    at(c2, x, y, s, 0, () => {
+      for (const [k, col] of [[1, "#ff5a2e"], [0.68, "#ff9d1e"], [0.38, "#ffe45c"]]) shape(c2, col, k === 1 ? line : 0, () => {
+        const f = (n) => 16 * Math.sin(b * 17 + n * 2.1);
+        c2.moveTo(-96 * k, 0);
+        c2.bezierCurveTo(-150 * k, -120 * k, -80 * k, -150 * k, -84 * k + f(1), -250 * k);
+        c2.quadraticCurveTo(-34 * k, -210 * k, -30 * k, -170 * k);
+        c2.quadraticCurveTo(-16 * k, -280 * k, 18 * k + f(2), -350 * k);
+        c2.quadraticCurveTo(34 * k, -240 * k, 48 * k, -190 * k);
+        c2.quadraticCurveTo(76 * k, -220 * k, 82 * k + f(3), -262 * k);
+        c2.bezierCurveTo(100 * k, -160 * k, 150 * k, -110 * k, 96 * k, 0);
+        c2.closePath();
+      });
+    });
+  }
+  function suit(c2, w, h, tie, col = "#2f3f78") {
+    shape(c2, col, 9, () => {
+      c2.moveTo(-w * 0.62, -h);
+      c2.bezierCurveTo(-w * 1.05, -h * 0.94, -w, -h * 0.4, -w * 0.86, 0);
+      c2.quadraticCurveTo(0, h * 0.09, w * 0.86, 0);
+      c2.bezierCurveTo(w, -h * 0.4, w * 1.05, -h * 0.94, w * 0.62, -h);
+      c2.closePath();
+    });
+    shape(c2, "#fff", 6, () => poly(c2, [[-w * 0.3, -h], [w * 0.3, -h], [0, -h * 0.4]]));
+    shape(c2, tie, 5, () => poly(c2, [[-w * 0.1, -h * 0.96], [w * 0.1, -h * 0.96], [w * 0.14, -h * 0.52], [0, -h * 0.38], [-w * 0.14, -h * 0.52]]));
+  }
+  function phoenixBird(c2, b, pow) {
+    const w = clamp(pow);
+    for (let i = -3; i <= 3; i++) at(c2, 0, -70, 1, i * (0.12 + w * 0.26) + 0.03 * sway(b + i), () => {
+      shape(c2, i & 1 ? "#ff9d1e" : "#ff5a2e", 7, () => {
+        c2.moveTo(-15, 0);
+        c2.bezierCurveTo(-34, -150 - w * 80, -26, -210 - w * 110, 0, -250 - w * 130);
+        c2.bezierCurveTo(26, -210 - w * 110, 34, -150 - w * 80, 15, 0);
+      });
+      oval(c2, 0, -206 - w * 116, 10, 16, "#ffe45c", 5);
+    });
+    for (const d of [-1, 1]) limb(c2, [d * 22, -40], [d * 26, -14], [d * 28, 4], 20, 18, "#ffb01f");
+    for (const d of [-1, 1]) shape(c2, "#ffb01f", 7, () => poly(c2, [[d * 28 - 26, 16], [d * 28, -6], [d * 28 + 26, 16]]));
+    at(c2, 0, -22, 1, 0, () => suit(c2, 80, 196, "#ff5a2e"));
+    for (const d of [-1, 1]) at(c2, d * 68, -186, 1, d * lerp(0.16, -1.75, w) * 1, () => {
+      shape(c2, "#2f3f78", 8, () => {
+        c2.moveTo(-26, -6);
+        c2.quadraticCurveTo(0, -28, 26, -6);
+        c2.lineTo(20, 88);
+        c2.lineTo(-20, 88);
+        c2.closePath();
+      });
+      for (const k of [-1, 0, 1]) shape(c2, k ? "#ff9d1e" : "#ff5a2e", 7, () => {
+        c2.moveTo(k * 11 - 12, 86);
+        c2.quadraticCurveTo(k * 24 - 18, 128, k * 26 * (1 + w), 156 + w * 34);
+        c2.quadraticCurveTo(k * 24 + 18, 128, k * 11 + 12, 86);
+      });
+    });
+    at(c2, 0, -252 - w * 26, 1, 0.03 * sway(b), () => {
+      for (let i = -1; i <= 1; i++) at(c2, 0, -44, 1, i * 0.5 + 0.05 * sway(b * 2 + i), () => shape(c2, i ? "#ff9d1e" : "#ffe45c", 7, () => {
+        c2.moveTo(-16, 6);
+        c2.quadraticCurveTo(-24, -56, 4, -90 - w * 40);
+        c2.quadraticCurveTo(24, -44, 16, 6);
+      }));
+      oval(c2, 0, 0, 62, 60, "#ff5a2e", 9);
+      shape(c2, "#ffe9c2", 0, () => c2.ellipse(0, 18, 42, 34, 0, 0, 7));
+      for (const d of [-1, 1]) {
+        oval(c2, d * 24, -8, 12, 14, "#fff", 5);
+        oval(c2, d * 24, -7, 5.5, 8, INK, 0);
+        shape(c2, null, 9, () => {
+          c2.moveTo(d * 10, -24);
+          c2.lineTo(d * 40, -34 - w * 6);
+        });
+      }
+      shape(c2, "#ffb01f", 7, () => {
+        c2.moveTo(-20, 12);
+        c2.quadraticCurveTo(0, 0, 20, 12);
+        c2.quadraticCurveTo(6, 32, 0, 46);
+        c2.quadraticCurveTo(-6, 32, -20, 12);
+      });
+    });
+  }
+  function ash(c2, b, d) {
+    shape(c2, "#8d889c", 9, () => {
+      c2.moveTo(-112, 12);
+      c2.quadraticCurveTo(-70, -34, -34, -48);
+      c2.quadraticCurveTo(0, -84, 34, -46);
+      c2.quadraticCurveTo(80, -28, 112, 12);
+      c2.closePath();
+    });
+    shape(c2, "#aaa5ba", 0, () => c2.ellipse(-20, -36, 28, 11, -0.4, 0, 7));
+    for (const e of [-1, 1]) {
+      const bl = d % 1.4 < 0.12 ? 0.1 : 1;
+      oval(c2, e * 20, -18, 11, 13 * bl, "#fff", 5);
+      oval(c2, e * 20, -17, 5, 6 * bl, INK, 0);
+    }
+    shape(c2, "#ff5a2e", 6, () => poly(c2, [[64, -18], [84, -26], [112, 20], [96, 34], [78, 24]]));
+    c2.strokeStyle = "#c9c5d6";
+    c2.lineWidth = 9;
+    for (const k of [-1, 1]) {
+      c2.beginPath();
+      for (let i = 0; i < 9; i++) c2.lineTo(k * 34 + 13 * Math.sin(i * 0.9 + b * 5 + k), -92 - i * 13);
+      c2.stroke();
+    }
+  }
+  function wrong(c2, k, b) {
+    if (k === 0) {
+      at(c2, 0, 0, 1, 0.05 * sway(b * 2), () => {
+        for (const d of [-1, 1]) shape(c2, null, 9, () => {
+          c2.moveTo(d * 20, -16);
+          c2.lineTo(d * 22, 12);
+        }, "#ff9d1e");
+        at(c2, 0, -10, 1, 0, () => suit(c2, 48, 60, "#ff5a2e"));
+        oval(c2, 0, -112, 58, 55, "#ffe45c", 9);
+        for (const e of [-1, 1]) oval(c2, e * 24, -118, 6, 9, INK, 0);
+        shape(c2, "#ff9d1e", 6, () => poly(c2, [[-13, -104], [13, -104], [0, -86]]));
+        shape(c2, null, 7, () => {
+          c2.moveTo(0, -166);
+          c2.quadraticCurveTo(10, -186, 22, -184);
+        });
+      });
+    } else if (k === 1) {
+      oval(c2, 0, 6, 128, 24, "#fff", 8);
+      at(c2, 0, -46, 1, -0.32, () => {
+        shape(c2, "#c98a4b", 6, () => c2.roundRect(-164, -7, 320, 14, 6));
+        for (const q of [-72, 0, 72]) {
+          shape(c2, "#b5602c", 8, () => c2.roundRect(q - 34, -36, 66, 72, 20));
+          shape(c2, null, 7, () => {
+            c2.moveTo(q - 16, -20);
+            c2.lineTo(q - 4, 20);
+            c2.moveTo(q + 6, -20);
+            c2.lineTo(q + 18, 20);
+          }, "#7a3a1c");
+        }
+      });
+      shape(c2, "#ff5a2e", 5, () => poly(c2, [[-12, -60], [12, -60], [16, -14], [0, 2], [-16, -14]]));
+    } else {
+      for (const [r, l] of [[-0.9, 120], [-0.35, 170], [0.25, 180], [0.85, 126]]) at(c2, 0, -84, 1, r + 0.04 * sway(b + r), () => shape(c2, LEAF, 7, () => {
+        c2.moveTo(0, 0);
+        c2.quadraticCurveTo(-34, -l * 0.6, 0, -l);
+        c2.quadraticCurveTo(34, -l * 0.6, 0, 0);
+      }));
+      shape(c2, "#d9703f", 9, () => poly(c2, [[-66, -92], [66, -92], [48, 12], [-48, 12]]));
+      shape(c2, "#e98a57", 8, () => c2.roundRect(-76, -104, 152, 30, 8));
+      shape(c2, "#ff5a2e", 5, () => poly(c2, [[-10, -72], [10, -72], [14, -28], [0, -12], [-14, -28]]));
+    }
+  }
+  function phoenixAct(c2, t, x, y, s, notes = t.notes) {
+    let n = null, idx = 0;
+    notes.forEach((q2, i) => {
+      if (t.b >= q2.cue) {
+        n = q2;
+        idx = i;
+      }
+    });
+    const q = n;
+    at(c2, x, y, s, 0, () => {
+      oval(c2, 0, 14, 124, 18, "rgba(40,40,80,.25)", 0);
+      if (!q) {
+        const nx = notes[0], k = nx ? clamp((t.b - nx.cue + 0.3) / 0.3) : 0;
+        at(c2, 3 * Math.sin(t.b * 50) * k, 0, 1, 0, () => phoenixBird(c2, t.b, 0));
+        return;
+      }
+      const d = t.b - q.cue, h = hit(t.s, q), a = t.s.at[q.id], ms = t.s.judge[q.id] === 3 ? q.tap + 0.32 : Infinity;
+      if (h && t.b >= a) {
+        const e = t.b - a, pw = spring(e * BEAT, 20, 8) * (1 - ease((e - 0.62) / 0.28));
+        if (e < 0.4) flame(c2, 0, 10, 1.25 * (1 - out(e / 0.4)), t.b);
+        at(c2, 0, -60 * Math.sin(clamp(e / 0.6) * Math.PI), 1, 0, () => phoenixBird(c2, t.b, pw));
+      } else if (t.b >= ms) {
+        const e = spring((t.b - ms) * BEAT, 24, 8);
+        at(c2, 0, 0, e, 0, () => wrong(c2, idx % 3, t.b));
+      } else {
+        if (d < 0.14) phoenixBird(c2, t.b, 0);
+        else ash(c2, t.b, d);
+        if (d < 0.7) flame(c2, 0, 14, 1.35 * out(d / 0.1) * (1 - ease((d - 0.2) / 0.5)), t.b);
+      }
+    });
+  }
+  function clerk(c2, x, y, s, i, t, look) {
+    at(c2, x, y - 5 * beatPulse(t.b + 0.1), s, 0, () => {
+      for (const d of [-1, 1]) shape(c2, null, 9, () => {
+        c2.moveTo(d * 22, -26);
+        c2.lineTo(d * 24, 6);
+      }, "#e88a7a");
+      suit(c2, 66, 168, ["#28b5ae", "#9a62d8", "#ffc629"][i % 3], "#56607f");
+      at(c2, 0, -210, 1, look * 0.08, () => {
+        oval(c2, 0, 0, 50, 50, ["#b8c0d6", "#cfd6e6", "#a4aeca"][i % 3], 8);
+        shape(c2, "#6cc2a8", 0, () => {
+          c2.ellipse(0, 40, 34, 8, 0, 0, 7);
+        });
+        for (const e of [-1, 1]) {
+          oval(c2, e * 20, -6, 12, 13, "#fff", 5);
+          oval(c2, e * 20 + look * 6, -5, 5, 7, INK, 0);
+        }
+        shape(c2, "#f6ad4a", 6, () => poly(c2, [[-12, 10], [12, 10], [0, 30]]));
+      });
+    });
+  }
+  function office(c2, v, t) {
+    c2.fillStyle = "#bfe3d6";
+    c2.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    c2.fillStyle = "#a9d5c6";
+    for (let x = Math.floor(v.x0 / 120) * 120; x < v.x1; x += 120) c2.fillRect(x, v.y0, 10, 800 - v.y0);
+    for (const x of [-560, -60, 1010, 1420]) {
+      shape(c2, "#eefaff", 9, () => c2.rect(x, 190, 300, 270));
+      shape(c2, "#9ed8ee", 0, () => c2.rect(x + 8, 330, 284, 122));
+      for (let k = 0; k < 5; k++) shape(c2, "#7ab6d4", 0, () => c2.rect(x + 16 + k * 56, 330 - k * 37 % 80, 44, 130 + k * 37 % 80));
+      shape(c2, null, 9, () => {
+        c2.moveTo(x + 150, 190);
+        c2.lineTo(x + 150, 460);
+      });
+    }
+    shape(c2, "#fffaf0", 8, () => c2.roundRect(300, 170, 250, 90, 10));
+    c2.fillStyle = "#ef3b36";
+    c2.font = "50px HanaPop, sans-serif";
+    c2.textAlign = "center";
+    c2.textBaseline = "middle";
+    c2.fillText("安全第一", 425, 218);
+    oval(c2, 700, 210, 66, 66, "#fffaf0", 9);
+    const tk = Math.floor(t.b) + spring(t.b % 1 * BEAT, 40, 16);
+    for (let i = 0; i < 12; i += 3) at(c2, 700, 210, 1, i * 0.5236, () => shape(c2, INK, 0, () => c2.rect(-3, -56, 6, 12)));
+    at(c2, 700, 210, 1, tk * 0.5236, () => shape(c2, null, 8, () => {
+      c2.moveTo(0, 8);
+      c2.lineTo(0, -44);
+    }));
+    at(c2, 700, 210, 1, 2.2, () => shape(c2, null, 9, () => {
+      c2.moveTo(0, 0);
+      c2.lineTo(0, -28);
+    }));
+    c2.fillStyle = "#e9cf9e";
+    c2.fillRect(v.x0, 800, v.x1 - v.x0, v.y1 - 800);
+    c2.fillStyle = "#d7b880";
+    c2.fillRect(v.x0, 800, v.x1 - v.x0, 14);
+    for (let i = -9; i < 12; i++) shape(c2, null, 5, () => {
+      c2.moveTo(450 + i * 120, 814);
+      c2.lineTo(450 + i * 300, 2e3);
+    }, "#d7b880");
+  }
+  function boss(c2, x, y, s, b, stare) {
+    const talk = Math.abs(Math.sin(b * 9)) * (Math.sin(b * 2.3) > -0.6 ? 1 : 0.2) * (1 - stare);
+    at(c2, x, y, s, 0.03 * sway(b / 2), () => {
+      suit(c2, 130, 230, "#ef3b36", "#4a3a5e");
+      at(c2, 0, -292 - talk * 6, 1, 0.03 * Math.sin(b * 4.5), () => {
+        oval(c2, 0, 0, 108, 98, "#a9794f", 9);
+        for (const e of [-1, 1]) {
+          oval(c2, e * 40, -28, 7, 10, INK, 0);
+          shape(c2, null, 9, () => {
+            c2.moveTo(e * 26, -52);
+            c2.lineTo(e * 58, -56);
+          });
+        }
+        shape(c2, "#7d2440", 6, () => c2.ellipse(0, 58, 30, 6 + 20 * talk, 0, 0, 7));
+        for (const e of [-1, 1]) {
+          shape(c2, "#fffaf0", 7, () => {
+            c2.moveTo(e * 24, 40);
+            c2.quadraticCurveTo(e * 34, 100, e * 18, 132);
+            c2.quadraticCurveTo(e * 54, 90, e * 50, 40);
+          });
+          oval(c2, e * 33, 22 - talk * 4, 42, 32, "#d9ab7c", 8);
+          for (const k of [0, 1, 2]) oval(c2, e * (22 + k * 12), 20 + (k & 1) * 10, 3, 3, INK, 0);
+        }
+        oval(c2, 0, -4, 24, 16, INK, 0);
+      });
+      const w = [-150, -170 - 60 * Math.abs(Math.sin(b * Math.PI / 2))];
+      limb(c2, [-96, -178], [-136, -96], w, 60, 42, "#4a3a5e");
+      hand(c2, w, -1.7, 0.7, -1, "#a9794f");
+    });
+  }
+  function phoenix(c2, v, t) {
+    office(c2, v, t);
+    const burn = t.notes.some((n) => t.b > n.cue + 0.35 && t.b < Math.min(t.s.at[n.id], n.tap + 0.4) && t.b - n.cue < 1) ? 1 : 0;
+    boss(c2, 748, 860, 0.98, t.b, 0);
+    for (const m of t.s.chart.marks) if (m.kind === "cnt") {
+      const d = t.b - m.beat;
+      if (d > 0 && d < 0.95) bubble(c2, 560, 430, String(m.n), spring(d * BEAT, 24, 9) * 1.5 * (1 - ease((d - 0.65) / 0.25)), -0.06, [84, 78], "#fff3a8");
+    }
+    shape(c2, "#b9793f", 9, () => {
+      c2.rect(630, 790, 240, 200);
+    });
+    shape(c2, "#cf9152", 9, () => c2.roundRect(612, 768, 276, 36, 8));
+    shape(c2, null, 9, () => {
+      c2.moveTo(690, 768);
+      c2.quadraticCurveTo(670, 720, 690, 690);
+    });
+    oval(c2, 692, 682, 13, 17, "#3d3a52", 6);
+    for (const [x, i] of [[-520, 2], [-330, 0], [-140, 1], [60, 2], [560, 0], [1010, 1], [1200, 2], [1390, 0]]) if (x > v.x0 - 90 && x < v.x1 + 90) clerk(c2, x, 1e3, 0.92, i, t, burn * Math.sign(310 - x));
+    phoenixAct(c2, t, 310, 1090, 1.42);
+    for (const a of t.acts) impact(c2, 310, 780, (t.b - a) * BEAT, "#ffe45c", 270, 14);
+  }
+  function together(c2, v, t) {
+    beach(c2, v, t.b, 1);
+    c2.save();
+    c2.translate(450, 520);
+    c2.rotate(t.b * 0.04);
+    c2.fillStyle = "rgba(255,240,150,.35)";
+    for (let i = 0; i < 12; i++) {
+      c2.rotate(Math.PI / 6);
+      c2.beginPath();
+      c2.moveTo(0, 0);
+      c2.lineTo(2200, -230);
+      c2.lineTo(2200, 230);
+      c2.fill();
+    }
+    c2.restore();
+    const tn = { ...t, notes: t.notes.map((n) => ({ ...n, cue: n.tap - 0.45 })) }, w = wob(t, 22, 7), pushed = t.acts.reduce((k, a) => t.b >= a && t.b - a < 0.7 ? Math.max(k, 1 - ease((t.b - a - 0.25) / 0.4)) : k, 0), dr = 1 - pushed;
+    at(c2, 470, 560 + 7 * sway(t.b / 2), 1, 0.02 * sway(t.b / 2), () => {
+      for (let i = 0; i < 4; i++) knight(c2, -210 + i * 150, -30, 0.56, ["#ef3b36", "#4b7be0", "#9a62d8", "#f07ab0"][i], t.b + (i & 1), dr, pushed, 1.7, 0);
+      shape(c2, "#e8433f", 9, () => {
+        c2.moveTo(-370, -40);
+        c2.lineTo(390, -40);
+        c2.quadraticCurveTo(350, 90, 290, 92);
+        c2.lineTo(-280, 92);
+        c2.quadraticCurveTo(-350, 80, -370, -40);
+      });
+      c2.fillStyle = "#fffaf0";
+      c2.fillRect(-350, -8, 716, 18);
+    });
+    c2.fillStyle = "rgba(217,96,143,.9)";
+    c2.beginPath();
+    c2.ellipse(470, 664, 440, 34, 0, 0, 7);
+    c2.fill();
+    phoenixAct(c2, tn, 104, 736, 0.72);
+    const nod = pushed;
+    at(c2, 790, 742 - Math.abs(w) * 30, 0.82, nod * 0.16, () => {
+      limb(c2, [-20, -50], [-22, -20], [-24, 10], 40, 32, "#fff0d2");
+      limb(c2, [24, -50], [24, -20], [26, 10], 40, 32, "#fff0d2");
+      at(c2, 0, -30, 1, 0, () => suit(c2, 74, 160, "#17a7a5", "#fff0d2"));
+      const a = [100, -330 - 40 * nod];
+      limb(c2, [60, -166], [112, -230], a, 48, 36, "#fff0d2");
+      hand(c2, a, -1.4, 1, 1, "#f2b48a", 0.8);
+      at(c2, 0, -262, 0.82, nod * 0.3, () => flowerHead(c2, 1, t.b, 0.3 + nod * 0.7));
+      at(c2, -98, -240, 0.9, -0.15, () => {
+        shape(c2, "#28b5ae", 8, () => c2.roundRect(-15, -62, 30, 124, 13));
+      });
+      limb(c2, [-60, -166], [-120, -150], [-100, -226], 48, 36, "#fff0d2");
+    });
+    at(c2, v.x0 < -200 ? -60 : 170, (v.y0 < -200 ? 20 : 150) + 18 * sway(t.b), 0.6, -0.06, () => {
+      toucan(c2, 0, 0, 1, t.notes.reduce((k, n) => {
+        const d = t.b - n.cue;
+        return d < 0 || d > 0.45 ? k : 1 - ease((d - 0.15) / 0.3);
+      }, 0), t.b, 0, pushed);
+      for (const [dx, dy, rr] of [[-60, 320, 60], [20, 300, 74], [120, 296, 86], [220, 306, 76], [296, 326, 56]]) oval(c2, dx, dy, rr, rr * 0.8, "#fff", 0);
+    });
+    const sq = -w * 1.15 + t.acts.reduce((k, a) => k + (t.b >= a && t.b < a + 0.12 ? 1 - (t.b - a) / 0.12 : 0), 0) * 0.9;
+    at(c2, 0, 90, 1, 0, () => {
+      shisa(c2, t.b, sq, 0, 0);
+      crab(c2, 128, 1052, toss(t), t.b);
+      hai(c2, t, 128, 1040);
+      nuts(c2, t, 222, 850, [520, 250], () => 0, "front");
+    });
+    for (let i = 0; i < 40; i++) {
+      const k = (t.lb * 0.11 * (0.7 + rnd(i) * 0.7) + rnd(i + 30)) % 1;
+      at(c2, lerp(v.x0, v.x1, rnd(i + 60)) + 40 * Math.sin(t.b + i), v.y0 + k * (v.y1 - v.y0), 0.7, t.b * (rnd(i) - 0.5) * 2 + i, () => shape(c2, ["#ff5d73", "#ffe45c", "#28b5ae", "#fff"][i % 4], 4, () => c2.rect(-13, -8, 26, 16)));
+    }
+    for (const a of t.acts) impact(c2, BUTT[0], BUTT[1] - 60, (t.b - a) * BEAT, "#fffaf0", 170, 12);
+  }
+  function ending(c2, v, t) {
+    const f = t.lb, n = t.s.chart.notes[t.s.chart.notes.length - 1], h = hit(t.s, n), a = t.s.at[n.id], aw = h ? spring((t.b - a - 0.9) * BEAT, 16, 6) : 0;
+    beach(c2, v, t.b, 1);
+    at(c2, 0, 90, 1, 0, () => {
+      const sq = h ? -jolt((t.b - a) * BEAT, 21, 5) * 1.5 : 0;
+      shisa(c2, t.b, sq, clamp(aw, 0, 1.15), 0);
+      if (f < 8.2) crab(c2, 128, 1052, 0, t.b * 0.2);
+      if (f > 5 && t.b < Math.min(a, n.tap + 0.05)) {
+        const k = clamp((f - 5) / 2);
+        nut(c2, BUTT[0], lerp(-900, BUTT[1] - 188, k * k), 50, t.b * 3);
+      } else if (h) {
+        const e = t.b - a;
+        nut(c2, lerp(BUTT[0], 470, clamp(e / 1.5)), BUTT[1] - 188 - e * 620, 50 + e * 60, e * 8);
+      } else if (f >= 7) {
+        const k = clamp((f - 7) / 0.8);
+        nut(c2, BUTT[0] + 6, BUTT[1] - 188 + 14 * k - Math.abs(Math.sin(k * 6.28)) * 50 * (1 - k), 50, k);
+      }
+    });
+    if (h) impact(c2, BUTT[0], BUTT[1] - 60, (t.b - a) * BEAT, "#fffaf0", 200, 14);
+    const big = Math.hypot(v.x1 - v.x0, v.y1 - v.y0) * 0.62, r = f < 1.7 ? lerp(big, 0, ease(f / 1.5)) : f < 4.9 ? 0 : f < (h ? a - (t.b - f) : 99) + 0.1 ? 250 * spring((f - 4.9) * BEAT, 14, 7) : lerp(250, big, ease((t.b - a - 0.1) / 0.7)), cx = f < 3 ? 712 : 330, cy = f < 3 ? 900 : 700;
+    if (r < big) {
+      c2.fillStyle = "#17122a";
+      c2.beginPath();
+      c2.rect(v.x0 - 5, v.y0 - 5, v.x1 - v.x0 + 10, v.y1 - v.y0 + 10);
+      if (r > 1) {
+        c2.closePath();
+        c2.moveTo(lerp(cx, 450, clamp((r - 260) / big)) + r, lerp(cy, 600, clamp((r - 260) / big)));
+        c2.arc(lerp(cx, 450, clamp((r - 260) / big)), lerp(cy, 600, clamp((r - 260) / big)), r, 0, 6.2832, true);
+      }
+      c2.fill("evenodd");
+      if (r > 1) shape(c2, null, 14, () => c2.arc(lerp(cx, 450, clamp((r - 260) / big)), lerp(cy, 600, clamp((r - 260) / big)), r, 0, 7), "#ffe45c");
+    }
+  }
+  var DRAW = { coco, crown, phone, phoenix, all: together, end: ending };
+  function info(s, sc, b) {
+    const from = sc.from < 0 ? 0 : sc.from, notes = s.chart.notes.filter((n) => n.tap >= from && n.tap < sc.to), acts = notes.filter((n) => hit(s, n) && s.at[n.id] <= b).map((n) => s.at[n.id]).concat(s.strays.filter((a) => a >= from - 0.2 && a < sc.to && a <= b)).sort((p, q) => p - q);
+    return { b, lb: b - from, notes, acts, s, bar: sc.bar, fast: sc.fast, party: sc.game === "all" };
+  }
+  var sceneAt = (ch2, b) => Math.max(0, ch2.scenes.findIndex((x) => b >= x.from && b < x.to));
+  function frame(c2, v, s, b, o) {
+    const dpr = c2.canvas.width / v.w, sc = s.chart.scenes, i = sceneAt(s.chart, b), S = sc[i], nx = sc[i + 1], put = (dx = 0, dy = 0, z2 = 1, r2 = 0, cx = 450, cy = 600) => {
+      c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c2.scale(v.s, v.s);
+      c2.translate(-v.x0 + dx, -v.y0 + dy);
+      c2.translate(cx, cy);
+      c2.rotate(r2);
+      c2.scale(z2, z2);
+      c2.translate(-cx, -cy);
+    };
+    const e = b - S.from, left = S.to - b, W = v.x1 - v.x0, H = v.y1 - v.y0, big = Math.hypot(W, H) * 0.62;
+    const pv = sc[i - 1];
+    let z = 1, r = 0;
+    if (pv && !o.calm) {
+      if (S.fast || S.game === "all") {
+        z = 1 + 0.2 * Math.exp(-e * 7);
+        r = (i & 1 ? 0.05 : -0.05) * Math.exp(-e * 7);
+      } else if (S.game === "phoenix") z = 1 + 0.25 * Math.exp(-e * 8);
+    }
+    if (pv && S.game === "phone" && !S.fast && e < 0.4 && !o.calm) {
+      const k = out(e / 0.4);
+      put(0, -H * k);
+      DRAW[pv.game](c2, v, info(s, pv, b));
+      put(0, H * (1 - k));
+      c2.save();
+      c2.beginPath();
+      c2.rect(v.x0, v.y0, W, H);
+      c2.clip();
+      DRAW.phone(c2, v, info(s, S, b));
+      c2.restore();
+    } else {
+      put(0, 0, z, r);
+      DRAW[S.game](c2, v, info(s, S, b));
+      put();
+      if (nx && nx.game === "crown" && !nx.fast && left < 0.42) {
+        const k = 1 - left / 0.42;
+        nut(c2, lerp(620, 450, k), lerp(300, 600, k), lerp(46, big * 1.25, k * k * k), k * 2);
+      }
+      if (S.game === "crown" && pv?.game === "coco" && !S.fast && e < 0.45) {
+        c2.fillStyle = "#8a5230";
+        c2.beginPath();
+        c2.rect(v.x0 - 5, v.y0 - 5, W + 10, H + 10);
+        c2.moveTo(450 + big * out(e / 0.45), 600);
+        c2.arc(450, 600, big * out(e / 0.45), 0, 6.2832, true);
+        c2.fill("evenodd");
+      }
+      if (S.game === "phoenix" && !S.fast && nx && left < 0.3 && nx.fast) {
+        for (let k = -3; k < 8; k++) flame(c2, k * 190, v.y1 + 40, 6.4 * ease(1 - left / 0.3), b + k, 2);
+      }
+      if (S.game === "coco" && S.fast && e < 0.35) for (let k = -3; k < 8; k++) flame(c2, k * 190, v.y1 + 40 + H * 1.4 * ease(e / 0.35), 6.4, b + k, 2);
+    }
+    if (o.guide) {
+      put();
+      hud(c2, v, s, b);
+    }
+  }
+  var NAME = { coco: "カニのお手本", crown: "順番に回る", phone: "電話の相手", phoenix: "燃えたら待つ", all: "みんなのお手本", end: "" };
+  function hud(c2, v, s, b) {
+    const ps = s.chart.phrases, i = ps.findIndex((p2, k) => b < p2.to || ps[k + 1] && b < ps[k + 1].from);
+    if (i < 0 || b < ps[0].from - 1) return;
+    const nx = ps[i + 1], p = nx && nx.you[0][0] <= b ? nx : ps[i];
+    let on = 0;
+    for (const [f, e] of p.you) on = Math.max(on, clamp((b - f) / 0.14) * (1 - clamp((b - e) / 0.14)));
+    const W = v.x1 - v.x0, H = v.y1 - v.y0, wide = W > 1500, w = 720, cx = wide ? Math.max(450, Math.min(1240, v.x1 - 400)) : 450, y = v.y1 - (wide ? 84 : Math.max(96, Math.min(190, (v.y1 - 1130) * 0.5)));
+    if (on > 0) {
+      const th = (wide ? 26 : 24) * on * (1 + 0.35 * beatPulse(b));
+      c2.lineJoin = "miter";
+      c2.strokeStyle = INK;
+      c2.lineWidth = th * 2 + 14;
+      c2.strokeRect(v.x0, v.y0, W, H);
+      c2.strokeStyle = "#ffe45c";
+      c2.lineWidth = th * 2;
+      c2.strokeRect(v.x0, v.y0, W, H);
+      c2.lineJoin = "round";
+    }
+    const x = (q) => cx - w / 2 + 66 + (q - p.from) / (p.to - p.from) * (w - 90), here = (q) => Math.max(0, 1 - Math.abs(b - q - 0.08) * 4);
+    shape(c2, hex("#2a2140", "#ef3b36", on), 8, () => c2.roundRect(cx - w / 2, y - 40, w, 80, 40));
+    c2.lineCap = "round";
+    shape(c2, null, 6, () => {
+      c2.moveTo(cx - w / 2 + 40, y);
+      c2.lineTo(cx + w / 2 - 40, y);
+    }, "rgba(255,255,255,.3)");
+    for (const q of p.calls) {
+      const k = b >= q.b ? 1 : 0.55;
+      oval(c2, x(q.b), y, 13 * k + 9 * here(q.b), 13 * k + 9 * here(q.b), b >= q.b ? "#fffaf0" : "#8d86a8", 5);
+    }
+    for (const n of s.chart.notes) if (n.tap >= p.from && n.tap < p.to && b >= Math.min(n.cue, n.tap - 0.75)) {
+      const j = s.judge[n.id], R = 22 + 12 * here(j === 1 || j === 2 ? s.at[n.id] : n.tap), px = x(n.tap);
+      oval(c2, px, y, R, R, j === 3 ? "#8d86a8" : j ? "#ffe45c" : "#fffaf0", 6);
+      if (j === 1 || j === 2) shape(c2, null, 7, () => {
+        c2.moveTo(px - 10, y);
+        c2.lineTo(px - 2, y + 8);
+        c2.lineTo(px + 11, y - 9);
+      });
+      else if (j === 3) shape(c2, null, 6, () => {
+        c2.moveTo(px - 8, y - 8);
+        c2.lineTo(px + 8, y + 8);
+        c2.moveTo(px + 8, y - 8);
+        c2.lineTo(px - 8, y + 8);
+      });
+    }
+    if (b >= p.from - 0.1 && b < p.to) {
+      const px = x(Math.max(b, p.from));
+      shape(c2, "#ffe45c", 5, () => {
+        c2.moveTo(px, y - 34);
+        c2.lineTo(px - 15, y - 58);
+        c2.lineTo(px + 15, y - 58);
+        c2.closePath();
+      });
+    }
+    const z = on > 0.5 ? 1 + 0.12 * Math.exp(-Math.max(0, b - (p.you.find(([f, e]) => b >= f && b < e + 0.2)?.[0] ?? b)) * 5) : 1;
+    at(c2, cx, y - 104, z, 0, () => {
+      const txt = on > 0.5 ? "あなたの番！" : NAME[p.game];
+      c2.font = `${on > 0.5 ? 58 : 40}px HanaPop, "Hiragino Maru Gothic ProN", sans-serif`;
+      const tw = c2.measureText(txt).width / 2 + 34, th = on > 0.5 ? 46 : 33;
+      shape(c2, on > 0.5 ? "#ffe45c" : "#fffaf0", 8, () => c2.roundRect(-tw, -th, tw * 2, th * 2, th));
+      c2.fillStyle = INK;
+      c2.textAlign = "center";
+      c2.textBaseline = "middle";
+      c2.fillText(txt, 0, 3);
+    });
+    if (p.first || p.game === "crown" && ps[i - 1]?.game === "crown" && p.calls[0].b > p.taps[0] && p.taps[0] < p.from + 0.1 && ps[i - 1].calls[0].b < ps[i - 1].taps[0]) {
+      for (const t of p.taps) if (b > t - 0.7 && b < t + 0.45) {
+        const d = b - t;
+        finger(c2, cx + 285, y - 260, d < 0 ? ease((d + 0.16) / 0.16) : 1 - ease((d - 0.1) / 0.25));
+        break;
+      }
+    }
+  }
+  function finger(c2, x, y, press2) {
+    at(c2, x, y + (1 - press2) * -50, 1.25, 0, () => {
+      if (press2 > 0.5) {
+        shape(c2, null, 10, () => c2.ellipse(0, 0, 74 * press2, 34 * press2, 0, 0, 7), "#fffaf0");
+        shape(c2, null, 5, () => c2.ellipse(0, 0, 80 * press2, 38 * press2, 0, 0, 7));
+      }
+      c2.rotate(-0.35);
+      shape(c2, "#fffaf0", 9, () => {
+        c2.moveTo(-17, 6);
+        c2.arc(0, 6, 17, Math.PI, 0);
+        c2.lineTo(17, 58);
+        c2.lineTo(52, 66);
+        c2.quadraticCurveTo(62, 74, 58, 100);
+        c2.lineTo(50, 138);
+        c2.lineTo(-20, 138);
+        c2.quadraticCurveTo(-44, 104, -44, 84);
+        c2.lineTo(-17, 88);
+        c2.closePath();
+      });
+    });
+  }
+
+  // src/main.ts
+  var $ = (id) => document.getElementById(id);
+  var cv = $("cv");
+  var c = cv.getContext("2d", { alpha: false });
+  var snd = new Sound();
+  var GOOD = 0.075;
+  var OKAY = 0.13;
+  var AUTO = new URLSearchParams(location.search).has("auto");
+  var CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var state = "title";
+  var sim = newSim(REMIX);
+  var errs = [];
+  var offset = 0;
+  var busy = false;
+  try {
+    offset = Number(localStorage.getItem("tatatan-offset")) || 0;
+  } catch {
+  }
+  var save = (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+    }
+  };
+  var go = (s) => {
+    state = s;
+    document.body.dataset.s = s;
+  };
+  var view;
+  var quality = 1;
+  function resize() {
+    const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2) * quality;
+    view = makeView(w, h);
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  addEventListener("resize", resize);
+  resize();
+  var beatAt = (perf) => (snd.now(perf) - snd.latency() - offset / 1e3 - snd.t0) / BEAT;
+  var slow = 0;
+  var prevT = 0;
+  function tick(t) {
+    requestAnimationFrame(tick);
+    const dt = t - prevT;
+    prevT = t;
+    if (state === "play" && dt < 200) {
+      slow = slow * 0.97 + (dt > 27 ? 0.03 : 0);
+      if (slow > 0.6 && quality > 0.55) {
+        quality *= 0.8;
+        slow = 0;
+        resize();
+      }
+    }
+    if (state === "title" || state === "calib") {
+      const b2 = 8 + t / 1e3 / BEAT % 15.4, s = newSim(REMIX);
+      autoplay(s, b2);
+      if (state === "calib") calibTick();
+      frame(c, view, s, b2, { calm: CALM, guide: false });
+      return;
+    }
+    const b = beatAt(), ch2 = sim.chart;
+    if (state === "play") {
+      for (const n of ch2.notes) if (!sim.judge[n.id]) {
+        if (AUTO && b >= n.tap) {
+          sim.judge[n.id] = 1;
+          sim.at[n.id] = n.tap;
+          snd.hit(n.snd, 0.62);
+        } else if (b > n.tap + MISS_AT) {
+          sim.judge[n.id] = 3;
+          sim.at[n.id] = n.tap + MISS_AT;
+          snd.hit(`miss:${n.game === "all" || n.game === "end" ? "coco" : n.game}`, 0.5);
+        }
+      }
+      if (b > ch2.end) finish();
+    }
+    frame(c, view, sim, b, { calm: CALM, guide: true });
+  }
+  function press(stamp) {
+    if (state !== "play") return;
+    const perf = stamp > 0 && Math.abs(performance.now() - stamp) < 500 ? stamp : performance.now(), b = beatAt(perf), ch2 = sim.chart;
+    if (b < -1) return;
+    let k = -1, d = Infinity;
+    for (const n2 of ch2.notes) if (!sim.judge[n2.id]) {
+      const e = (b - n2.tap) * BEAT;
+      if (Math.abs(e) < Math.abs(d)) {
+        k = n2.id;
+        d = e;
+      }
+    }
+    const n = ch2.notes[k];
+    if (n && Math.abs(d) <= OKAY) {
+      const good = Math.abs(d) <= GOOD;
+      sim.judge[k] = good ? 1 : 2;
+      sim.at[k] = b;
+      errs.push(d);
+      snd.hit(n.snd, good ? 0.62 : 0.4, good ? 1 : 0.955);
+    } else if (b > ch2.finale) snd.hit("clap", 0.6);
+    else {
+      sim.strays.push(b);
+      snd.hit("slap", 0.6);
+    }
+  }
+  cv.addEventListener("pointerdown", (e) => {
+    if (e.button === 0) {
+      e.preventDefault();
+      press(e.timeStamp);
+    }
+  });
+  addEventListener("keydown", (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape") {
+      if (state === "play") pause();
+      else if (state === "pause") void resume();
+      return;
+    }
+    if (state === "play" && (e.code === "Space" || e.key === "Enter")) {
+      e.preventDefault();
+      press(e.timeStamp);
+    }
+  });
+  for (const t of ["contextmenu", "dblclick", "selectstart"]) document.addEventListener(t, (e) => e.preventDefault());
+  var unfocus = () => document.activeElement?.blur();
+  function startChart(ch2) {
+    sim = newSim(ch2);
+    errs = [];
+    snd.start(ch2);
+    unfocus();
+    go("play");
+  }
+  async function play(ch2) {
+    if (busy) return;
+    busy = true;
+    try {
+      await snd.open();
+      startChart(ch2);
+    } catch (e) {
+      console.error(e);
+      $("start").textContent = "もう一度押してください";
+    } finally {
+      busy = false;
+    }
+  }
+  function pause() {
+    if (state !== "play") return;
+    go("pause");
+    snd.suspend();
+  }
+  async function resume() {
+    if (await snd.resume() && state === "pause") go("play");
+    unfocus();
+  }
+  async function home() {
+    snd.stop();
+    go("title");
+  }
+  snd.onCut = pause;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+  });
+  var WORST = { coco: "シーサーの背中に、実がたまりました。", crown: "騎士の行列が、順に倒れました。", phone: "電話の相手が、まだ怒っています。", phoenix: "不死鳥が、違うものになりました。", all: "最後の合奏が、少し乱れました。", end: "最後の1個だけ、のがしました。" };
+  function finish() {
+    const ns = sim.chart.notes, n = (k) => sim.judge.filter((x) => x === k).length, good = n(1), ok = n(2), miss = n(3), r = (good + ok * 0.6) / ns.length - Math.max(0, sim.strays.length - 8) * 0.01;
+    const bad = /* @__PURE__ */ new Map();
+    for (const x of ns) if (sim.judge[x.id] === 3) bad.set(x.game, (bad.get(x.game) || 0) + 1);
+    const w = [...bad].sort((a, b) => b[1] - a[1])[0];
+    $("rank").textContent = r >= 0.92 ? "お見事" : r >= 0.65 ? "いい調子" : "もう一声";
+    $("line").textContent = w ? WORST[w[0]] : "シーサーを、起こしてしまいました。";
+    for (const [k, v] of [["rGood", good], ["rOk", ok], ["rMiss", miss], ["rStray", sim.strays.length]]) $(k).textContent = String(v);
+    const s = [...errs].sort((a, b) => a - b), med = Math.round((s[s.length >> 1] || 0) * 1e3), fix = $("fix");
+    fix.hidden = errs.length < 15 || Math.abs(med) < 28;
+    fix.textContent = `音とのずれを直す（${med > 0 ? "+" : ""}${med}ミリ秒）`;
+    fix.onclick = () => {
+      setOffset(offset + med);
+      fix.hidden = true;
+    };
+    go("result");
+  }
+  var calNext = 0;
+  var calTimes = [];
+  var calTaps = [];
+  var STEP = 0.6;
+  function setOffset(v) {
+    offset = Math.max(-150, Math.min(400, Math.round(v)));
+    $("off").textContent = `${offset > 0 ? "+" : ""}${offset}ミリ秒`;
+    save("tatatan-offset", String(offset));
+  }
+  function calibTick() {
+    const t = snd.now();
+    while (calNext < snd.ctx.currentTime + 0.25) {
+      snd.click(calNext);
+      calTimes.push(calNext);
+      if (calTimes.length > 12) calTimes.shift();
+      calNext += STEP;
+    }
+    const h = t - snd.latency() - offset / 1e3;
+    $("lamp").classList.toggle("on", calTimes.some((x) => h >= x && h < x + 0.12));
+  }
+  $("toCalib").onclick = async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      await snd.open();
+      snd.stop();
+      calNext = snd.ctx.currentTime + 0.5;
+      calTimes = [];
+      calTaps = [];
+      $("calNote").textContent = "聞こえないときは、音量と消音モードを確かめてください。";
+      setOffset(offset);
+      go("calib");
+    } catch (e) {
+      console.error(e);
+    } finally {
+      busy = false;
+    }
+  };
+  $("tapHere").addEventListener("pointerdown", (e) => calTap(e.timeStamp));
+  $("tapHere").addEventListener("keydown", (e) => {
+    if (!e.repeat && (e.code === "Space" || e.key === "Enter")) {
+      e.preventDefault();
+      calTap(e.timeStamp);
+    }
+  });
+  function calTap(stamp) {
+    const t = snd.now(stamp) - snd.latency();
+    let d = Infinity;
+    for (const x of calTimes) if (Math.abs(t - x - 0.12) < Math.abs(d - 0.12)) d = t - x;
+    if (Math.abs(d) > 0.45) return;
+    calTaps.push(d);
+    const left = 8 - calTaps.length;
+    if (left > 0) $("calNote").textContent = `あと${left}回`;
+    else {
+      const s = calTaps.slice(2).sort((a, b) => a - b);
+      setOffset((s[2] + s[3]) / 2 * 1e3);
+      calTaps = [];
+      $("calNote").textContent = "合わせました。もう一度押すと測り直します。";
+    }
+  }
+  $("minus").onclick = () => setOffset(offset - 5);
+  $("plus").onclick = () => setOffset(offset + 5);
+  $("calDone").onclick = () => go("title");
+  $("start").onclick = () => play(REMIX);
+  $("again").onclick = () => play(REMIX);
+  $("home").onclick = home;
+  $("quit").onclick = home;
+  $("resume").onclick = resume;
+  $("pauseBtn").onclick = pause;
+  snd.fetchAll().then(() => {
+    const b = $("start");
+    b.disabled = false;
+    b.textContent = "はじめる";
+  }, (e) => {
+    console.error(e);
+    $("start").textContent = "音を読めませんでした";
+  });
+  if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { dbg: { snd, beat: beatAt, sim: () => sim, state: () => state, errs: () => errs } });
+  requestAnimationFrame(tick);
+})();
