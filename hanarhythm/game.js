@@ -9,8 +9,14 @@
   var BEAT = 60 / BPM;
   var BAR = 4;
   var LEAD = 2;
+  var SWING = 2 / 3;
   var ch = (root, ...tones) => ({ root, tones });
   var C = {
+    Bbs: ch(46, 58, 62, 65, 70),
+    Fs: ch(41, 57, 60, 65, 69),
+    Dmin: ch(38, 50, 57, 62, 65),
+    Bbd: ch(34, 50, 58, 62, 65),
+    Cd: ch(36, 48, 55, 60, 64),
     F: ch(41, 57, 60, 65, 69),
     Dm: ch(38, 57, 62, 65, 69),
     Gm: ch(43, 58, 62, 65, 70),
@@ -29,49 +35,101 @@
     D7b: ch(38, 60, 66, 69, 72)
   };
   function remix() {
-    const c2 = { file: "remix", notes: [], scenes: [], marks: [], phrases: [], end: 0, finale: 0 };
+    const c2 = { begin: -LEAD, notes: [], scenes: [], marks: [], rolls: [], phrases: [], end: 0, finale: 0, lesson: null };
     let at2 = 8;
     const scene = (game, bars, fast = false) => c2.scenes.push({ game, from: c2.scenes.length ? at2 : -99, to: at2 + bars * BAR, bar: 0, fast });
-    const echo = (game, r, call, snd2, ans = call) => {
-      const you = at2 + BAR;
-      c2.phrases.push({ game, from: at2, to: at2 + BAR * 2, calls: r.map((b, i) => ({ b: at2 + b, m: call[i] })), taps: r.map((b) => you + b), you: [[you - 0.75, you + r[r.length - 1] + 0.45]], first: !c2.phrases.some((q) => q.game === game) });
-      r.forEach((b, i) => c2.notes.push({ id: c2.notes.length, game, cue: at2 + b, tap: you + b, snd: `${snd2}:${ans[i]}` }));
-      c2.marks.push({ game, beat: you - 1, kind: "hai" });
-      at2 += BAR * 2;
+    const note = (game, cue, tap, snd2, hop = false) => c2.notes.push({ id: c2.notes.length, game, cue: at2 + cue, tap: at2 + tap, snd: snd2, hop });
+    const mark = (game, kind, b) => c2.marks.push({ game, kind, beat: at2 + b });
+    const phrase = (game, from, len, calls, cheer = false) => {
+      const taps = c2.notes.filter((n) => n.tap >= at2 + from && n.tap < at2 + from + len).map((n) => n.tap), you = [];
+      for (const t of taps) {
+        const l = you[you.length - 1];
+        if (l && t - l[1] < 1.2) l[1] = t + 0.4;
+        else you.push([t - 0.6, t + 0.4]);
+      }
+      c2.phrases.push({ game, from: at2 + from, to: at2 + from + len, calls: calls.map((q) => ({ b: at2 + q.b, m: q.m })), taps, you, cheer });
     };
-    const TTT = [0, 1, 2], TaTT = [0, 0.5, 1, 2], TTaT = [0, 1, 1.5, 2];
+    const echo = (game, r, call, snd2, ans = call) => {
+      r.forEach((b, i) => note(game, b, BAR + b, `${snd2}:${ans[i]}`));
+      mark(game, "hai", 3);
+      phrase(game, 0, 8, r.map((b, i) => ({ b, m: call[i] })), true);
+      at2 += 8;
+    };
+    const march = (r, top, own = true) => {
+      r.forEach((b, i) => {
+        mark("crown", "push", b);
+        if (own) note("crown", b - 1, b, `clang:${top[i]}`);
+      });
+      phrase("crown", 0, 4, own ? [] : r.map((b, i) => ({ b, m: top[i] })));
+      at2 += 4;
+    };
+    const talk = (cues, bars) => {
+      for (const [b, m] of cues) note("phone", b, b + 2, `hai:${m}`);
+      for (let i = 0; i < bars; i++) phrase("phone", i * 4, 4, cues.filter(([b]) => b >= i * 4 && b < i * 4 + 4).map(([b, m]) => ({ b, m })));
+      at2 += bars * 4;
+    };
+    const roll = (game, st, gap, snd2, sleep = -1) => {
+      c2.rolls.push({ game, at: at2 + st, gap, sleep });
+      note(game, game === "all" ? st - gap : st, st + gap * 3, snd2, game === "all");
+      return [0, 1, 2].filter((i) => i !== sleep).map((i) => ({ b: st + i * gap, m: 62 + i * 3 }));
+    };
     scene("coco", 8);
-    echo("coco", TTT, [72, 72, 77], "boin", [77, 77, 81]);
-    echo("coco", TTaT, [74, 70, 74, 77], "boin", [76, 72, 76, 79]);
-    echo("coco", TaTT, [76, 76, 72, 76], "boin", [74, 74, 77, 81]);
+    echo("coco", [0, 1, 2], [72, 72, 77], "boin", [77, 77, 81]);
+    echo("coco", [0, 1, 1.5, 2], [74, 70, 74, 77], "boin", [76, 72, 76, 79]);
+    echo("coco", [0, 0.5, 1, 2], [76, 76, 72, 76], "boin", [74, 74, 77, 81]);
     echo("coco", [0, 0.5, 1.5, 2], [77, 77, 74, 70], "boin", [76, 79, 76, 84]);
     scene("crown", 8);
-    echo("crown", TTT, [74, 74, 77], "toot");
-    echo("crown", TTaT, [72, 69, 72, 77], "toot");
-    echo("crown", [0, 0.5, 1, 1.5, 2], [74, 77, 74, 77, 74], "toot");
-    echo("crown", [0, 0.5, 1, 2, 2.5], [76, 79, 76, 72, 76], "toot");
+    march([1, 3], [77, 74], false);
+    march([1, 3], [77, 74]);
+    march([1, 3], [74, 77]);
+    mark("crown", "sore", -1);
+    march([1, 2, 3], [76, 76, 79]);
+    march([1, 3], [77, 74]);
+    mark("crown", "sore", -1);
+    march([1, 2, 3], [72, 77, 81]);
+    march([1, 3], [74, 77]);
+    mark("crown", "sore", -1);
+    march([1, 2, 3], [79, 79, 82]);
     scene("phone", 8);
-    echo("phone", TTT, [70, 70, 74], "hai");
-    echo("phone", [0, 0.5, 1], [69, 72, 69], "hai");
-    echo("phone", TTaT, [74, 70, 70, 74], "hai");
-    echo("phone", [0, 0.5, 1, 1.5, 2], [69, 72, 76, 72, 69], "hai");
+    mark("phone", "ring", 0);
+    mark("phone", "ring", 2);
+    talk([[4, 69], [8, 72], [12, 70], [12 + SWING, 74], [16, 70], [18, 69], [20, 72], [22, 70], [22 + SWING, 74], [24, 77], [26, 70], [26 + SWING, 74], [28, 76]], 8);
     scene("phoenix", 8);
-    echo("phoenix", [0, 2], [67, 74], "bang");
-    echo("phoenix", TTT, [70, 70, 74], "bang");
-    echo("phoenix", [0, 0.5, 2], [70, 70, 76], "bang");
-    echo("phoenix", TTaT, [72, 72, 76, 79], "bang");
+    mark("phoenix", "ban", 0);
+    at2 += 4;
+    phrase("phoenix", 0, 4, roll("phoenix", 0, 1, "fire:69"));
+    at2 += 4;
+    phrase("phoenix", 0, 4, roll("phoenix", 0, 1, "fire:69"));
+    at2 += 4;
+    phrase("phoenix", 0, 4, [...roll("phoenix", 0, 0.5, "fire:70"), ...roll("phoenix", 2, 0.5, "fire:74")]);
+    at2 += 4;
+    phrase("phoenix", 0, 4, roll("phoenix", 0, 1, "fire:72", 1));
+    at2 += 4;
+    phrase("phoenix", 0, 4, [...roll("phoenix", 0, 0.5, "fire:70"), ...roll("phoenix", 2, 0.5, "fire:72")]);
+    at2 += 4;
+    phrase("phoenix", 0, 8, roll("phoenix", 0, 2, "fire:74"));
+    at2 += 8;
     scene("coco", 2, true);
-    echo("coco", TaTT, [77, 77, 81, 84], "boin");
+    echo("coco", [0, 0.5, 1, 2], [77, 77, 81, 84], "boin");
     scene("crown", 2, true);
-    echo("crown", TaTT, [74, 77, 74, 81], "toot");
+    march([1, 3], [77, 74]);
+    mark("crown", "sore", -1);
+    march([1, 2, 3], [74, 77, 81]);
     scene("phone", 2, true);
-    echo("phone", TaTT, [70, 74, 70, 76], "hai");
+    talk([[0, 70], [SWING, 74], [2, 72], [4, 70], [4 + SWING, 76]], 2);
     scene("phoenix", 2, true);
-    echo("phoenix", TaTT, [72, 76, 79, 82], "bang");
+    phrase("phoenix", 0, 4, roll("phoenix", 0, 1, "fire:69"));
+    at2 += 4;
+    phrase("phoenix", 0, 4, [...roll("phoenix", 0, 0.5, "fire:70"), ...roll("phoenix", 2, 0.5, "fire:72")]);
+    at2 += 4;
     scene("all", 8);
-    echo("all", TTT, [71, 71, 74], "joy", [74, 74, 79]);
-    echo("all", TaTT, [76, 76, 71, 76], "joy", [76, 79, 76, 83]);
-    echo("all", TTaT, [72, 69, 72, 76], "joy", [76, 72, 76, 81]);
+    for (const [g, a, b] of [[1, "joy:79", ""], [1, "joy:83", ""], [0.5, "joy:81", "joy:84"], [1, "joy:86", ""]]) {
+      const k = roll("all", 0, g, a);
+      if (b) k.push(...roll("all", 2, g, b));
+      phrase("all", 0, 4, k);
+      at2 += 4;
+    }
+    echo("all", [0, 0.5, 1, 2], [76, 76, 72, 76], "joy", [76, 79, 76, 81]);
     echo("all", [0, 0.5, 1, 1.5, 2], [78, 78, 74, 78, 81], "joy", [78, 81, 78, 81, 86]);
     c2.finale = at2;
     c2.scenes.push({ game: "end", from: at2, to: 9999, bar: 0, fast: false });
@@ -79,9 +137,17 @@
     echo("end", [0], [77], "boin", [79]);
     at2 = c2.finale;
     c2.end = at2 + 13;
+    c2.notes.sort((a, b) => a.tap - b.tap).forEach((n, i) => {
+      n.id = i;
+    });
     return c2;
   }
   var REMIX = remix();
+  var LESSONS = ["coco", "crown", "phone", "phoenix"];
+  function lesson(game) {
+    const s = REMIX.scenes.find((q) => q.game === game), from = Math.max(8, s.from), inn = (b) => b >= from && b < s.to;
+    return { begin: from - 4, notes: REMIX.notes.filter((n) => inn(n.tap)).map((n, id) => ({ ...n, id })), scenes: [{ ...s, from, to: 9999 }], marks: REMIX.marks.filter((m) => inn(m.beat)), rolls: REMIX.rolls.filter((q) => inn(q.at)), phrases: REMIX.phrases.filter((p) => inn(p.from)), end: s.to + 0.5, finale: Infinity, lesson: game };
+  }
 
   // src/synth.ts
   var hz = (m) => 440 * 2 ** ((m - 69) / 12);
@@ -126,26 +192,6 @@
       return a * Math.exp(-t * 55) * 0.8 + Math.sin(TAU * 190 * t) * Math.exp(-t * 40) * 0.3;
     });
   }
-  function guitar(sr, midi, sec, seed = 1, bright = 0.5) {
-    const f = hz(midi), N = sr / f, n = Math.floor(N), fr = N - n, d = new Float32Array(n + 2), r = rng(seed + midi * 31);
-    let lp = 0;
-    for (let i = 0; i < d.length; i++) {
-      lp += bright * (r() * 2 - 1 - lp);
-      d[i] = lp;
-    }
-    let p = 0, prev = 0;
-    return make(sr, sec, (t) => {
-      const i1 = (p + 1) % d.length, x = d[p] * fr + d[i1] * (1 - fr);
-      const y = 0.5 * (x + prev) * 0.9965;
-      prev = x;
-      d[p] = y;
-      p = i1;
-      return y * Math.min(1, (sec - t) * 25) * 1.3;
-    });
-  }
-  function kick(sr) {
-    return make(sr, 0.24, (t) => Math.sin(TAU * (48 * t + 60 * (1 - Math.exp(-t * 34)) / 34)) * Math.exp(-t * 14) * Math.min(1, t * 600) * 0.95);
-  }
   function clap(sr, seed = 2) {
     const r = rng(seed);
     let a = 0, b = 0;
@@ -185,7 +231,7 @@
   var VOW = { a: [820, 1250, 2700], i: [310, 2350, 3100], u: [340, 1250, 2400], e: [520, 1950, 2700], o: [500, 880, 2600], n: [270, 1050, 2300] };
   function voice(sr, syl, size = 1, buzz = 1) {
     const sec = Math.max(...syl.map((s) => s.at + s.d)) + 0.05, r = rng(21), st = [[0, 0], [0, 0], [0, 0]];
-    let ph = 0, F = [...VOW[syl[0].v]], nz = 0;
+    let ph = 0, dc = 0, F = [...VOW[syl[0].v]], nz = 0;
     return make(sr, sec, (t) => {
       let k = syl.findIndex((s2) => t < s2.at + s2.d);
       if (k < 0) k = syl.length - 1;
@@ -206,7 +252,9 @@
         y += o * [1, 0.65, 0.3][i];
       }
       const env = Math.min(1, x * s.d * 90) * Math.min(1, (1 - x) * s.d * 40);
-      return Math.tanh(y * env * (s.g ?? 1) * 0.75) * 0.6;
+      const v = Math.tanh(y * env * (s.g ?? 1) * 0.75) * 0.6;
+      dc += 0.012 * (v - dc);
+      return v - dc;
     });
   }
   function boing(sr, midi) {
@@ -215,6 +263,15 @@
     return make(sr, 0.42, (t) => {
       ph += TAU * f * (1 + 0.9 * Math.exp(-t * 16) + 0.16 * Math.sin(TAU * 13 * t) * Math.exp(-t * 5)) / sr;
       return (Math.sin(ph) + 0.5 * Math.sin(2 * ph) + 0.22 * Math.sin(3 * ph)) * Math.exp(-t * 8) * Math.min(1, t * 700) * 0.55;
+    });
+  }
+  function snare(sr, seed = 4) {
+    const r = rng(seed);
+    let l = 0;
+    return make(sr, 0.19, (t) => {
+      const x = r() * 2 - 1;
+      l += 0.5 * (x - l);
+      return ((x - l * 0.6) * Math.exp(-t * 24) * 0.55 + Math.sin(TAU * (185 + 90 * Math.exp(-t * 70)) * t) * Math.exp(-t * 22) * 0.6) * 0.8;
     });
   }
   function agogo(sr, hi) {
@@ -232,10 +289,6 @@
     const f = hz(midi);
     return make(sr, sec, (t) => (Math.sin(TAU * f * t) * Math.exp(-t * 2.4) + 0.35 * Math.sin(TAU * f * 4 * t) * Math.exp(-t * 9)) * (1 + 0.25 * Math.sin(TAU * 5.5 * t)) * Math.min(1, t * 700) * 0.3);
   }
-  function organ(sr, midi, sec) {
-    const f = hz(midi);
-    return make(sr, sec, (t) => (Math.sin(TAU * f * t) + 0.6 * Math.sin(TAU * 2 * f * t) + 0.35 * Math.sin(TAU * 3 * f * t)) * Math.min(1, t * 200) * Math.min(1, (sec - t) * 60) * 0.16);
-  }
   function fall(sr, a, b, sec) {
     let ph = 0;
     return make(sr, sec, (t) => {
@@ -243,20 +296,54 @@
       return Math.sin(ph) * Math.min(1, t * 20) * Math.min(1, (sec - t) * 25) * 0.25;
     });
   }
+  function whoosh(sr, sec = 0.5) {
+    const r = rng(61);
+    let a = 0, b = 0;
+    return make(sr, sec, (t) => {
+      const c2 = 0.03 + 0.4 * Math.exp(-t * 9);
+      a += c2 * (r() * 2 - 1 - a);
+      b += c2 * (a - b);
+      return b * Math.min(1, t * 120) * Math.exp(-t * 5) * 2.6 + Math.sin(TAU * (55 + 90 * Math.exp(-t * 30)) * t) * Math.exp(-t * 12) * 0.7;
+    });
+  }
   var sum = (...bs) => {
     const n = Math.max(...bs.map(([b, , o = 0]) => b.length + o)), out2 = new Float32Array(n);
     for (const [b, g, o = 0] of bs) for (let i = 0; i < b.length; i++) out2[i + o] += b[i] * g;
     return out2;
   };
+  function clang(sr, m) {
+    const f = hz(m), P = [[1, 1, 5], [1.51, 0.35, 8], [2.76, 0.6, 9], [4.1, 0.3, 14], [5.43, 0.32, 17], [8.9, 0.16, 30]];
+    return make(sr, 0.7, (t) => P.reduce((s, [r, a, d]) => s + (f * r < sr / 2.2 ? a * Math.sin(TAU * f * r * t) * Math.exp(-t * d) : 0), 0) * Math.min(1, t * 2e3) * 0.34);
+  }
+  function timp(sr, m) {
+    const f = hz(m);
+    return make(sr, 0.8, (t) => (Math.sin(TAU * f * (1 + 0.06 * Math.exp(-t * 25)) * t) + 0.45 * Math.sin(TAU * f * 1.5 * t) * Math.exp(-t * 4) + 0.25 * Math.sin(TAU * f * 1.99 * t) * Math.exp(-t * 7)) * Math.exp(-t * 4.5) * Math.min(1, t * 500) * 0.6);
+  }
+  function taiko(sr, big) {
+    const r = rng(17);
+    let ph = 0, l = 0;
+    return make(sr, big ? 0.8 : 0.35, (t) => {
+      ph += TAU * (big ? 68 : 150) * (1 + 0.7 * Math.exp(-t * 32)) / sr;
+      l += 0.2 * (r() * 2 - 1 - l);
+      return (Math.sin(ph) + 0.3 * Math.sin(1.59 * ph)) * Math.exp(-t * (big ? 5 : 13)) * 0.8 + l * Math.exp(-t * 70) * 0.9;
+    });
+  }
+  function gliss(sr, m) {
+    return sum(...[0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24].map((x, i) => [pan(sr, m + x, 0.5), 0.2 + i * 0.012, Math.round(sr * i * 0.032)]));
+  }
+  function choir(sr, v, m, to, d, h = 1) {
+    return sum(...[[0, 0.9], [0.12, 1], [-12, 0.82], [7, 1.08]].map(([x, z], i) => [voice(sr, [{ v, at: 0, d, m: m + x, to: to + x, h }], z), 0.4, i * 190]));
+  }
 
   // src/taps.ts
+  var soft = (b) => b.map((x) => Math.tanh(x * 0.72));
   function tapSound(key, sr) {
     const [k, v] = key.split(":"), m = Number(v);
     if (k === "boin") return sum([boing(sr, m), 0.75], [pan(sr, m, 0.8), 0.85]);
     if (k === "joy") return sum([boing(sr, m), 0.5], [pan(sr, m, 0.9), 0.75], [brass(sr, m, 0.3), 0.4], [clap(sr, 3), 0.45]);
-    if (k === "toot") return sum([voice(sr, [{ v: "u", at: 0, d: 0.05, m: 76, to: 86 }, { v: "i", at: 0.05, d: 0.06, m: 86, to: 89 }], 1.3), 0.22], [brass(sr, m, 0.2), 0.75], [organ(sr, m + 12, 0.15), 0.5], [guitar(sr, m, 0.2, 3, 0.8), 0.5], [agogo(sr, true), 0.12]);
+    if (k === "clang") return sum([clang(sr, m), 0.75], [timp(sr, m - 36), 0.65], [snare(sr), 0.5], [brass(sr, m - 12, 0.2), 0.45], [choir(sr, "o", 55, 50, 0.15), 0.42]);
     if (k === "hai") return sum([voice(sr, [{ v: "a", at: 0, d: 0.1, m: m - 12, h: 1 }, { v: "i", at: 0.1, d: 0.09, m: m - 12, to: m - 14 }], 1.12), 0.85], [vibe(sr, m + 12, 0.7), 0.6]);
-    if (k === "bang") return sum([cymbal(sr, 0.5), 0.3], [kick(sr), 0.7], [brass(sr, m, 0.34), 0.7], [brass(sr, m + 12, 0.3), 0.3], [brass(sr, m - 12, 0.34), 0.45], [pan(sr, m + 12, 0.7), 0.3]);
+    if (k === "fire") return soft(sum([whoosh(sr, 0.6), 0.85], [taiko(sr, true), 0.7], [cymbal(sr, 1), 0.4], [brass(sr, m, 0.5), 0.5], [brass(sr, m - 12, 0.5), 0.45], [brass(sr, m - 24, 0.45), 0.35], [gliss(sr, m), 0.75, Math.round(sr * 0.03)], [choir(sr, "a", m - 12, m - 12, 0.45, 0), 0.3]));
     throw new Error(key);
   }
   function missSound(game, sr) {
@@ -316,7 +403,7 @@
     // 拍0の時刻(AudioContextの秒)
     async fetchAll() {
       await Promise.all(FILES.map(async (f) => {
-        const r = await fetch(`audio/${f}.mp3?v=${"767aca19"}`);
+        const r = await fetch(`audio/${f}.mp3?v=${"a4f0b4e0"}`);
         if (!r.ok) throw new Error(`audio/${f}.mp3: ${r.status}`);
         this.raw.set(f, await r.arrayBuffer());
       }));
@@ -439,11 +526,19 @@
     click(at2) {
       this.src(this.fx.get("click"), 0.9, at2);
     }
+    /** 本番は頭から。練習は、その遊びの4拍前から数えて、曲の途中へ入る */
     start(ch2) {
       this.stop();
-      const at2 = this.ctx.currentTime + 0.3, m = this.clip.get(ch2.file);
-      this.t0 = at2 + LEAD * BEAT;
-      this.music.push(this.src(m.buf, 0.7, at2, m.head));
+      const c2 = this.ctx, at2 = c2.currentTime + 0.3, m = this.clip.get("remix");
+      this.t0 = at2 - ch2.begin * BEAT;
+      if (!ch2.lesson) {
+        this.music.push(this.src(m.buf, 0.7, at2, m.head));
+        return;
+      }
+      const from = ch2.begin + 4, s = this.src(m.buf, 0.7, this.t0 + from * BEAT, m.head + (from + LEAD) * BEAT);
+      s.stop(this.t0 + ch2.end * BEAT);
+      this.music.push(s);
+      for (let i = 0; i < 4; i++) this.music.push(this.src(this.fx.get("click"), 0.7, this.t0 + (ch2.begin + i) * BEAT));
     }
     stop() {
       for (const s of this.music) try {
@@ -911,6 +1006,10 @@
     c2.ellipse(x + 30 * s, y + 72 * s, 200 * s, 24 * s, 0, 0, 7);
     c2.fill();
   }
+  var brace = (t) => t.notes.reduce((k, n) => {
+    const d = n.tap - t.b;
+    return !t.s.judge[n.id] && d > 0 && d < 0.8 ? Math.max(k, 1 - d / 0.8) : k;
+  }, 0);
   function nuts(c2, t, sx, sy, ship0, onShip, draw) {
     let n = 0, stuck = 0;
     const top = (sq = 0) => [BUTT[0], BUTT[1] - 188 + sq * 22];
@@ -978,7 +1077,9 @@
       });
     });
     const sq = -wob(t, 21, 6.5) * 1.15 + t.acts.reduce((k, a) => k + (t.b >= a && t.b < a + 0.12 ? 1 - (t.b - a) / 0.12 : 0), 0) * 0.9;
-    shisa(c2, t.b, sq, 0, 0);
+    const br = brace(t);
+    shisa(c2, t.b, sq - br * 0.34, 0, 0);
+    if (br > 0) oval(c2, BUTT[0], BUTT[1] - 128 - br * 6, 58 * br, 13 * br, "rgba(90,40,30,.45)", 0);
     crab(c2, 128, 1042, toss(t), t.b);
     hai(c2, t, 128, 1042);
     nuts(c2, t, 222, 850, sh, () => 0, "front");
@@ -1086,15 +1187,15 @@
   function crownState(b, list, strays = []) {
     let dr = 0, up = 0, bump = 0;
     for (const n of list) {
-      const f = Math.min(n.tap - 0.5, n.push);
+      const f = n.tap - 1;
       if (b < f || b > n.tap + 4) continue;
       if (b < n.push) {
-        const late = b > n.tap + 0.3 ? 0.75 * out((b - n.tap - 0.3) / 0.2) : 0;
-        dr = spring((b - f) * BEAT, 30, 14) + late;
-        up = 0.55 * ease((b - f) / 0.4);
+        const k = clamp(b - f), late = b > n.tap + 0.3 ? 0.75 * out((b - n.tap - 0.3) / 0.2) : 0;
+        dr = Math.max(dr > 0 && k < 0.3 ? dr : 0, k * k * 1.15) + late + 0.03 * Math.sin(b * 40) * k;
+        up = Math.max(up * (k < 0.4 ? 1 : 0), 0.75 * ease((k - 0.45) / 0.45));
         if (n.miss) bump = Math.max(bump, 1 - (b - n.tap - 0.3) / 1.4);
       } else {
-        dr = 1 - spring((b - n.push) * BEAT, 34, 13);
+        dr = 1.15 - 1.15 * spring((b - n.push) * BEAT, 34, 13);
         up = 1 - ease((b - n.push - 0.22) / 0.3);
       }
     }
@@ -1139,7 +1240,7 @@
       c2.lineTo(745, 610);
       c2.closePath();
     });
-    const call = t.s.chart.marks.filter((m) => m.game === "crown" && t.b >= m.beat - 0.3 && t.b < m.beat + 0.85).pop(), o = call ? t.b < call.beat ? -0.3 * ease((t.b - call.beat + 0.3) / 0.25) : spring((t.b - call.beat) * BEAT, 24, 8) * (1 - ease((t.b - call.beat - 0.45) / 0.3)) : 0;
+    const call = t.s.chart.marks.filter((m) => m.kind === "sore" && t.b >= m.beat - 0.3 && t.b < m.beat + 0.85).pop(), o = call ? t.b < call.beat ? -0.3 * ease((t.b - call.beat + 0.3) / 0.25) : spring((t.b - call.beat) * BEAT, 24, 8) * (1 - ease((t.b - call.beat - 0.45) / 0.3)) : 0;
     c2.save();
     c2.beginPath();
     c2.rect(505, 200, 240, 408);
@@ -1170,7 +1271,7 @@
       shape(c2, "#ffc629", 8, () => poly(c2, [[-62, -78], [-74, -136], [-34, -108], [0, -150], [34, -108], [74, -136], [62, -78]]));
     });
     c2.restore();
-    if (call && t.b >= call.beat) bubble(c2, 690, 268, "はい！", clamp(o, 0, 1.2) * 1.25, 0.05, [-50, 96], "#fff3a8");
+    if (call && t.b >= call.beat) bubble(c2, 690, 268, "それ！", clamp(o, 0, 1.2) * 1.25, 0.05, [-50, 96], "#fff3a8");
     c2.fillStyle = "#5fc27e";
     c2.fillRect(v.x0, 760, v.x1 - v.x0, v.y1 - 760);
     c2.fillStyle = "#4bb06c";
@@ -1186,7 +1287,7 @@
   }
   function crown(c2, v, t) {
     castle(c2, v, t);
-    const mate = crownState(t.b, t.s.chart.phrases.filter((p) => p.game === "crown" && p.from < t.b + 1 && p.to > t.b).flatMap((p) => p.calls.map((q) => ({ tap: q.b, push: q.b, miss: false })))), m = crownState(t.b, t.notes.map((n) => ({ tap: n.tap, push: hit(t.s, n) ? t.s.at[n.id] : Infinity, miss: t.s.judge[n.id] === 3 })), t.s.strays), grow = 1 + (t.fast ? 0.7 : clamp(t.lb / 32) * 1.1), lead = t.b;
+    const mate = crownState(t.b, t.s.chart.marks.filter((q) => q.kind === "push" && q.beat >= t.b - t.lb && q.beat < t.b + 1.1).map((q) => ({ tap: q.beat, push: q.beat, miss: false }))), m = crownState(t.b, t.notes.map((n) => ({ tap: n.tap, push: hit(t.s, n) ? t.s.at[n.id] : Infinity, miss: t.s.judge[n.id] === 3 })), t.s.strays), grow = 1 + (t.fast ? 0.7 : clamp(t.lb / 32) * 1.1), lead = t.b;
     const dom = (k) => m.bump > 0 ? 0.5 * Math.sin(clamp((1 - m.bump) * 1.5 - k * 0.12) * Math.PI) : 0;
     for (let i = 6; i >= 1; i--) {
       const x = 380 + i * 148, o = mate;
@@ -1196,7 +1297,8 @@
       const x = 100 - i * 220, o = mate;
       if (x > v.x0 - 200) knight(c2, x, 960, 0.74, ["#4b7be0", "#9a62d8", "#f07ab0"][i % 3], lead + (i & 1), o.dr, o.up, grow, 0);
     }
-    knight(c2, 262, 1110, 1.22, "#ef3b36", lead, m.dr, m.up, grow, dom(0) * 0.7 + 0.02 * wob(t));
+    for (const q of t.s.chart.marks) if (q.kind === "push") impact(c2, 528, 590, (t.b - q.beat) * BEAT, "#fffaf0", 62, 7);
+    knight(c2, 262, 1110, 1.22, "#ef3b36", lead, m.dr, m.up, grow, dom(0) * 0.7 + 0.02 * wob(t), !t.fast && t.lb < 3.6 ? 9 : 0);
     for (const a of t.acts) impact(c2, 262, 560, (t.b - a) * BEAT, "#ef3b36", 150 * grow, 10);
   }
   function flowerHead(c2, r, b, open) {
@@ -1312,13 +1414,17 @@
     } else c2.fillRect(v.x0, 1060, v.x1 - v.x0, v.y1 - 1060);
   }
   function phone(c2, v, t) {
-    const bar = t.fast ? 3 : Math.floor(clamp(t.lb / 8, 0, 99)) % 4, calls = t.s.chart.phrases.filter((p) => p.game === "phone" && p.from <= t.b && p.to > t.b).flatMap((p) => p.calls);
+    const bar = t.fast ? 3 : Math.floor(clamp(t.lb / 8, 0, 99)) % 4, ringing = t.s.chart.marks.some((q) => q.kind === "ring" && t.b >= q.beat && t.b < q.beat + 1.35);
     chores(c2, v, t, bar);
     let nod = 0, lift = 0;
     for (const a of t.acts) if (t.b > a && t.b - a < 1.6) {
       const d = t.b - a;
       nod = Math.max(nod, out(d / 0.12) * (1 - ease((d - 0.3) / 0.4)));
       lift += jolt(d * BEAT, 24, 9);
+    }
+    for (const n of t.notes) {
+      const d = n.tap - t.b;
+      if (!t.s.judge[n.id] && d > 0 && d < 0.5) lift = Math.max(lift, 0.5 * (1 - d / 0.5));
     }
     const miss = t.notes.reduce((k, n) => t.s.judge[n.id] === 3 && t.b - n.tap < 1.7 ? Math.max(k, ease((t.b - n.tap - 0.3) / 0.12) * (1 - ease((t.b - n.tap - 1.3) / 0.4))) : k, 0), hy = 1120, hop = bar === 1 ? -Math.abs(sway(t.b)) * 16 : bar === 3 ? -34 - 18 * Math.sin(t.b * 0.8) : 0;
     at(c2, 340, hy + hop + nod * 10, 1.02, 0, () => {
@@ -1466,11 +1572,11 @@
       c2.fill();
     }
     let op = 0, ne = 0;
-    for (const m of [...calls.map((q) => ({ b: q.b, ne: true })), ...t.s.chart.marks.filter((q) => q.game === "phone").map((q) => ({ b: q.beat, ne: false }))]) {
-      const d = t.b - m.b;
+    for (const n of t.notes) {
+      const d = t.b - n.cue;
       if (d < 0 || d > 0.9) continue;
       op = Math.max(op, d < 0.1 ? d / 0.1 : 1 - ease((d - 0.16) / 0.2));
-      if (m.ne) ne = Math.max(ne, out(d / 0.12) * (1 - ease((d - 0.5) / 0.35)));
+      ne = Math.max(ne, out(d / 0.12) * (1 - ease((d - 0.5) / 0.35)));
     }
     const ts = clamp((430 - v.y0) / 430, 1, 1.5), ty = lerp(186, 80, (ts - 1) * 2);
     toucan(c2, 440 - miss * 40, ty + 8 * sway(t.b) + dy * 0.6, ts + miss * 0.24, miss ? 0 : op, t.b, miss, ne);
@@ -1485,11 +1591,30 @@
       c2.moveTo(v.x0 - 20, 494 + dy);
       c2.lineTo(v.x1 + 20, 400 + dy);
     });
-    calls.forEach((q, i) => {
-      const d = t.b - q.b;
-      if (d > 0 && d < 0.95 && !miss) bubble(c2, [170, 130, 300, 640][i % 4], ty + [-90, 180, -150, 190][i % 4], "ネ", spring(d * BEAT, 24, 9) * (1 - ease((d - 0.7) / 0.25)), -0.12, [120, i % 2 ? -46 : 46]);
-    });
-    hai(c2, t, 70, ty + 400);
+    const A = [440, ty + 104 * ts + dy], D = [214, 806 + hop + nod * 26], q1 = [A[0] - 190, A[1] + 150], q2 = [16, 560], bez = (k) => {
+      const u = 1 - k, f = (n) => u * u * u * A[n] + 3 * u * u * k * q1[n] + 3 * u * k * k * q2[n] + k * k * k * D[n];
+      return [f(0), f(1)];
+    };
+    const live = t.notes.filter((n) => t.b >= n.cue && t.b < Math.min(t.s.at[n.id], n.tap + MISS_AT)), line = () => {
+      c2.moveTo(...A);
+      c2.bezierCurveTo(...q1, ...q2, ...D);
+    };
+    shape(c2, null, 25, line);
+    shape(c2, null, 12, line, "#28b5ae");
+    if (ringing) for (const d of [-1, 1]) for (const k of [0, 1]) shape(c2, null, 9, () => c2.arc(222, 745, 92 + k * 34 + 5 * Math.sin(t.b * 60), d > 0 ? -0.5 : 2.64, d > 0 ? 0.5 : 3.64), "#ff5d73");
+    for (const n of live) {
+      const k = clamp((t.b - n.cue) / 2), p = bez(k), near = clamp((k - 0.75) / 0.25), z = (0.8 + 0.42 * k) * spring((t.b - n.cue) * BEAT, 26, 10);
+      if (near > 0) shape(c2, null, 9, () => c2.arc(222, 745 + hop, 118 - near * 46, 0, 7), "#ffe45c");
+      at(c2, p[0], p[1], z, 0.12 * Math.sin(t.b * 9), () => {
+        oval(c2, 0, 0, 72, 62, near > 0 ? hex("#fff3a8", "#ffc629", near) : "#fff3a8", 8);
+        c2.font = "66px HanaPop, sans-serif";
+        c2.fillStyle = INK;
+        c2.textAlign = "center";
+        c2.textBaseline = "middle";
+        c2.fillText("ネ", 0, 4);
+      });
+    }
+    for (const a of t.acts) impact(c2, 222, 745 + hop, (t.b - a) * BEAT, "#ffe45c", 110, 10);
     t.acts.forEach((a, i) => {
       const d = t.b - a;
       if (d > 0 && d < 1) bubble(c2, 640 + i % 3 * 60, 640 + i % 3 * 112, "はい", spring(d * BEAT, 24, 9) * 1.1 * (1 - ease((d - 0.6) / 0.3)), 0.07, [-116, 30]);
@@ -1573,7 +1698,7 @@
       });
     });
   }
-  function ash(c2, b, d) {
+  function ash(c2, b, d, look = 0) {
     shape(c2, "#8d889c", 9, () => {
       c2.moveTo(-112, 12);
       c2.quadraticCurveTo(-70, -34, -34, -48);
@@ -1585,7 +1710,7 @@
     for (const e of [-1, 1]) {
       const bl = d % 1.4 < 0.12 ? 0.1 : 1;
       oval(c2, e * 20, -18, 11, 13 * bl, "#fff", 5);
-      oval(c2, e * 20, -17, 5, 6 * bl, INK, 0);
+      oval(c2, e * 20 + look * 5, -17, 5, 6 * bl, INK, 0);
     }
     shape(c2, "#ff5a2e", 6, () => poly(c2, [[64, -18], [84, -26], [112, 20], [96, 34], [78, 24]]));
     c2.strokeStyle = "#c9c5d6";
@@ -1638,84 +1763,63 @@
       shape(c2, "#ff5a2e", 5, () => poly(c2, [[-10, -72], [10, -72], [14, -28], [0, -12], [-14, -28]]));
     }
   }
-  function phoenixEcho(c2, t, x, y, s) {
-    const p = t.s.chart.phrases.filter((q) => q.game === "phoenix" && q.from <= t.b).pop(), b = t.b;
+  function lineBird(c2, t, x, y, s) {
+    const b = t.b, rs = t.s.chart.rolls.filter((q) => q.game === "phoenix"), ban = t.s.chart.marks.find((m) => m.kind === "ban" && m.beat >= b - t.lb - 0.1);
+    const cur = rs.filter((q) => q.at - 0.15 <= b).pop(), done = t.notes.filter((n) => t.s.judge[n.id] && t.s.at[n.id] <= b).pop();
     at(c2, x, y, s, 0, () => {
       oval(c2, 0, 14, 124, 18, "rgba(40,40,80,.25)", 0);
-      if (!p) {
+      if (ban && b < ban.beat + 2) {
         phoenixBird(c2, b, 0);
         return;
       }
-      const last = p.calls.filter((q) => q.b <= b).pop(), nx = t.notes.find((n) => n.tap >= p.from && !t.s.judge[n.id]), done = t.notes.filter((n) => n.tap >= p.from && n.tap < p.to && t.s.judge[n.id] && t.s.at[n.id] <= b).pop();
-      if (!done) {
-        const d = last ? b - last.b : 9, gone = b > p.from + 2.75, j = last && !gone ? jolt(d * BEAT, 26, 9) : 0;
-        if (gone) ash(c2, b, b - p.from);
-        else at(c2, 0, -Math.abs(j) * 26, 1 + 0.08 * j, 0.06 * j, () => phoenixBird(c2, b, clamp(0.5 - d) * 0.6));
-        const e2 = gone ? b - p.from - 2.75 : d;
-        if (e2 < 0.7) flame(c2, 0, 14, (gone ? 1.35 : 0.8 + 0.12 * p.calls.filter((q) => q.b <= b).length) * out(e2 / 0.08 + 0.3) * (1 - ease((e2 - 0.12) / 0.42)), b);
+      if (ban && b < ban.beat + 2.6) flame(c2, 0, 14, 1.35 * (1 - ease((b - ban.beat - 2.05) / 0.5)), b);
+      const e = done ? b - t.s.at[done.id] : 99, used = done && (!cur || done.cue >= cur.at - 0.01);
+      if (done && used && (e < 2.4 || t.lb > 27)) {
+        if (!hit(t.s, done)) {
+          at(c2, 0, 0, spring(e * BEAT, 24, 8), 0, () => wrong(c2, done.id % 3, b));
+          return;
+        }
+        if (e < 0.4) flame(c2, 0, 10, 1.5 * (1 - out(e / 0.4)), b);
+        at(c2, 0, -70 * Math.sin(clamp(e / 0.5) * Math.PI), 1 + 0.12 * Math.exp(-e * 5), 0, () => phoenixBird(c2, b, spring(e * BEAT, 20, 8) * (1 - ease((e - 0.9) / 0.4))));
         return;
       }
-      const e = b - t.s.at[done.id], back = nx && nx.tap < p.to && nx.tap - b < 0.2 && e > 0.24, k = t.notes.indexOf(done) % 3;
-      if (back) {
-        ash(c2, b, 1);
-        return;
-      }
-      if (!hit(t.s, done)) {
-        at(c2, 0, 0, spring(e * BEAT, 24, 8), 0, () => wrong(c2, k, b));
-        return;
-      }
-      if (e < 0.35) flame(c2, 0, 10, 1.25 * (1 - out(e / 0.35)), b);
-      at(c2, 0, -60 * Math.sin(clamp(e / 0.45) * Math.PI), 1, 0, () => phoenixBird(c2, b, spring(e * BEAT, 20, 8) * (1 - ease((e - 0.7) / 0.3))));
+      const n = cur ? clamp((b - cur.at) / (cur.gap * 3)) : 0, who = cur ? Math.min(2, Math.floor((b - cur.at) / cur.gap)) : 0;
+      if (n > 0) oval(c2, 0, -14, 100 + 40 * n, 34 + 76 * n, `rgba(255,120,40,${0.15 + 0.4 * n})`, 0);
+      at(c2, 3 * Math.sin(b * 45) * n * n, 0, 1 + 0.22 * n, 0, () => ash(c2, b, 0.5 + b % 1.4, cur && n > 0 ? -1 + who * 0.2 : 0));
+      if (n > 0.6) flame(c2, 0, 6, 0.42 * (n - 0.6) / 0.4 * (0.8 + 0.2 * Math.sin(b * 20)), b, 5);
     });
   }
-  function phoenixAct(c2, t, x, y, s, notes = t.notes) {
-    let n = null, idx = 0;
-    notes.forEach((q2, i) => {
-      if (t.b >= q2.cue) {
-        n = q2;
-        idx = i;
-      }
-    });
-    const q = n;
-    at(c2, x, y, s, 0, () => {
-      oval(c2, 0, 14, 124, 18, "rgba(40,40,80,.25)", 0);
-      if (!q) {
-        const nx = notes[0], k = nx ? clamp((t.b - nx.cue + 0.3) / 0.3) : 0;
-        at(c2, 3 * Math.sin(t.b * 50) * k, 0, 1, 0, () => phoenixBird(c2, t.b, 0));
-        return;
-      }
-      const d = t.b - q.cue, h = hit(t.s, q), a = t.s.at[q.id], ms = t.s.judge[q.id] === 3 ? q.tap + 0.32 : Infinity;
-      if (h && t.b >= a) {
-        const e = t.b - a, pw = spring(e * BEAT, 20, 8) * (1 - ease((e - 0.62) / 0.28));
-        if (e < 0.4) flame(c2, 0, 10, 1.25 * (1 - out(e / 0.4)), t.b);
-        at(c2, 0, -60 * Math.sin(clamp(e / 0.6) * Math.PI), 1, 0, () => phoenixBird(c2, t.b, pw));
-      } else if (t.b >= ms) {
-        const e = spring((t.b - ms) * BEAT, 24, 8);
-        at(c2, 0, 0, e, 0, () => wrong(c2, idx % 3, t.b));
-      } else {
-        if (d < 0.14) phoenixBird(c2, t.b, 0);
-        else ash(c2, t.b, d);
-        if (d < 0.7) flame(c2, 0, 14, 1.35 * out(d / 0.1) * (1 - ease((d - 0.2) / 0.5)), t.b);
-      }
-    });
-  }
-  function clerk(c2, x, y, s, i, t, look) {
-    at(c2, x, y - 5 * beatPulse(t.b + 0.1), s, 0, () => {
+  function clerk(c2, x, y, s, i, t, look, hop = 0, doze = false) {
+    at(c2, x, y - 5 * beatPulse(t.b + 0.1) - hop * 74, s * (1 + hop * 0.08), 0, () => {
+      if (hop > 0) for (const d of [-1, 1]) shape(c2, ["#b8c0d6", "#cfd6e6", "#a4aeca"][i % 3], 7, () => {
+        c2.moveTo(d * 50, -140);
+        c2.quadraticCurveTo(d * 150, -190 - hop * 70, d * 138, -96 - hop * 60);
+        c2.quadraticCurveTo(d * 96, -76, d * 52, -86);
+        c2.closePath();
+      });
       for (const d of [-1, 1]) shape(c2, null, 9, () => {
         c2.moveTo(d * 22, -26);
         c2.lineTo(d * 24, 6);
       }, "#e88a7a");
       suit(c2, 66, 168, ["#28b5ae", "#9a62d8", "#ffc629"][i % 3], "#56607f");
-      at(c2, 0, -210, 1, look * 0.08, () => {
+      at(c2, 0, -210 + (doze ? 16 + 6 * sway(t.b / 2) : 0), 1, doze ? 0.3 : look * 0.08, () => {
         oval(c2, 0, 0, 50, 50, ["#b8c0d6", "#cfd6e6", "#a4aeca"][i % 3], 8);
         shape(c2, "#6cc2a8", 0, () => {
           c2.ellipse(0, 40, 34, 8, 0, 0, 7);
         });
         for (const e of [-1, 1]) {
+          if (doze) {
+            shape(c2, null, 6, () => {
+              c2.moveTo(e * 20 - 11, -6);
+              c2.quadraticCurveTo(e * 20, 4, e * 20 + 11, -6);
+            });
+            continue;
+          }
           oval(c2, e * 20, -6, 12, 13, "#fff", 5);
           oval(c2, e * 20 + look * 6, -5, 5, 7, INK, 0);
         }
-        shape(c2, "#f6ad4a", 6, () => poly(c2, [[-12, 10], [12, 10], [0, 30]]));
+        if (hop > 0.1) shape(c2, "#8d2338", 5, () => c2.ellipse(0, 24, 10, 12 * hop, 0, 0, 7));
+        shape(c2, "#f6ad4a", 6, () => poly(c2, [[-12, 10], [12, 10], [0, 30 - hop * 8]]));
       });
     });
   }
@@ -1789,23 +1893,70 @@
       hand(c2, w, -1.7, 0.7, -1, "#a9794f");
     });
   }
+  var callOut = (t, q, i) => {
+    const d = t.b - q.at - i * q.gap, w = Math.max(0.5, Math.min(1, q.gap));
+    return d > 0 && d < 0.75 * w && i !== q.sleep ? Math.sin(clamp(d / (0.7 * w)) * Math.PI) : 0;
+  };
   function phoenix(c2, v, t) {
     office(c2, v, t);
-    const burn = t.s.chart.phrases.some((p) => p.game === "phoenix" && t.b > p.from && t.b < p.from + 4) ? 1 : 0;
-    boss(c2, 748, 860, 0.98, t.b, 0);
-    hai(c2, t, 420, 540);
-    shape(c2, "#b9793f", 9, () => {
-      c2.rect(630, 790, 240, 200);
+    const rs = t.s.chart.rolls.filter((q) => q.game === "phoenix"), cur = rs.filter((q) => q.at - 0.3 <= t.b && t.b < q.at + q.gap * 3 + 0.4).pop(), ban = t.s.chart.marks.find((m) => m.kind === "ban");
+    at(c2, -470, -40, 1, 0, () => {
+      boss(c2, 748, 860, 0.98, t.b, 0);
+      shape(c2, "#b9793f", 9, () => {
+        c2.rect(630, 790, 240, 100);
+      });
+      shape(c2, "#cf9152", 9, () => c2.roundRect(612, 768, 276, 36, 8));
+      shape(c2, null, 9, () => {
+        c2.moveTo(690, 768);
+        c2.quadraticCurveTo(670, 720, 690, 690);
+      });
+      oval(c2, 692, 682, 13, 17, "#3d3a52", 6);
     });
-    shape(c2, "#cf9152", 9, () => c2.roundRect(612, 768, 276, 36, 8));
-    shape(c2, null, 9, () => {
-      c2.moveTo(690, 768);
-      c2.quadraticCurveTo(670, 720, 690, 690);
+    for (const [x, i] of [[-520, 2], [-330, 0], [-140, 1], [1060, 1], [1240, 2], [1420, 0]]) if (x > v.x0 - 90 && x < v.x1 + 90) clerk(c2, x, 960, 0.9, i, t, Math.sign(450 - x));
+    const X = [104, 282, 460], now = cur ? Math.floor((t.b - cur.at) / cur.gap) : -1;
+    [...X, 706].forEach((x, i) => {
+      oval(c2, x, 1082, i > 2 ? 150 : 82, 25, i === now ? "#ffe45c" : "#f7e4bd", 6);
     });
-    oval(c2, 692, 682, 13, 17, "#3d3a52", 6);
-    for (const [x, i] of [[-520, 2], [-330, 0], [-140, 1], [60, 2], [560, 0], [1010, 1], [1200, 2], [1390, 0]]) if (x > v.x0 - 90 && x < v.x1 + 90) clerk(c2, x, 1e3, 0.92, i, t, burn * Math.sign(310 - x));
-    phoenixEcho(c2, t, 310, 1090, 1.42);
-    for (const a of t.acts) impact(c2, 310, 780, (t.b - a) * BEAT, "#ffe45c", 270, 14);
+    X.forEach((x, i) => {
+      const h = cur ? callOut(t, cur, i) : 0, nap = !!cur && cur.sleep === i && t.b > cur.at - 0.2;
+      clerk(c2, x, 1072, 1.12, i, t, cur && now >= i ? 1 : cur && now >= 0 ? -1 : 0, h, nap);
+    });
+    lineBird(c2, t, 706, 1078, 1.2);
+    for (const q of rs) for (const i of [0, 1, 2]) {
+      const d = t.b - q.at - i * q.gap, len = Math.max(0.9, q.gap * 1.1);
+      if (d > 0 && d < len) bubble(c2, X[i] + 14, i === q.sleep ? 730 : 640, i === q.sleep ? "ぐう" : String(i + 1), spring(d * BEAT, 24, 9) * (i === q.sleep ? 0.85 : 1.05) * (1 - ease((d - len + 0.2) / 0.2)), 0, [0, 92], i === q.sleep ? "#d9e6f2" : "#fff");
+    }
+    if (ban) for (const k of [0, 1]) {
+      const d = t.b - ban.beat - k;
+      if (d > 0 && d < (k ? 1.2 : 0.95)) bubble(c2, 610, 470, k ? "番号！" : "番…", spring(d * BEAT, 24, 9) * (k ? 1.6 : 1) * (1 - ease((d - (k ? 1 : 0.75)) / 0.2)), 0.05, [-120, 76], "#fff3a8");
+    }
+    for (const a of t.acts) {
+      impact(c2, 706, 820, (t.b - a) * BEAT, "#ffe45c", 270, 14);
+      const d = t.b - a;
+      if (d > 0 && d < 1) bubble(c2, 706, 440, "4！", spring(d * BEAT, 24, 9) * 1.7 * (1 - ease((d - 0.75) / 0.2)), 0.05, [0, 90], "#ffe45c");
+    }
+  }
+  function passing(c2, t, rs) {
+    const way = [[222, 940], [410, 224], [790, 436], [104, 440], [BUTT[0], BUTT[1] - 98]];
+    rs.forEach((q, j) => {
+      const n = t.notes.find((x) => x.hop && Math.abs(x.tap - q.at - q.gap * 3) < 0.01);
+      if (!n) return;
+      const k = (t.b - q.at) / q.gap + 1, a = t.s.at[n.id], h = hit(t.s, n);
+      if (k < 0 || t.b > n.tap + 3) return;
+      if (h && t.b >= a) {
+        const e = t.b - a;
+        nut(c2, way[4][0] + e * 330, way[4][1] - e * 1150 + e * e * 240, 44, e * 9);
+        return;
+      }
+      if (k >= 4 && t.b > n.tap + 0.1) {
+        const e = clamp((t.b - n.tap) / 0.8);
+        nut(c2, lerp(way[4][0], 560 + j % 3 * 60, e), lerp(way[4][1], 940, e * e), 40, e * 8);
+        return;
+      }
+      const i = Math.min(3, Math.floor(k)), f = Math.min(1, k - i), p = mix(way[i], way[i + 1], f);
+      nut(c2, p[0], p[1] - 4 * f * (1 - f) * (90 + 130 * q.gap), 44, t.b * 6);
+    });
+    rs.forEach((q) => [0, 1, 2].forEach((i) => impact(c2, way[i + 1][0], way[i + 1][1] + 40, (t.b - q.at - i * q.gap) * BEAT, "#fffaf0", 70, 8)));
   }
   function together(c2, v, t) {
     beach(c2, v, t.b, 1);
@@ -1822,7 +1973,8 @@
       c2.fill();
     }
     c2.restore();
-    const tn = { ...t, notes: t.notes.map((n) => ({ ...n, cue: n.tap - 0.45 })) }, w = wob(t, 22, 7), pushed = t.acts.reduce((k, a) => t.b >= a && t.b - a < 0.7 ? Math.max(k, 1 - ease((t.b - a - 0.25) / 0.4)) : k, 0), dr = 1 - pushed;
+    const rs = t.s.chart.rolls.filter((q) => q.game === "all"), own = t.notes.filter((n) => !n.hop && hit(t.s, n)).map((n) => t.s.at[n.id]), w = wob(t, 22, 7);
+    const act = (i) => [...rs.map((q) => q.at + i * q.gap), ...own].reduce((k, a) => t.b >= a && t.b - a < 0.6 ? Math.max(k, 1 - ease((t.b - a - 0.2) / 0.35)) : k, 0), pushed = act(0), dr = 0.9 * (1 - pushed), pb = act(2);
     at(c2, 470, 560 + 7 * sway(t.b / 2), 1, 0.02 * sway(t.b / 2), () => {
       for (let i = 0; i < 4; i++) knight(c2, -210 + i * 150, -30, 0.56, ["#ef3b36", "#4b7be0", "#9a62d8", "#f07ab0"][i], t.b + (i & 1), dr, pushed, 1.7, 0);
       shape(c2, "#e8433f", 9, () => {
@@ -1839,8 +1991,12 @@
     c2.beginPath();
     c2.ellipse(470, 664, 440, 34, 0, 0, 7);
     c2.fill();
-    phoenixAct(c2, tn, 104, 736, 0.72);
-    const nod = pushed;
+    at(c2, 104, 736, 0.72, 0, () => {
+      oval(c2, 0, 14, 124, 18, "rgba(40,40,80,.25)", 0);
+      at(c2, 0, -50 * pb, 1, 0, () => phoenixBird(c2, t.b, pb));
+      if (pb > 0.75) flame(c2, 0, 10, 1.1 * pb, t.b);
+    });
+    const nod = act(1);
     at(c2, 790, 742 - Math.abs(w) * 30, 0.82, nod * 0.16, () => {
       limb(c2, [-20, -50], [-22, -20], [-24, 10], 40, 32, "#fff0d2");
       limb(c2, [24, -50], [24, -20], [26, 10], 40, 32, "#fff0d2");
@@ -1857,17 +2013,20 @@
     at(c2, v.x0 < -200 ? -60 : 170, (v.y0 < -200 ? 20 : 150) + 18 * sway(t.b), 0.6, -0.06, () => {
       toucan(c2, 0, 0, 1, t.notes.reduce((k, n) => {
         const d = t.b - n.cue;
-        return d < 0 || d > 0.45 ? k : 1 - ease((d - 0.15) / 0.3);
-      }, 0), t.b, 0, pushed);
+        return n.hop || d < 0 || d > 0.45 ? k : 1 - ease((d - 0.15) / 0.3);
+      }, 0), t.b, 0, nod);
       for (const [dx, dy, rr] of [[-60, 320, 60], [20, 300, 74], [120, 296, 86], [220, 306, 76], [296, 326, 56]]) oval(c2, dx, dy, rr, rr * 0.8, "#fff", 0);
     });
     const sq = -w * 1.15 + t.acts.reduce((k, a) => k + (t.b >= a && t.b < a + 0.12 ? 1 - (t.b - a) / 0.12 : 0), 0) * 0.9;
     at(c2, 0, 90, 1, 0, () => {
-      shisa(c2, t.b, sq, 0, 0);
+      const br = brace(t);
+      shisa(c2, t.b, sq - br * 0.34, 0, 0);
+      if (br > 0) oval(c2, BUTT[0], BUTT[1] - 128 - br * 6, 58 * br, 13 * br, "rgba(90,40,30,.45)", 0);
       crab(c2, 128, 1052, toss(t), t.b);
       hai(c2, t, 128, 1040);
-      nuts(c2, t, 222, 850, [520, 250], () => 0, "front");
+      nuts(c2, { ...t, notes: t.notes.filter((n) => !n.hop) }, 222, 850, [520, 250], () => 0, "front");
     });
+    passing(c2, t, rs);
     for (let i = 0; i < 40; i++) {
       const k = (t.lb * 0.11 * (0.7 + rnd(i) * 0.7) + rnd(i + 30)) % 1;
       at(c2, lerp(v.x0, v.x1, rnd(i + 60)) + 40 * Math.sin(t.b + i), v.y0 + k * (v.y1 - v.y0), 0.7, t.b * (rnd(i) - 0.5) * 2 + i, () => shape(c2, ["#ff5d73", "#ffe45c", "#28b5ae", "#fff"][i % 4], 4, () => c2.rect(-13, -8, 26, 16)));
@@ -1956,12 +2115,26 @@
       }
       if (S.game === "coco" && S.fast && e < 0.35) for (let k = -3; k < 8; k++) flame(c2, k * 190, v.y1 + 40 + H * 1.4 * ease(e / 0.35), 6.4, b + k, 2);
     }
+    const me = { coco: [318, 470], crown: [262, 420], phone: [340, 540], phoenix: [706, 640], all: [], end: [] }[S.game], from = Math.max(8, S.from), show = S.fast ? 1.8 : 4;
+    if (me.length && b > from + 0.3 && b < from + show) {
+      put();
+      at(c2, me[0], me[1] - 26 * Math.abs(sway(b)), clamp((b - from - 0.3) / 0.2) * clamp((from + show - b) / 0.2), 0, () => shape(c2, "#ef3b36", 9, () => {
+        c2.moveTo(0, 46);
+        c2.lineTo(-48, -8);
+        c2.lineTo(-20, -8);
+        c2.lineTo(-20, -56);
+        c2.lineTo(20, -56);
+        c2.lineTo(20, -8);
+        c2.lineTo(48, -8);
+        c2.closePath();
+      }));
+    }
     if (o.guide) {
       put();
       hud(c2, v, s, b);
     }
   }
-  var NAME = { coco: "カニのお手本", crown: "騎士のお手本", phone: "電話のお手本", phoenix: "炎のお手本", all: "みんなのお手本", end: "カニのお手本" };
+  var NAME = { coco: "カニのお手本", crown: "前の騎士を見る", phone: "言葉が届くまで待つ", phoenix: "1、2、3を聞く", all: "", end: "" };
   function hud(c2, v, s, b) {
     const ps = s.chart.phrases, p = ps.find((q) => b >= q.from - 0.02 && b < q.to);
     if (!p) return;
@@ -1986,11 +2159,7 @@
       c2.moveTo(cx - w / 2 + 40, y);
       c2.lineTo(cx + w / 2 - 40, y);
     }, "rgba(255,255,255,.3)");
-    shape(c2, null, 6, () => {
-      c2.moveTo(x(p.from + 3.55), y - 24);
-      c2.lineTo(x(p.from + 3.55), y + 24);
-    }, "rgba(255,255,255,.55)");
-    const done = s.chart.notes.filter((n) => n.tap >= p.from && n.tap < p.to), nice = done.every((n) => hit(s, n)), since = b - Math.max(...done.map((n) => s.at[n.id]));
+    const done = s.chart.notes.filter((n) => n.tap >= p.from && n.tap < p.to), nice = done.length > 0 && done.every((n) => hit(s, n)), since = b - Math.max(...done.map((n) => s.at[n.id]));
     for (const q of p.calls) {
       const k = b >= q.b ? 1 : 0.55;
       oval(c2, x(q.b), y, 13 * k + 9 * here(q.b), 13 * k + 9 * here(q.b), b >= q.b ? "#fffaf0" : "#8d86a8", 5);
@@ -2030,7 +2199,7 @@
       c2.textBaseline = "middle";
       c2.fillText(txt, 0, 3);
     });
-    if (p.first) {
+    if (b < s.chart.begin + 21) {
       for (const t of p.taps) if (b > t - 0.7 && b < t + 0.45) {
         const d = b - t;
         finger(c2, cx + 285, y - 260, d < 0 ? ease((d + 0.16) / 0.16) : 1 - ease((d - 0.1) / 0.25));
@@ -2113,7 +2282,7 @@
         resize();
       }
     }
-    if (state === "title" || state === "calib") {
+    if (state === "title" || state === "calib" || state === "menu") {
       const b2 = 8 + t / 1e3 / BEAT % 15.4, s = newSim(REMIX);
       autoplay(s, b2);
       if (state === "calib") calibTick();
@@ -2134,14 +2303,17 @@
           snd.hit(`miss:${n.game === "all" || n.game === "end" ? "coco" : n.game}`, 0.26);
         }
       }
-      if (b > ch2.end) finish();
+      if (b > ch2.end) {
+        if (ch2.lesson) finishLesson(ch2.lesson);
+        else finish();
+      }
     }
-    frame(c, view, sim, b, { calm: CALM, guide: true });
+    frame(c, view, sim, b, { calm: CALM, guide: !!sim.chart.lesson });
   }
   function press(stamp) {
     if (state !== "play") return;
     const perf = stamp > 0 && Math.abs(performance.now() - stamp) < 500 ? stamp : performance.now(), b = beatAt(perf), ch2 = sim.chart;
-    if (b < -1) return;
+    if (b < ch2.begin + 1) return;
     let k = -1, d = Infinity;
     for (const n2 of ch2.notes) if (!sim.judge[n2.id]) {
       const e = (b - n2.tap) * BEAT;
@@ -2159,7 +2331,7 @@
       snd.hit(n.snd, good ? 0.62 : 0.52);
       praise(b);
     } else if (b > ch2.finale && b < ch2.finale + 4) snd.hit("clap", 0.6);
-    else if (ch2.phrases.some((p) => b >= p.from - 0.3 && b < p.from + 3.3)) snd.hit("clap", 0.2);
+    else if (ch2.phrases.some((p) => p.cheer && b >= p.from - 0.3 && b < p.from + 3.3) || !ch2.notes.some((q) => Math.abs(q.tap - b) < 1.2)) snd.hit("clap", 0.2);
     else {
       sim.strays.push(b);
       snd.hit("slap", 0.35);
@@ -2167,7 +2339,7 @@
   }
   function praise(b) {
     const p = sim.chart.phrases.find((q) => b >= q.from && b < q.to);
-    if (p && p.game !== "end" && sim.chart.notes.every((n) => n.tap < p.from || n.tap >= p.to || sim.judge[n.id] === 1 || sim.judge[n.id] === 2)) snd.cheer(p.to - 1);
+    if (p?.cheer && p.game !== "end" && sim.chart.notes.every((n) => n.tap < p.from || n.tap >= p.to || sim.judge[n.id] === 1 || sim.judge[n.id] === 2)) snd.cheer(p.to - 1);
   }
   cv.addEventListener("pointerdown", (e) => {
     if (e.button === 0) {
@@ -2220,12 +2392,34 @@
   }
   async function home() {
     snd.stop();
-    go("title");
+    go(sim.chart.lesson && state !== "result" ? "menu" : "title");
   }
   snd.onCut = pause;
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause();
   });
+  var TEACH = { coco: ["ココナッツ", "カニが打ち上げた実が、同じリズムで落ちてきます。お尻で返します。"], crown: ["王冠", "王冠が目まで落ちたら、隊のみんなと一緒に押し上げます。"], phone: ["電話", "「ネ」が線を通って受話器に届いた瞬間に、返事をします。"], phoenix: ["点呼", "1、2、3と同じ間隔で、4番目に名乗ります。"] };
+  function pick(g) {
+    for (const q of LESSONS) $(`l-${q}`).setAttribute("aria-pressed", String(q === g));
+    $("teach").textContent = TEACH[g][1];
+  }
+  for (const g of LESSONS) $(`l-${g}`).onclick = () => {
+    pick(g);
+    void play(lesson(g));
+  };
+  $("toMenu").onclick = () => {
+    pick("coco");
+    go("menu");
+  };
+  $("menuBack").onclick = () => go("title");
+  $("menuGo").onclick = () => play(REMIX);
+  function finishLesson(g) {
+    const n = sim.judge.filter((x) => x === 1 || x === 2).length, all = sim.judge.length, i = LESSONS.indexOf(g);
+    snd.stop();
+    pick(LESSONS[Math.min(3, i + 1)]);
+    $("teach").textContent = `${TEACH[g][0]}は、${all}回のうち${n}回返せました。`;
+    go("menu");
+  }
   var WORST = { coco: "シーサーの背中に、実がたまりました。", crown: "騎士の行列が、順に倒れました。", phone: "電話の相手が、まだ怒っています。", phoenix: "不死鳥が、違うものになりました。", all: "最後の合奏が、少し乱れました。", end: "最後の1個だけ、のがしました。" };
   function finish() {
     const ns = sim.chart.notes, n = (k) => sim.judge.filter((x) => x === k).length, good = n(1), ok = n(2), miss = n(3), r = (good + ok * 0.6) / ns.length - Math.max(0, sim.strays.length - 8) * 0.01;
