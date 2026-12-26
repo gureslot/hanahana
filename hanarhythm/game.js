@@ -5,7 +5,7 @@
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
   // src/chart.ts
-  var BPM = 140;
+  var BPM = 128;
   var BEAT = 60 / BPM;
   var BAR = 4;
   var LEAD = 2;
@@ -31,123 +31,54 @@
   function remix() {
     const c2 = { file: "remix", notes: [], scenes: [], marks: [], phrases: [], end: 0, finale: 0 };
     let at2 = 8;
-    const scene = (game, bars, i = 0, fast = false) => c2.scenes.push({ game, from: c2.scenes.length ? at2 : -99, to: at2 + bars * BAR, bar: i, fast });
-    const mark = (game, kind, b, n = 0) => c2.marks.push({ game, kind, beat: at2 + b, n });
-    const say = (game, len, calls, taps) => {
-      const p = { game, from: at2, to: at2 + len, calls: calls.map(([b, m]) => ({ b: at2 + b, m })), taps: taps.map((t) => at2 + t[1]), you: [], first: !c2.phrases.some((q) => q.game === game) };
-      for (const [cue, tap, snd2] of taps) c2.notes.push({ id: c2.notes.length, game, cue: at2 + cue, tap: at2 + tap, snd: snd2 });
-      for (const t of p.taps) {
-        const l = p.you[p.you.length - 1];
-        if (l && !p.calls.some((q) => q.b > l[1] && q.b < t)) l[1] = t;
-        else p.you.push([t, t]);
-      }
-      for (const y of p.you) {
-        const before = p.calls.filter((q) => q.b < y[0]).pop();
-        y[0] = Math.max(y[0] - 0.75, before ? before.b + 0.2 : -99);
-        y[1] += 0.4;
-      }
-      c2.phrases.push(p);
-      at2 += len;
+    const scene = (game, bars, fast = false) => c2.scenes.push({ game, from: c2.scenes.length ? at2 : -99, to: at2 + bars * BAR, bar: 0, fast });
+    const echo = (game, r, call, snd2, ans = call) => {
+      const you = at2 + BAR;
+      c2.phrases.push({ game, from: at2, to: at2 + BAR * 2, calls: r.map((b, i) => ({ b: at2 + b, m: call[i] })), taps: r.map((b) => you + b), you: [[you - 0.75, you + r[r.length - 1] + 0.45]], first: !c2.phrases.some((q) => q.game === game) });
+      r.forEach((b, i) => c2.notes.push({ id: c2.notes.length, game, cue: at2 + b, tap: you + b, snd: `${snd2}:${ans[i]}` }));
+      c2.marks.push({ game, beat: you - 1, kind: "hai" });
+      at2 += BAR * 2;
     };
-    const echo = (game, half, r, call, ans, snd2, hai2 = -1) => {
-      if (hai2 >= 0) mark(game, "hai", hai2);
-      say(game, half * 2, r.map((b, i) => [b, call[i]]), r.map((b, i) => [b, b + half, `${snd2}:${ans[i]}`]));
-    };
+    const TTT = [0, 1, 2], TaTT = [0, 0.5, 1, 2], TTaT = [0, 1, 1.5, 2];
     scene("coco", 8);
-    echo("coco", 4, [0, 1, 2], [72, 72, 77], [77, 77, 81], "boin", 3);
-    echo("coco", 4, [0, 1, 1.5, 2], [74, 70, 74, 77], [76, 72, 76, 79], "boin", 3);
-    echo("coco", 4, [0, 0.5, 1, 2], [76, 76, 72, 76], [74, 74, 77, 81], "boin", 3);
-    echo("coco", 4, [0, 0.5, 1.5, 2], [77, 77, 74, 70], [76, 79, 76, 84], "boin", 3);
-    const relay = (len, st, ch2, rev, extra = [], from = 0) => {
-      const k = [], tp = [], tn = C[ch2].tones;
-      for (let b = from; b < from + (extra.length ? 2 : len) && b < len; b += st * 4) {
-        for (let i = 0; i < 3; i++) {
-          const x = b + (rev ? i + 1 : i) * st;
-          k.push([x, tn[rev ? 3 - i : i] + 12]);
-          mark("crown", "kn", x, rev ? i + 1 : 3 - i);
-        }
-        const y = b + (rev ? 0 : 3 * st);
-        tp.push([y - 0.5, y, `stab:${ch2}`]);
-      }
-      for (const [b, q] of extra) {
-        tp.push([b - 0.5, b, `stab:${q}`]);
-        for (const i of [1, 2, 3]) mark("crown", "kn", b, i);
-      }
-      say("crown", len, k, tp);
-    };
+    echo("coco", TTT, [72, 72, 77], "boin", [77, 77, 81]);
+    echo("coco", TTaT, [74, 70, 74, 77], "boin", [76, 72, 76, 79]);
+    echo("coco", TaTT, [76, 76, 72, 76], "boin", [74, 74, 77, 81]);
+    echo("coco", [0, 0.5, 1.5, 2], [77, 77, 74, 70], "boin", [76, 79, 76, 84]);
     scene("crown", 8);
-    relay(4, 1, "Bb", false);
-    relay(4, 1, "Cc", false);
-    relay(4, 0.5, "Am", false);
-    mark("crown", "call", 2, 0);
-    mark("crown", "call", 3, 1);
-    relay(2, 0.5, "Dm", false);
-    at2 += 2;
-    relay(4, 1, "Gm", true);
-    relay(4, 1, "C7", true);
-    relay(4, 0.5, "F", true);
-    relay(4, 0.5, "C7", true, [[2, "C7"], [3, "C7"]]);
-    const talk = (len, ne, ans, m) => {
-      ne.forEach((b, i) => mark("phone", "ne", b, i));
-      say("phone", len, ne.map((b, i) => [b, 69 + i * 2]), ans.map((b, i) => [ne[i], b, `hai:${m[i]}`]));
-    };
+    echo("crown", TTT, [74, 74, 77], "toot");
+    echo("crown", TTaT, [72, 69, 72, 77], "toot");
+    echo("crown", [0, 0.5, 1, 1.5, 2], [74, 77, 74, 77, 74], "toot");
+    echo("crown", [0, 0.5, 1, 2, 2.5], [76, 79, 76, 72, 76], "toot");
     scene("phone", 8);
-    talk(2, [0], [1], [69]);
-    talk(2, [0], [1], [74]);
-    talk(2, [0, 0.5], [1, 1.5], [67, 70]);
-    talk(2, [0], [1], [72]);
-    talk(2, [0], [1], [69]);
-    talk(2, [0, 0.5], [1, 1.5], [72, 76]);
-    talk(2, [0, 0.5], [1, 1.5], [74, 72]);
-    talk(2, [0, 0.5], [1, 1.5], [69, 66]);
-    talk(4, [0, 1, 1.5], [2, 3, 3.5], [70, 74, 70]);
-    talk(4, [0, 0.5, 1], [2, 2.5, 3], [70, 72, 76]);
-    talk(4, [0, 0.5, 1, 1.5], [2, 2.5, 3, 3.5], [69, 72, 76, 72]);
-    [0, 0.5, 1, 1.5].forEach((b, i) => mark("phone", "syl", b, i));
-    talk(4, [2], [3], [74]);
-    const burn = (len, wait2, ch2, count) => {
-      for (let i = 0; i < count; i++) mark("phoenix", "cnt", i, 3 - i);
-      say("phoenix", len, [[0, 0], ...Array.from({ length: Math.max(0, count - 1) }, (_, i) => [i + 1, 0])], [[0, wait2, `baan:${ch2}`]]);
-    };
+    echo("phone", TTT, [70, 70, 74], "hai");
+    echo("phone", [0, 0.5, 1], [69, 72, 69], "hai");
+    echo("phone", TTaT, [74, 70, 70, 74], "hai");
+    echo("phone", [0, 0.5, 1, 1.5, 2], [69, 72, 76, 72, 69], "hai");
     scene("phoenix", 8);
-    burn(4, 3, "Gm", 3);
-    burn(4, 3, "Am", 3);
-    burn(4, 3, "Bb", 0);
-    burn(2, 1, "Bb", 0);
-    burn(2, 1, "Bbm", 0);
-    burn(6, 4, "Gm", 0);
-    burn(2, 1, "Am", 0);
-    burn(2, 1, "Bb", 0);
-    burn(2, 1, "Bbm", 0);
-    burn(4, 3, "C7", 0);
-    for (const i of [0, 1]) {
-      scene("coco", 1, i, true);
-      if (i) echo("coco", 2, [0, 0.5, 1], [77, 77, 81], [81, 81, 84], "boin");
-      else echo("coco", 2, [0, 0.5], [72, 77], [77, 81], "boin");
-      scene("crown", 1, i, true);
-      relay(4, 0.5, "Dm", false);
-      scene("phone", 1, i, true);
-      if (i) talk(4, [0, 0.5, 1, 1.5], [2, 2.5, 3, 3.5], [70, 72, 76, 79]);
-      else {
-        talk(2, [0, 0.5], [1, 1.5], [70, 72]);
-        talk(2, [0, 0.5], [1, 1.5], [72, 76]);
-      }
-      scene("phoenix", 1, i, true);
-      if (i) burn(4, 3, "C7", 0);
-      else {
-        burn(2, 1, "Bb", 0);
-        burn(2, 1, "C7", 0);
-      }
-    }
+    echo("phoenix", [0, 2], [67, 74], "bang");
+    echo("phoenix", TTT, [70, 70, 74], "bang");
+    echo("phoenix", [0, 0.5, 2], [70, 70, 76], "bang");
+    echo("phoenix", TTaT, [72, 72, 76, 79], "bang");
+    scene("coco", 2, true);
+    echo("coco", TaTT, [77, 77, 81, 84], "boin");
+    scene("crown", 2, true);
+    echo("crown", TaTT, [74, 77, 74, 81], "toot");
+    scene("phone", 2, true);
+    echo("phone", TaTT, [70, 74, 70, 76], "hai");
+    scene("phoenix", 2, true);
+    echo("phoenix", TaTT, [72, 76, 79, 82], "bang");
     scene("all", 8);
-    echo("all", 4, [0, 1, 2], [71, 71, 74], [74, 74, 79], "joy", 3);
-    echo("all", 4, [0, 0.5, 1, 2], [76, 76, 71, 76], [76, 79, 76, 83], "joy", 3);
-    echo("all", 4, [0, 1, 1.5, 2, 2.5], [72, 69, 72, 76, 72], [76, 72, 76, 81, 84], "joy", 3);
-    echo("all", 4, [0, 0.5, 1, 1.5, 2, 2.5], [78, 78, 74, 74, 78, 81], [78, 81, 78, 81, 84, 86], "joy", 3);
+    echo("all", TTT, [71, 71, 74], "joy", [74, 74, 79]);
+    echo("all", TaTT, [76, 76, 71, 76], "joy", [76, 79, 76, 83]);
+    echo("all", TTaT, [72, 69, 72, 76], "joy", [76, 72, 76, 81]);
+    echo("all", [0, 0.5, 1, 1.5, 2], [78, 78, 74, 78, 81], "joy", [78, 81, 78, 81, 86]);
     c2.finale = at2;
     c2.scenes.push({ game: "end", from: at2, to: 9999, bar: 0, fast: false });
-    c2.notes.push({ id: c2.notes.length, game: "end", cue: at2 + 6, tap: at2 + 7, snd: "boin:79" });
-    c2.end = at2 + 12;
+    at2 += 4;
+    echo("end", [0], [77], "boin", [79]);
+    at2 = c2.finale;
+    c2.end = at2 + 13;
     return c2;
   }
   var REMIX = remix();
@@ -320,18 +251,12 @@
 
   // src/taps.ts
   function tapSound(key, sr) {
-    const [k, v] = key.split(":"), m = Number(v), ms = (x) => Math.round(sr * x);
+    const [k, v] = key.split(":"), m = Number(v);
     if (k === "boin") return sum([boing(sr, m), 0.75], [pan(sr, m, 0.8), 0.85]);
     if (k === "joy") return sum([boing(sr, m), 0.5], [pan(sr, m, 0.9), 0.75], [brass(sr, m, 0.3), 0.4], [clap(sr, 3), 0.45]);
-    if (k === "stab") {
-      const t = C[v].tones;
-      return sum([voice(sr, [{ v: "u", at: 0, d: 0.05, m: 76, to: 86 }, { v: "i", at: 0.05, d: 0.07, m: 86, to: 89 }], 1.3), 0.4], ...t.map((x, i) => [guitar(sr, x + 12, 0.13, i + 3, 0.8), 0.42, ms(i * 3e-3)]), ...t.slice(1).map((x) => [organ(sr, x + 12, 0.11), 0.5]));
-    }
+    if (k === "toot") return sum([voice(sr, [{ v: "u", at: 0, d: 0.05, m: 76, to: 86 }, { v: "i", at: 0.05, d: 0.06, m: 86, to: 89 }], 1.3), 0.22], [brass(sr, m, 0.2), 0.75], [organ(sr, m + 12, 0.15), 0.5], [guitar(sr, m, 0.2, 3, 0.8), 0.5], [agogo(sr, true), 0.12]);
     if (k === "hai") return sum([voice(sr, [{ v: "a", at: 0, d: 0.1, m: m - 12, h: 1 }, { v: "i", at: 0.1, d: 0.09, m: m - 12, to: m - 14 }], 1.12), 0.85], [vibe(sr, m + 12, 0.7), 0.6]);
-    if (k === "baan") {
-      const t = C[v].tones;
-      return sum([cymbal(sr, 0.9), 0.5], [kick(sr), 0.8], ...t.map((x) => [brass(sr, x + 12, 0.62), 0.42]), [brass(sr, t[3] + 24, 0.62), 0.25]);
-    }
+    if (k === "bang") return sum([cymbal(sr, 0.5), 0.3], [kick(sr), 0.7], [brass(sr, m, 0.34), 0.7], [brass(sr, m + 12, 0.3), 0.3], [brass(sr, m - 12, 0.34), 0.45], [pan(sr, m + 12, 0.7), 0.3]);
     throw new Error(key);
   }
   function missSound(game, sr) {
@@ -391,7 +316,7 @@
     // 拍0の時刻(AudioContextの秒)
     async fetchAll() {
       await Promise.all(FILES.map(async (f) => {
-        const r = await fetch(`audio/${f}.mp3?v=${"3e34be86"}`);
+        const r = await fetch(`audio/${f}.mp3?v=${"767aca19"}`);
         if (!r.ok) throw new Error(`audio/${f}.mp3: ${r.status}`);
         this.raw.set(f, await r.arrayBuffer());
       }));
@@ -435,6 +360,7 @@
         for (const g of ["coco", "crown", "phone", "phoenix"]) put(`miss:${g}`, missSound(g, sr));
         put("slap", slap(sr));
         put("clap", clap(sr));
+        put("yay", sum([vibe(sr, 84, 0.7), 0.5], [vibe(sr, 91, 0.7), 0.45, Math.round(sr * 0.06)], [vibe(sr, 96, 0.8), 0.4, Math.round(sr * 0.12)]));
         put("click", pop(sr, 84));
       }
       const from = ctx.currentTime;
@@ -503,6 +429,12 @@
     hit(k, gain, rate = 1) {
       const b = this.fx.get(k);
       if (b) this.src(b, gain, 0, 0, rate);
+    }
+    /** 拍に合わせて「タタン」と手拍子と鈴 */
+    cheer(beat) {
+      const c2 = this.fx.get("clap"), v = this.fx.get("yay"), t = this.t0 + beat * BEAT;
+      this.src(v, 0.34, t);
+      for (const d of [0, 0.5]) this.src(c2, 0.42, t + d * BEAT);
     }
     click(at2) {
       this.src(this.fx.get("click"), 0.9, at2);
@@ -1016,7 +948,7 @@
     return k;
   }
   function hai(c2, t, x, y) {
-    for (const m of t.s.chart.marks) if (m.kind === "hai") {
+    for (const m of t.s.chart.marks) {
       const d = t.b - m.beat;
       if (d > 0 && d < 1) bubble(c2, x + 176, y - 152, "はい！", spring(d * BEAT, 24, 9) * 1.25 * (1 - ease((d - 0.7) / 0.25)), 0.06, [-104, 60], "#fff3a8");
     }
@@ -1207,12 +1139,12 @@
       c2.lineTo(745, 610);
       c2.closePath();
     });
-    const call = t.s.chart.marks.filter((m) => m.kind === "call" && t.b >= m.beat - 0.3 && t.b < m.beat + 0.85).pop(), o = call ? t.b < call.beat ? -0.3 * ease((t.b - call.beat + 0.3) / 0.25) : spring((t.b - call.beat) * BEAT, 24, 8) * (1 - ease((t.b - call.beat - 0.45) / 0.3)) : 0;
+    const call = t.s.chart.marks.filter((m) => m.game === "crown" && t.b >= m.beat - 0.3 && t.b < m.beat + 0.85).pop(), o = call ? t.b < call.beat ? -0.3 * ease((t.b - call.beat + 0.3) / 0.25) : spring((t.b - call.beat) * BEAT, 24, 8) * (1 - ease((t.b - call.beat - 0.45) / 0.3)) : 0;
     c2.save();
     c2.beginPath();
     c2.rect(505, 200, 240, 408);
     c2.clip();
-    at(c2, 625, 520 - o * 12 + 4 * sway(t.b), 1 + o * 0.12, call ? (call.n ? 0.08 : -0.08) * o : 0, () => {
+    at(c2, 625, 520 - o * 12 + 4 * sway(t.b), 1 + o * 0.12, -0.08 * o, () => {
       shape(c2, "#f2f2f8", 8, () => {
         c2.moveTo(-86, -20);
         c2.bezierCurveTo(-120, 110, 120, 110, 86, -20);
@@ -1234,11 +1166,11 @@
         c2.bezierCurveTo(26, 28, 60, 34, 84, 18);
         c2.bezierCurveTo(60, 0, 30, -14, 0, -4);
       });
-      shape(c2, "#8d2338", 6, () => c2.ellipse(0, 34 + o * 8, 26 + (call?.n ? 14 : 0) * o, 6 + 26 * clamp(o), 0, 0, 7));
+      shape(c2, "#8d2338", 6, () => c2.ellipse(0, 34 + o * 8, 26 + 10 * o, 6 + 26 * clamp(o), 0, 0, 7));
       shape(c2, "#ffc629", 8, () => poly(c2, [[-62, -78], [-74, -136], [-34, -108], [0, -150], [34, -108], [74, -136], [62, -78]]));
     });
     c2.restore();
-    if (call && t.b >= call.beat) bubble(c2, call.n ? 800 : 440, 330 - call.n * 30, call.n ? "たい！" : "はん", clamp(o, 0, 1.2) * 1.1, call.n ? 0.08 : -0.1, call.n ? [-86, 74] : [86, 74]);
+    if (call && t.b >= call.beat) bubble(c2, 690, 268, "はい！", clamp(o, 0, 1.2) * 1.25, 0.05, [-50, 96], "#fff3a8");
     c2.fillStyle = "#5fc27e";
     c2.fillRect(v.x0, 760, v.x1 - v.x0, v.y1 - 760);
     c2.fillStyle = "#4bb06c";
@@ -1254,14 +1186,14 @@
   }
   function crown(c2, v, t) {
     castle(c2, v, t);
-    const mates = [1, 2, 3].map((k) => crownState(t.b, t.s.chart.marks.filter((q) => q.kind === "kn" && q.n === k && q.beat >= t.b - t.lb && q.beat < t.b + 1).map((q) => ({ tap: q.beat, push: q.beat, miss: false })))), m = crownState(t.b, t.notes.map((n) => ({ tap: n.tap, push: hit(t.s, n) ? t.s.at[n.id] : Infinity, miss: t.s.judge[n.id] === 3 })), t.s.strays), grow = 1 + (t.fast ? 0.7 : clamp(t.lb / 32) * 1.1), lead = t.b;
+    const mate = crownState(t.b, t.s.chart.phrases.filter((p) => p.game === "crown" && p.from < t.b + 1 && p.to > t.b).flatMap((p) => p.calls.map((q) => ({ tap: q.b, push: q.b, miss: false })))), m = crownState(t.b, t.notes.map((n) => ({ tap: n.tap, push: hit(t.s, n) ? t.s.at[n.id] : Infinity, miss: t.s.judge[n.id] === 3 })), t.s.strays), grow = 1 + (t.fast ? 0.7 : clamp(t.lb / 32) * 1.1), lead = t.b;
     const dom = (k) => m.bump > 0 ? 0.5 * Math.sin(clamp((1 - m.bump) * 1.5 - k * 0.12) * Math.PI) : 0;
     for (let i = 6; i >= 1; i--) {
-      const x = 380 + i * 148, o = mates[(i - 1) % 3];
+      const x = 380 + i * 148, o = mate;
       if (x < v.x1 + 200) knight(c2, x, 960 - i * 12, 0.74, ["#4b7be0", "#9a62d8", "#f07ab0"][i % 3], lead + (i & 1), o.dr, o.up, grow, dom(i));
     }
     for (let i = 1; i <= 5; i++) {
-      const x = 100 - i * 220, o = mates[2 - (i - 1) % 3];
+      const x = 100 - i * 220, o = mate;
       if (x > v.x0 - 200) knight(c2, x, 960, 0.74, ["#4b7be0", "#9a62d8", "#f07ab0"][i % 3], lead + (i & 1), o.dr, o.up, grow, 0);
     }
     knight(c2, 262, 1110, 1.22, "#ef3b36", lead, m.dr, m.up, grow, dom(0) * 0.7 + 0.02 * wob(t));
@@ -1380,7 +1312,7 @@
     } else c2.fillRect(v.x0, 1060, v.x1 - v.x0, v.y1 - 1060);
   }
   function phone(c2, v, t) {
-    const bar = t.fast ? 3 : Math.floor(clamp(t.lb / 8, 0, 99)) % 4;
+    const bar = t.fast ? 3 : Math.floor(clamp(t.lb / 8, 0, 99)) % 4, calls = t.s.chart.phrases.filter((p) => p.game === "phone" && p.from <= t.b && p.to > t.b).flatMap((p) => p.calls);
     chores(c2, v, t, bar);
     let nod = 0, lift = 0;
     for (const a of t.acts) if (t.b > a && t.b - a < 1.6) {
@@ -1534,11 +1466,11 @@
       c2.fill();
     }
     let op = 0, ne = 0;
-    for (const m of t.s.chart.marks) {
-      const d = t.b - m.beat;
-      if (m.kind !== "ne" && m.kind !== "syl" || d < -0.25 || d > 0.9) continue;
-      if (d >= 0) op = Math.max(op, d < 0.1 ? d / 0.1 : 1 - ease((d - 0.16) / 0.2));
-      if (m.kind === "ne" && d >= 0) ne = Math.max(ne, out(d / 0.12) * (1 - ease((d - 0.5) / 0.35)));
+    for (const m of [...calls.map((q) => ({ b: q.b, ne: true })), ...t.s.chart.marks.filter((q) => q.game === "phone").map((q) => ({ b: q.beat, ne: false }))]) {
+      const d = t.b - m.b;
+      if (d < 0 || d > 0.9) continue;
+      op = Math.max(op, d < 0.1 ? d / 0.1 : 1 - ease((d - 0.16) / 0.2));
+      if (m.ne) ne = Math.max(ne, out(d / 0.12) * (1 - ease((d - 0.5) / 0.35)));
     }
     const ts = clamp((430 - v.y0) / 430, 1, 1.5), ty = lerp(186, 80, (ts - 1) * 2);
     toucan(c2, 440 - miss * 40, ty + 8 * sway(t.b) + dy * 0.6, ts + miss * 0.24, miss ? 0 : op, t.b, miss, ne);
@@ -1553,10 +1485,11 @@
       c2.moveTo(v.x0 - 20, 494 + dy);
       c2.lineTo(v.x1 + 20, 400 + dy);
     });
-    for (const m of t.s.chart.marks) if (m.kind === "ne") {
-      const d = t.b - m.beat;
-      if (d > 0 && d < 0.95 && !miss) bubble(c2, [170, 130, 330, 660][m.n], ty + [-90, 180, -150, 190][m.n], "ネ？", spring(d * BEAT, 24, 9) * (1 - ease((d - 0.7) / 0.25)), -0.12, [120, 46], "#fff3a8");
-    }
+    calls.forEach((q, i) => {
+      const d = t.b - q.b;
+      if (d > 0 && d < 0.95 && !miss) bubble(c2, [170, 130, 300, 640][i % 4], ty + [-90, 180, -150, 190][i % 4], "ネ", spring(d * BEAT, 24, 9) * (1 - ease((d - 0.7) / 0.25)), -0.12, [120, i % 2 ? -46 : 46]);
+    });
+    hai(c2, t, 70, ty + 400);
     t.acts.forEach((a, i) => {
       const d = t.b - a;
       if (d > 0 && d < 1) bubble(c2, 640 + i % 3 * 60, 640 + i % 3 * 112, "はい", spring(d * BEAT, 24, 9) * 1.1 * (1 - ease((d - 0.6) / 0.3)), 0.07, [-116, 30]);
@@ -1705,6 +1638,36 @@
       shape(c2, "#ff5a2e", 5, () => poly(c2, [[-10, -72], [10, -72], [14, -28], [0, -12], [-14, -28]]));
     }
   }
+  function phoenixEcho(c2, t, x, y, s) {
+    const p = t.s.chart.phrases.filter((q) => q.game === "phoenix" && q.from <= t.b).pop(), b = t.b;
+    at(c2, x, y, s, 0, () => {
+      oval(c2, 0, 14, 124, 18, "rgba(40,40,80,.25)", 0);
+      if (!p) {
+        phoenixBird(c2, b, 0);
+        return;
+      }
+      const last = p.calls.filter((q) => q.b <= b).pop(), nx = t.notes.find((n) => n.tap >= p.from && !t.s.judge[n.id]), done = t.notes.filter((n) => n.tap >= p.from && n.tap < p.to && t.s.judge[n.id] && t.s.at[n.id] <= b).pop();
+      if (!done) {
+        const d = last ? b - last.b : 9, gone = b > p.from + 2.75, j = last && !gone ? jolt(d * BEAT, 26, 9) : 0;
+        if (gone) ash(c2, b, b - p.from);
+        else at(c2, 0, -Math.abs(j) * 26, 1 + 0.08 * j, 0.06 * j, () => phoenixBird(c2, b, clamp(0.5 - d) * 0.6));
+        const e2 = gone ? b - p.from - 2.75 : d;
+        if (e2 < 0.7) flame(c2, 0, 14, (gone ? 1.35 : 0.8 + 0.12 * p.calls.filter((q) => q.b <= b).length) * out(e2 / 0.08 + 0.3) * (1 - ease((e2 - 0.12) / 0.42)), b);
+        return;
+      }
+      const e = b - t.s.at[done.id], back = nx && nx.tap < p.to && nx.tap - b < 0.2 && e > 0.24, k = t.notes.indexOf(done) % 3;
+      if (back) {
+        ash(c2, b, 1);
+        return;
+      }
+      if (!hit(t.s, done)) {
+        at(c2, 0, 0, spring(e * BEAT, 24, 8), 0, () => wrong(c2, k, b));
+        return;
+      }
+      if (e < 0.35) flame(c2, 0, 10, 1.25 * (1 - out(e / 0.35)), b);
+      at(c2, 0, -60 * Math.sin(clamp(e / 0.45) * Math.PI), 1, 0, () => phoenixBird(c2, b, spring(e * BEAT, 20, 8) * (1 - ease((e - 0.7) / 0.3))));
+    });
+  }
   function phoenixAct(c2, t, x, y, s, notes = t.notes) {
     let n = null, idx = 0;
     notes.forEach((q2, i) => {
@@ -1828,12 +1791,9 @@
   }
   function phoenix(c2, v, t) {
     office(c2, v, t);
-    const burn = t.notes.some((n) => t.b > n.cue + 0.35 && t.b < Math.min(t.s.at[n.id], n.tap + 0.4) && t.b - n.cue < 1) ? 1 : 0;
+    const burn = t.s.chart.phrases.some((p) => p.game === "phoenix" && t.b > p.from && t.b < p.from + 4) ? 1 : 0;
     boss(c2, 748, 860, 0.98, t.b, 0);
-    for (const m of t.s.chart.marks) if (m.kind === "cnt") {
-      const d = t.b - m.beat;
-      if (d > 0 && d < 0.95) bubble(c2, 560, 430, String(m.n), spring(d * BEAT, 24, 9) * 1.5 * (1 - ease((d - 0.65) / 0.25)), -0.06, [84, 78], "#fff3a8");
-    }
+    hai(c2, t, 420, 540);
     shape(c2, "#b9793f", 9, () => {
       c2.rect(630, 790, 240, 200);
     });
@@ -1844,7 +1804,7 @@
     });
     oval(c2, 692, 682, 13, 17, "#3d3a52", 6);
     for (const [x, i] of [[-520, 2], [-330, 0], [-140, 1], [60, 2], [560, 0], [1010, 1], [1200, 2], [1390, 0]]) if (x > v.x0 - 90 && x < v.x1 + 90) clerk(c2, x, 1e3, 0.92, i, t, burn * Math.sign(310 - x));
-    phoenixAct(c2, t, 310, 1090, 1.42);
+    phoenixEcho(c2, t, 310, 1090, 1.42);
     for (const a of t.acts) impact(c2, 310, 780, (t.b - a) * BEAT, "#ffe45c", 270, 14);
   }
   function together(c2, v, t) {
@@ -1920,31 +1880,23 @@
     at(c2, 0, 90, 1, 0, () => {
       const sq = h ? -jolt((t.b - a) * BEAT, 21, 5) * 1.5 : 0;
       shisa(c2, t.b, sq, clamp(aw, 0, 1.15), 0);
-      if (f < 8.2) crab(c2, 128, 1052, 0, t.b * 0.2);
-      if (f > 5 && t.b < Math.min(a, n.tap + 0.05)) {
-        const k = clamp((f - 5) / 2);
-        nut(c2, BUTT[0], lerp(-900, BUTT[1] - 188, k * k), 50, t.b * 3);
-      } else if (h) {
-        const e = t.b - a;
-        nut(c2, lerp(BUTT[0], 470, clamp(e / 1.5)), BUTT[1] - 188 - e * 620, 50 + e * 60, e * 8);
-      } else if (f >= 7) {
-        const k = clamp((f - 7) / 0.8);
-        nut(c2, BUTT[0] + 6, BUTT[1] - 188 + 14 * k - Math.abs(Math.sin(k * 6.28)) * 50 * (1 - k), 50, k);
-      }
+      if (f < 9) crab(c2, 128, 1052, toss(t), t.b);
+      nuts(c2, t, 222, 850, [520, 250], () => 0, "front");
+      if (f > 3) hai(c2, t, 128, 1040);
     });
     if (h) impact(c2, BUTT[0], BUTT[1] - 60, (t.b - a) * BEAT, "#fffaf0", 200, 14);
-    const big = Math.hypot(v.x1 - v.x0, v.y1 - v.y0) * 0.62, r = f < 1.7 ? lerp(big, 0, ease(f / 1.5)) : f < 4.9 ? 0 : f < (h ? a - (t.b - f) : 99) + 0.1 ? 250 * spring((f - 4.9) * BEAT, 14, 7) : lerp(250, big, ease((t.b - a - 0.1) / 0.7)), cx = f < 3 ? 712 : 330, cy = f < 3 ? 900 : 700;
+    const big = Math.hypot(v.x1 - v.x0, v.y1 - v.y0) * 0.62, r = f < 1.7 ? lerp(big, 0, ease(f / 1.5)) : f < 3 ? 0 : t.b < (h ? a : Infinity) + 0.1 ? 430 * spring((f - 3) * BEAT, 14, 7) : lerp(430, big, ease((t.b - a - 0.1) / 0.7)), cx = f < 2 ? 712 : 300, cy = f < 2 ? 900 : 900;
     if (r < big) {
       c2.fillStyle = "#17122a";
       c2.beginPath();
       c2.rect(v.x0 - 5, v.y0 - 5, v.x1 - v.x0 + 10, v.y1 - v.y0 + 10);
       if (r > 1) {
         c2.closePath();
-        c2.moveTo(lerp(cx, 450, clamp((r - 260) / big)) + r, lerp(cy, 600, clamp((r - 260) / big)));
-        c2.arc(lerp(cx, 450, clamp((r - 260) / big)), lerp(cy, 600, clamp((r - 260) / big)), r, 0, 6.2832, true);
+        c2.moveTo(lerp(cx, 450, clamp((r - 520) / big)) + r, lerp(cy, 600, clamp((r - 520) / big)));
+        c2.arc(lerp(cx, 450, clamp((r - 520) / big)), lerp(cy, 600, clamp((r - 520) / big)), r, 0, 6.2832, true);
       }
       c2.fill("evenodd");
-      if (r > 1) shape(c2, null, 14, () => c2.arc(lerp(cx, 450, clamp((r - 260) / big)), lerp(cy, 600, clamp((r - 260) / big)), r, 0, 7), "#ffe45c");
+      if (r > 1) shape(c2, null, 14, () => c2.arc(lerp(cx, 450, clamp((r - 520) / big)), lerp(cy, 600, clamp((r - 520) / big)), r, 0, 7), "#ffe45c");
     }
   }
   var DRAW = { coco, crown, phone, phoenix, all: together, end: ending };
@@ -2009,11 +1961,10 @@
       hud(c2, v, s, b);
     }
   }
-  var NAME = { coco: "カニのお手本", crown: "順番に回る", phone: "電話の相手", phoenix: "燃えたら待つ", all: "みんなのお手本", end: "" };
+  var NAME = { coco: "カニのお手本", crown: "騎士のお手本", phone: "電話のお手本", phoenix: "炎のお手本", all: "みんなのお手本", end: "カニのお手本" };
   function hud(c2, v, s, b) {
-    const ps = s.chart.phrases, i = ps.findIndex((p2, k) => b < p2.to || ps[k + 1] && b < ps[k + 1].from);
-    if (i < 0 || b < ps[0].from - 1) return;
-    const nx = ps[i + 1], p = nx && nx.you[0][0] <= b ? nx : ps[i];
+    const ps = s.chart.phrases, p = ps.find((q) => b >= q.from - 0.02 && b < q.to);
+    if (!p) return;
     let on = 0;
     for (const [f, e] of p.you) on = Math.max(on, clamp((b - f) / 0.14) * (1 - clamp((b - e) / 0.14)));
     const W = v.x1 - v.x0, H = v.y1 - v.y0, wide = W > 1500, w = 720, cx = wide ? Math.max(450, Math.min(1240, v.x1 - 400)) : 450, y = v.y1 - (wide ? 84 : Math.max(96, Math.min(190, (v.y1 - 1130) * 0.5)));
@@ -2035,12 +1986,17 @@
       c2.moveTo(cx - w / 2 + 40, y);
       c2.lineTo(cx + w / 2 - 40, y);
     }, "rgba(255,255,255,.3)");
+    shape(c2, null, 6, () => {
+      c2.moveTo(x(p.from + 3.55), y - 24);
+      c2.lineTo(x(p.from + 3.55), y + 24);
+    }, "rgba(255,255,255,.55)");
+    const done = s.chart.notes.filter((n) => n.tap >= p.from && n.tap < p.to), nice = done.every((n) => hit(s, n)), since = b - Math.max(...done.map((n) => s.at[n.id]));
     for (const q of p.calls) {
       const k = b >= q.b ? 1 : 0.55;
       oval(c2, x(q.b), y, 13 * k + 9 * here(q.b), 13 * k + 9 * here(q.b), b >= q.b ? "#fffaf0" : "#8d86a8", 5);
     }
     for (const n of s.chart.notes) if (n.tap >= p.from && n.tap < p.to && b >= Math.min(n.cue, n.tap - 0.75)) {
-      const j = s.judge[n.id], R = 22 + 12 * here(j === 1 || j === 2 ? s.at[n.id] : n.tap), px = x(n.tap);
+      const j = s.judge[n.id], R = 18 + 11 * here(j === 1 || j === 2 ? s.at[n.id] : n.tap), px = x(n.tap);
       oval(c2, px, y, R, R, j === 3 ? "#8d86a8" : j ? "#ffe45c" : "#fffaf0", 6);
       if (j === 1 || j === 2) shape(c2, null, 7, () => {
         c2.moveTo(px - 10, y);
@@ -2065,16 +2021,16 @@
     }
     const z = on > 0.5 ? 1 + 0.12 * Math.exp(-Math.max(0, b - (p.you.find(([f, e]) => b >= f && b < e + 0.2)?.[0] ?? b)) * 5) : 1;
     at(c2, cx, y - 104, z, 0, () => {
-      const txt = on > 0.5 ? "あなたの番！" : NAME[p.game];
-      c2.font = `${on > 0.5 ? 58 : 40}px HanaPop, "Hiragino Maru Gothic ProN", sans-serif`;
-      const tw = c2.measureText(txt).width / 2 + 34, th = on > 0.5 ? 46 : 33;
-      shape(c2, on > 0.5 ? "#ffe45c" : "#fffaf0", 8, () => c2.roundRect(-tw, -th, tw * 2, th * 2, th));
+      const good = nice && since > 0.15, txt = good ? "いいね！" : on > 0.5 ? "あなたの番！" : NAME[p.game];
+      c2.font = `${good || on > 0.5 ? 58 : 40}px HanaPop, "Hiragino Maru Gothic ProN", sans-serif`;
+      const tw = c2.measureText(txt).width / 2 + 34, th = good || on > 0.5 ? 46 : 33;
+      shape(c2, good ? "#7be3a4" : on > 0.5 ? "#ffe45c" : "#fffaf0", 8, () => c2.roundRect(-tw, -th, tw * 2, th * 2, th));
       c2.fillStyle = INK;
       c2.textAlign = "center";
       c2.textBaseline = "middle";
       c2.fillText(txt, 0, 3);
     });
-    if (p.first || p.game === "crown" && ps[i - 1]?.game === "crown" && p.calls[0].b > p.taps[0] && p.taps[0] < p.from + 0.1 && ps[i - 1].calls[0].b < ps[i - 1].taps[0]) {
+    if (p.first) {
       for (const t of p.taps) if (b > t - 0.7 && b < t + 0.45) {
         const d = b - t;
         finger(c2, cx + 285, y - 260, d < 0 ? ease((d + 0.16) / 0.16) : 1 - ease((d - 0.1) / 0.25));
@@ -2109,8 +2065,8 @@
   var cv = $("cv");
   var c = cv.getContext("2d", { alpha: false });
   var snd = new Sound();
-  var GOOD = 0.075;
-  var OKAY = 0.13;
+  var GOOD = 0.085;
+  var OKAY = 0.15;
   var AUTO = new URLSearchParams(location.search).has("auto");
   var CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var state = "title";
@@ -2171,10 +2127,11 @@
           sim.judge[n.id] = 1;
           sim.at[n.id] = n.tap;
           snd.hit(n.snd, 0.62);
+          praise(b);
         } else if (b > n.tap + MISS_AT) {
           sim.judge[n.id] = 3;
           sim.at[n.id] = n.tap + MISS_AT;
-          snd.hit(`miss:${n.game === "all" || n.game === "end" ? "coco" : n.game}`, 0.5);
+          snd.hit(`miss:${n.game === "all" || n.game === "end" ? "coco" : n.game}`, 0.26);
         }
       }
       if (b > ch2.end) finish();
@@ -2199,12 +2156,18 @@
       sim.judge[k] = good ? 1 : 2;
       sim.at[k] = b;
       errs.push(d);
-      snd.hit(n.snd, good ? 0.62 : 0.4, good ? 1 : 0.955);
-    } else if (b > ch2.finale) snd.hit("clap", 0.6);
+      snd.hit(n.snd, good ? 0.62 : 0.52);
+      praise(b);
+    } else if (b > ch2.finale && b < ch2.finale + 4) snd.hit("clap", 0.6);
+    else if (ch2.phrases.some((p) => b >= p.from - 0.3 && b < p.from + 3.3)) snd.hit("clap", 0.2);
     else {
       sim.strays.push(b);
-      snd.hit("slap", 0.6);
+      snd.hit("slap", 0.35);
     }
+  }
+  function praise(b) {
+    const p = sim.chart.phrases.find((q) => b >= q.from && b < q.to);
+    if (p && p.game !== "end" && sim.chart.notes.every((n) => n.tap < p.from || n.tap >= p.to || sim.judge[n.id] === 1 || sim.judge[n.id] === 2)) snd.cheer(p.to - 1);
   }
   cv.addEventListener("pointerdown", (e) => {
     if (e.button === 0) {
