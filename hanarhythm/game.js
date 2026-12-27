@@ -1222,6 +1222,68 @@
     shape(c2, JK, 8, () => c2.roundRect(-54, 40, 108, 44, 16));
     hand(c2, [0, 0], -Math.PI / 2, 1 - grab, 1, GL, 1.9);
   }
+  function guest(c2, bird, x, y, s, i, p, a, sp, tilt, joy) {
+    const cloth = bird ? "#56607f" : JK, shade = bird ? "#434b66" : JKS, X = (q) => [x + q[0] * s, y + q[1] * s];
+    at(c2, x, y, s, 0, () => {
+      shape(c2, cloth, 10, () => {
+        c2.moveTo(-62, 98);
+        c2.bezierCurveTo(-190, 112, -196, 210, -200, 420);
+        c2.lineTo(-216, 1100);
+        c2.lineTo(216, 1100);
+        c2.lineTo(200, 420);
+        c2.bezierCurveTo(196, 210, 190, 112, 62, 98);
+        c2.closePath();
+      });
+      shape(c2, shade, 0, () => {
+        c2.moveTo(196, 420);
+        c2.lineTo(211, 1094);
+        c2.lineTo(120, 1094);
+        c2.quadraticCurveTo(170, 600, 150, 190);
+        c2.quadraticCurveTo(192, 260, 196, 420);
+      });
+      shape(c2, null, 7, () => {
+        c2.moveTo(0, bird ? 420 : 130);
+        c2.lineTo(0, 1100);
+      }, shade);
+      if (!bird) shape(c2, null, 9, () => {
+        c2.moveTo(-150, 330);
+        c2.quadraticCurveTo(0, 356, 150, 330);
+      }, "#e8a13c");
+    });
+    const sh = X([-128, 190]), dx = p[0] - sh[0], dy = p[1] - sh[1], L = Math.hypot(dx, dy) || 1, bend = 46 * clamp(1.6 - L / 420);
+    limb(c2, sh, [sh[0] + dx / 2 - dy / L * -bend, sh[1] + dy / 2 + dx / L * -bend], p, 104 * s, 74 * s, cloth, shade);
+    if (bird) at(c2, p[0], p[1], 0.95, a + Math.PI / 2, () => {
+      const g = 1 - sp;
+      shape(c2, ["#b8c0d6", "#cfd6e6", "#a4aeca"][i % 3], 9, () => {
+        c2.moveTo(-42, 34);
+        c2.bezierCurveTo(-58, 0, -56, -40, -36, -72);
+        c2.quadraticCurveTo(-26, -100 + g * 24, -13, -74);
+        c2.quadraticCurveTo(0, -124 + g * 40, 13, -74);
+        c2.quadraticCurveTo(28, -100 + g * 24, 38, -66);
+        c2.bezierCurveTo(56, -36, 56, 0, 42, 34);
+        c2.closePath();
+      });
+      shape(c2, cloth, 8, () => c2.roundRect(-48, 18, 96, 34, 12));
+    });
+    else {
+      at(c2, p[0], p[1], 1, a + Math.PI / 2, () => shape(c2, JK, 8, () => c2.roundRect(-46, 22, 92, 36, 14)));
+      hand(c2, p, a, sp, 1, GL, 1.8);
+    }
+    at(c2, x, y, s, tilt, () => {
+      if (bird) {
+        shape(c2, "#6cc2a8", 9, () => c2.ellipse(0, 96, 74, 26, 0, 0, 7));
+        oval(c2, 0, 0, 108, 108, ["#b8c0d6", "#cfd6e6", "#a4aeca"][i % 3], 10);
+        shape(c2, null, 9, () => {
+          c2.moveTo(-20, -106);
+          c2.quadraticCurveTo(-14, -146, 14, -150);
+          c2.moveTo(6, -108);
+          c2.quadraticCurveTo(16, -134, 40, -134);
+        });
+        return;
+      }
+      flowerHead(c2, 0.92, i * 0.37, joy * 0.7);
+    });
+  }
   var NUMS = ["001", "007", "077", "002", "777", "003", "010", "111"];
   var BAD = ["998", "864", "999", "731"];
   function lot(c2, v, t) {
@@ -1303,9 +1365,9 @@
         shape(c2, "#f6ad4a", 6, () => poly(c2, [[-15, 20], [15, 20], [0, 42]]));
         if (z > 0.2) shape(c2, "#8d2338", 5, () => c2.ellipse(0, 47, 11, 11 * z, 0, 0, 7));
       });
-      const p2 = [lerp(-84, -188, z), lerp(-10, -46, z)];
-      limb(c2, [-78, -100], elbow([-78, -100], p2, 80, 80, -1), p2, 54, 44, "#e23d3d", "#b92c2c");
-      hand(c2, p2, Math.PI + 0.35 * z - 0.2, z, -1, "#cfd6e6", 1);
+      const p = [lerp(-84, -188, z), lerp(-10, -46, z)];
+      limb(c2, [-78, -100], elbow([-78, -100], p, 80, 80, -1), p, 54, 44, "#e23d3d", "#b92c2c");
+      hand(c2, p, Math.PI + 0.35 * z - 0.2, z, -1, "#cfd6e6", 1);
       limb(c2, [78, -100], [120, -40], [92, 10], 54, 44, "#e23d3d", "#b92c2c");
     });
     if (zd < 0.9) bubble(c2, 716, 350, "どうぞ", spring(zd * BEAT, 26, 9) * (1 - ease((zd - 0.6) / 0.3)), 0.05, [-84, 60]);
@@ -1397,35 +1459,39 @@
       c2.quadraticCurveTo(330, 866, 278, 842);
     });
     if (pr.ok) impact(c2, 330, 800, (b - pr.at) * BEAT, "#fffaf0", 100, 10);
-    const turn = i0 ? ease((b - d.press + 0.62) / 0.4) : ease((b - d.press + 1.5) / 0.5);
-    for (let j = Math.min(ds.length - 1, i0 + 9); j >= i0; j--) {
-      const s = j - i0 + 1 - turn, x = s < 1 ? lerp(320, 500, s) : 500 + (s - 1) * 118, y = 1140 + (s < 1 ? 420 * (1 - s) ** 1.6 - 200 * s * (1 - s) : -30 * Math.sin(Math.PI * (s % 1)));
-      if (s <= 0 || x > v.x1 + 90) continue;
-      if (ds[j].demo) clerk(c2, x, y, 0.86, j % 3, t, -1);
-      else at(c2, x, y, 0.6, 0, () => bboy(c2, b, 0, 0.08 * beatPulse(b), 0));
+    const gap = (j) => j > 0 ? ds[j].press - ds[j - 1].take : 2, stepIn = (j) => {
+      const w = Math.min(0.9, gap(j) * 0.7);
+      return ease((b - ds[j].press + w) / (w * 0.7));
+    }, n = ds.length;
+    for (let j = Math.max(0, i0 - 4); j <= Math.min(n - 1, i0 + 2); j++) {
+      const q = ds[j], P1 = act(t, q.press, q.demo), T1 = act(t, q.take, q.demo), into = stepIn(j), wait2 = j ? stepIn(j - 1) : 1, off = b - q.take - Math.min(0.55, (j + 1 < n ? gap(j + 1) : 2) * 0.25), go2 = Math.max(0, off), x = 670 + 150 * (1 - into) + 1e3 * go2 * Math.min(1, go2 / 0.35);
+      if (wait2 <= 0 || x > v.x1 + 320) continue;
+      const e = b - P1.at, f = b - T1.at, lost = !T1.ok && b > T1.dead, sulk = !P1.ok && b > P1.dead || lost, r = T1.ok ? 1 : P1.ok ? 0.35 * ease((e - 0.22) / 0.4) : 0, carry = ease(go2 / 0.3), lean = 60 * (P1.ok ? r : 0) * (1 - carry);
+      const y = 930 + 290 * (1 - into) + 460 * (1 - wait2) + (sulk ? 26 : 0) - 26 * Math.abs(Math.sin(go2 * Math.PI * 2)) * (go2 > 0 ? 1 : 0) - 10 * dip(f, 0.4) - 5 * beatPulse(b), sc = lerp(1.2, 1, into);
+      const rdy = soon(t, P1, 0.5), hold = [x - 150, y + 60];
+      let p = into < 1 ? mix([x - 150, y + 230], [418 + 8 * rdy, 938 + 10 * rdy], into) : [418 + 8 * rdy, 938 + 10 * rdy], a = -2.2, sp = 1;
+      if (P1.ok) {
+        p = e < 0.24 ? [386, 892] : mix([386, 892], [388, 730], ease((e - 0.24) / 0.3));
+        a = lerp(-2.2, -1.95, ease((e - 0.24) / 0.3));
+      } else if (sulk) p = [420 + 18 * Math.sin(b * 34) * (1 - ease((b - P1.dead) / 0.5)), 960];
+      if (T1.ok) {
+        p = mix([286, 540], [286, 424], out(f / 0.25));
+        a = -1.7;
+        sp = 0;
+      } else if (lost && P1.ok) p = mix([388, 730], [430, 930], ease((b - T1.dead) / 0.4));
+      p = mix(p, hold, carry);
+      a = lerp(a, -1.6, carry);
+      if (carry > 0 && !T1.ok) p = [p[0], p[1] + 170 * carry];
+      if (T1.ok) {
+        const ps = lerp(1, 0.75, carry), px = p[0], py = p[1] - 46 * ps, num = NUMS[j % 8];
+        at(c2, px, py, ps, 0.2 * (1 - spring(f * BEAT, 20, 7)), () => {
+          paper(0, 0, 190, 0);
+          text(c2, `${Number(num)}`, 0, -90, num[0] === "0" ? 100 : 70, T1.good ? "#ef3b36" : "#5b6e9c");
+        });
+        impact(c2, px, py - 90, f * BEAT, "#fffaf0", 150, 14);
+      }
+      guest(c2, q.demo, x - lean, y, sc, j, p, a, sp, sulk ? 0.16 : 0.03 * sway(b) + (go2 > 0 ? 0.08 : 0), T1.ok ? dip(f, 0.9) : 0);
     }
-    const nx = ds[i0 + 1], come = i0 ? ease((b - d.press + swap(i0)) / (swap(i0) * 0.7)) : ease((b - d.press + 1.4) / 0.6), home2 = [330, 1e3 + 330 * (1 - come)], rdy = soon(t, pr, 0.5);
-    let p = [home2[0], home2[1] - 46 * rdy * 0.2], gr = 0.15;
-    if (pr.ok) {
-      const e = b - pr.at;
-      p = e < 0.22 ? [330, 880 + 40 * ease(e / 0.22)] : mix([330, 920], [250, 700], ease((e - 0.22) / 0.4));
-    } else if (b > pr.dead) p = [330 + 20 * Math.sin(b * 30) * (1 - ease((b - pr.dead) / 0.5)), 980];
-    if (tk.ok) {
-      const e = b - tk.at;
-      gr = 1;
-      p = mix([250, 520], [270, 400], out(e / 0.3));
-      if (nx) {
-        const w = Math.min(0.5, (nx.press - d.take) * 0.3);
-        p[1] += 900 * ease((b - nx.press + swap(i0 + 1) + w) / w);
-      } else p[1] += 900 * ease((e - 1.6) / 0.6);
-      const s = spring(e * BEAT, 20, 7);
-      paper(p[0], p[1] - 40, 190, 0.2 * (1 - s));
-      text(c2, `${Number(digits)}`, p[0], p[1] - 130, digits[0] === "0" ? 100 : 70, tk.good ? "#ef3b36" : "#5b6e9c");
-      impact(c2, p[0], p[1] - 130, e * BEAT, "#fffaf0", 150, 14);
-    } else if (pr.ok && b > tk.dead) {
-      p = [250, 700 + 260 * ease((b - tk.dead) / 0.5)];
-    }
-    at(c2, p[0], p[1] + 60, 1, lerp(-0.12, 0.06, clamp((p[1] - 700) / 300)), () => reach(c2, d.demo, gr));
   }
   function swing(t) {
     const s = t.s.chart.swings.filter((q) => q >= t.b - t.lb - 0.1), i = s.findIndex((q) => q > t.b), next = i < 0 ? (s[s.length - 1] ?? t.b) + 2 : s[i], prev = i < 0 ? s[s.length - 1] ?? t.b : i ? s[i - 1] : next - 2, e = t.b - prev, left = next - t.b;
@@ -3684,7 +3750,7 @@
         c2.closePath();
       }));
     }
-    const dz = { coco: [318, 560], crown: [262, 560], phone: [340, 690], phoenix: [706, 800], all: [400, 800], end: [400, 800], lot: [330, 800], dragon: [480, 640], idol: [220, 780], meoshi: [450, 230], all2: [695, 720], end2: [450, 900] }[S.game], sl = s.strays[s.strays.length - 1] ?? -9, d = b - sl;
+    const dz = { coco: [318, 560], crown: [262, 560], phone: [340, 690], phoenix: [706, 800], all: [400, 800], end: [400, 800], lot: [670, 840], dragon: [480, 640], idol: [220, 780], meoshi: [450, 230], all2: [695, 720], end2: [450, 900] }[S.game], sl = s.strays[s.strays.length - 1] ?? -9, d = b - sl;
     if (d >= 0 && d < 0.9 && sl >= S.from - 0.2) {
       put();
       const k = spring(d * BEAT, 26, 10) * (1 - ease((d - 0.64) / 0.26));
