@@ -45,27 +45,27 @@
     const scene = (game, bars, fast = false) => c2.scenes.push({ game, from: c2.scenes.length ? at2 : -99, to: at2 + bars * BAR, bar: 0, fast });
     const note = (game, cue, tap, snd2, hop = false) => c2.notes.push({ id: c2.notes.length, game, cue: at2 + cue, tap: at2 + tap, snd: snd2, hop });
     const mark = (game, kind, b) => c2.marks.push({ game, kind, beat: at2 + b });
-    const phrase = (game, from, len, calls, cheer = false) => {
-      const taps = c2.notes.filter((n) => n.tap >= at2 + from && n.tap < at2 + from + len).map((n) => n.tap), you = [];
+    const phrase = (game, from2, len, calls, cheer = false) => {
+      const taps = c2.notes.filter((n) => n.tap >= at2 + from2 && n.tap < at2 + from2 + len).map((n) => n.tap), you = [];
       for (const t of taps) {
         const l = you[you.length - 1];
         if (l && t - l[1] < 1.2) l[1] = t + 0.4;
         else you.push([t - 0.6, t + 0.4]);
       }
-      c2.phrases.push({ game, from: at2 + from, to: at2 + from + len, calls: calls.map((q) => ({ b: at2 + q.b, m: q.m })), taps, you, cheer });
+      c2.phrases.push({ game, from: at2 + from2, to: at2 + from2 + len, calls: calls.map((q) => ({ b: at2 + q.b, m: q.m })), taps, you, cheer });
     };
-    const echo = (game, r, call, snd2, ans = call) => {
+    const echo = (game, r, call2, snd2, ans = call2) => {
       r.forEach((b, i) => note(game, b, BAR + b, `${snd2}:${ans[i]}`));
       mark(game, "hai", 3);
-      phrase(game, 0, 8, r.map((b, i) => ({ b, m: call[i] })), true);
+      phrase(game, 0, 8, r.map((b, i) => ({ b, m: call2[i] })), true);
       at2 += 8;
     };
-    const march = (r, top, own = true) => {
+    const march = (r, top2, own = true) => {
       r.forEach((b, i) => {
         mark("crown", "push", b);
-        if (own) note("crown", b - 1, b, `clang:${top[i]}`);
+        if (own) note("crown", b - 1, b, `clang:${top2[i]}`);
       });
-      phrase("crown", 0, 4, own ? [] : r.map((b, i) => ({ b, m: top[i] })));
+      phrase("crown", 0, 4, own ? [] : r.map((b, i) => ({ b, m: top2[i] })));
       at2 += 4;
     };
     const talk = (cues, bars) => {
@@ -162,23 +162,23 @@
       }
       c2.phrases.push({ game, from: at2, to: at2 + len, calls: calls.map((q) => ({ b: at2 + q.b, m: q.m })), taps, you, cheer });
     };
-    const jump = (r, top, own = true) => {
+    const jump = (r, top2, own = true) => {
       r.forEach((b, i) => {
         c2.swings.push(at2 + b);
-        if (own) note("dragon", b - 1, b, `jump:${top[i]}`);
+        if (own) note("dragon", b - 1, b, `jump:${top2[i]}`);
       });
-      phrase("dragon", 4, own ? [] : r.map((b, i) => ({ b, m: top[i] })));
+      phrase("dragon", 4, own ? [] : r.map((b, i) => ({ b, m: top2[i] })));
       at2 += 4;
     };
     const gao = () => c2.marks.push({ game: "dragon", kind: "gao", beat: at2 - 1 });
-    const pose = (r, top) => {
-      r.forEach((b, i) => note("idol", b - 1, b, `pose:${top[i]}`));
+    const pose = (r, top2) => {
+      r.forEach((b, i) => note("idol", b - 1, b, `pose:${top2[i]}`));
       phrase("idol", 4);
       at2 += 4;
     };
-    const triple = (top) => {
+    const triple = (top2) => {
       [0, 0.5, 1].forEach((b) => c2.marks.push({ game: "idol", kind: "pose", beat: at2 + b }));
-      [2, 2.5, 3].forEach((b, i) => note("idol", b - 2, b, `pose:${top[i]}`));
+      [2, 2.5, 3].forEach((b, i) => note("idol", b - 2, b, `pose:${top2[i]}`));
       phrase("idol", 4, [0, 0.5, 1].map((b) => ({ b, m: 76 })));
       at2 += 4;
     };
@@ -283,10 +283,12 @@
     return c2;
   }
   var SECOND = second();
-  var SETS = [{ chart: REMIX, lessons: ["coco", "crown", "phone", "phoenix"] }, { chart: SECOND, lessons: ["lot", "dragon", "idol", "meoshi"] }];
+  var SETS = [{ ver: 1, chart: REMIX, lessons: ["coco", "crown", "phone", "phoenix"] }, { ver: 1, chart: SECOND, lessons: ["lot", "dragon", "idol", "meoshi"] }];
+  var SOLO = ["phone", "phoenix", "idol"];
   function lesson(game) {
-    const src = SETS.find((q) => q.lessons.includes(game)).chart, s = src.scenes.find((q) => q.game === game), from = Math.max(8, s.from), inn = (b) => b >= from && b < s.to;
-    return { ...src, begin: from - 4, notes: src.notes.filter((n) => inn(n.tap)).map((n, id) => ({ ...n, id })), scenes: [{ ...s, from, to: 9999 }], marks: src.marks.filter((m) => inn(m.beat)), rolls: src.rolls.filter((q) => inn(q.at)), draws: src.draws.filter((q) => inn(q.press)), spins: src.spins.filter((q) => inn(q.bet)), swings: src.swings.filter(inn), phrases: src.phrases.filter((p) => inn(p.from)), end: s.to + 0.5, finale: Infinity, lesson: game };
+    const src = SETS.find((q) => q.lessons.includes(game)).chart, s = src.scenes.find((q) => q.game === game), from2 = Math.max(8, s.from), inn = (b) => b >= from2 && b < s.to;
+    const notes = src.notes.filter((n) => inn(n.tap)).map((n, id) => ({ ...n, id, demo: id === 0 && SOLO.includes(game) })), shown3 = notes[0].demo ? notes[0].tap : -1;
+    return { ...src, begin: from2 - 4, notes, scenes: [{ ...s, from: from2, to: 9999 }], marks: src.marks.filter((m) => inn(m.beat)), rolls: src.rolls.filter((q) => inn(q.at)), draws: src.draws.filter((q) => inn(q.press)), spins: src.spins.filter((q) => inn(q.bet)), swings: src.swings.filter(inn), phrases: src.phrases.filter((p) => inn(p.from)).map((p) => shown3 >= p.from && shown3 < p.to ? { ...p, taps: [], you: [] } : p), end: s.to + 0.5, finale: Infinity, lesson: game };
   }
 
   // src/synth.ts
@@ -680,9 +682,9 @@
         put("yay", sum([vibe(sr, 84, 0.7), 0.5], [vibe(sr, 91, 0.7), 0.45, Math.round(sr * 0.06)], [vibe(sr, 96, 0.8), 0.4, Math.round(sr * 0.12)]));
         put("click", pop(sr, 84));
       }
-      const from = ctx.currentTime;
-      for (let i = 0; i < 30 && !(ctx.state === "running" && ctx.currentTime > from); i++) await wait(50);
-      if (!(ctx.state === "running" && ctx.currentTime > from)) {
+      const from2 = ctx.currentTime;
+      for (let i = 0; i < 30 && !(ctx.state === "running" && ctx.currentTime > from2); i++) await wait(50);
+      if (!(ctx.state === "running" && ctx.currentTime > from2)) {
         this.ctx = null;
         void ctx.close().catch(() => {
         });
@@ -765,7 +767,7 @@
         this.music.push(this.src(m.buf, 0.7, at2, m.head));
         return;
       }
-      const from = ch2.begin + 4, s = this.src(m.buf, 0.7, this.t0 + from * BEAT, m.head + (from + LEAD) * BEAT);
+      const from2 = ch2.begin + 4, s = this.src(m.buf, 0.7, this.t0 + from2 * BEAT, m.head + (from2 + LEAD) * BEAT);
       s.stop(this.t0 + ch2.end * BEAT);
       this.music.push(s);
       for (let i = 0; i < 4; i++) this.music.push(this.src(this.fx.get("click"), 0.7, this.t0 + (ch2.begin + i) * BEAT));
@@ -916,7 +918,7 @@
   var WHIFF = 0.3;
   var BOUNCE = 0.08;
   function tapAt(s, b) {
-    const near = (ok) => s.chart.notes.filter(ok).reduce((m, n2) => !m || Math.abs(b - n2.tap) < Math.abs(b - m.tap) ? n2 : m, void 0);
+    const near = (ok) => s.chart.notes.filter((n2) => !n2.demo && ok(n2)).reduce((m, n2) => !m || Math.abs(b - n2.tap) < Math.abs(b - m.tap) ? n2 : m, void 0);
     const gap = (n2) => (b - n2.tap) * BEAT, bounce = (b - s.last) * BEAT < BOUNCE;
     const open = near((n2) => !s.judge[n2.id] && !s.whiff.has(n2.id));
     if (open && !bounce && Math.abs(gap(open)) <= OKAY) {
@@ -927,6 +929,7 @@
       return { kind: "hit", note: open, err };
     }
     if (s.chart.phrases.some((p) => p.cheer && p.calls.some((q) => Math.abs(q.b - b) * BEAT <= OKAY))) return { kind: "along" };
+    if (s.chart.notes.some((q) => q.demo && Math.abs(gap(q)) <= OKAY)) return { kind: "along" };
     const n = near(() => true);
     if (!n || Math.abs(gap(n)) > WHIFF || s.judge[n.id] === 1 || s.judge[n.id] === 2 || s.whiff.has(n.id)) return { kind: "none" };
     s.whiff.set(n.id, b);
@@ -934,6 +937,7 @@
     return { kind: "whiff" };
   }
   var score = (s) => s.judge.reduce((k, j) => k + (j === 1 ? 1 : j === 2 ? 0.6 : 0), 0) / s.chart.notes.length;
+  var points = (good, okay) => good * 10 + okay * 5;
 
   // src/second.ts
   var TAU2 = Math.PI * 2;
@@ -1390,7 +1394,7 @@
       c2.lineTo(70, 890);
       c2.closePath();
     });
-    const spinning = b >= pr.at && b < tk.at && b < tk.dead, digits = tk.ok || b <= tk.dead ? NUMS[i0 % 8] : BAD[i0 % 4], stopAt = (k) => k < 2 ? d.press + (d.take - d.press) * (k + 1) / 3 : 1e9, fixed = (k) => tk.ok || b > tk.dead || pr.ok && b >= stopAt(k), shown = b - (tk.ok ? tk.at : tk.dead);
+    const spinning = b >= pr.at && b < tk.at && b < tk.dead, digits = tk.ok || b <= tk.dead ? NUMS[i0 % 8] : BAD[i0 % 4], stopAt = (k) => k < 2 ? d.press + (d.take - d.press) * (k + 1) / 3 : 1e9, fixed = (k) => tk.ok || b > tk.dead || pr.ok && b >= stopAt(k), shown3 = b - (tk.ok ? tk.at : tk.dead);
     shape(c2, "#2f3350", 10, () => c2.roundRect(430, 520, 380, 270, 26));
     shape(c2, tk.ok ? "#ffc629" : "#3f8cf0", 7, () => c2.roundRect(454, 544, 332, 222, 14));
     if (tk.ok) {
@@ -1409,7 +1413,7 @@
       c2.restore();
     }
     for (let k = 0; k < 3; k++) {
-      const x = 474 + k * 100, hop = tk.ok ? -26 * dip(shown - k * 0.08, 0.5) : fixed(k) && !(b > tk.dead) ? -18 * dip(b - stopAt(k), 0.3) : 0;
+      const x = 474 + k * 100, hop = tk.ok ? -26 * dip(shown3 - k * 0.08, 0.5) : fixed(k) && !(b > tk.dead) ? -18 * dip(b - stopAt(k), 0.3) : 0;
       shape(c2, fixed(k) && !tk.ok && b <= tk.dead ? "#ffe98a" : "#fffaf0", 7, () => c2.roundRect(x, 586 + hop, 92, 136, 12));
       c2.save();
       c2.beginPath();
@@ -2639,26 +2643,26 @@
   }, 0);
   function nuts(c2, t, sx, sy, ship0, onShip, draw) {
     let n = 0, stuck = 0;
-    const top = (sq = 0) => [BUTT[0], BUTT[1] - 188 + sq * 22];
+    const top2 = (sq = 0) => [BUTT[0], BUTT[1] - 188 + sq * 22];
     for (const q of t.notes) {
       if (t.b < q.cue) continue;
       const h = hit(t.s, q), a = t.s.at[q.id], T0 = q.tap;
       if (t.b < Math.min(a, T0 + 0.05) || !h && t.b < T0) {
         if (draw === "front") {
-          const k = clamp((t.b - q.cue) / (T0 - q.cue)), p = mix([sx, sy], top(), k);
+          const k = clamp((t.b - q.cue) / (T0 - q.cue)), p = mix([sx, sy], top2(), k);
           nut(c2, p[0], p[1] - 4 * k * (1 - k) * 375 * (T0 - q.cue), 46, t.b * 5);
         }
       } else if (h) {
         const k = (t.b - a) / 1.1;
         if (k >= 1) n++;
         else if (draw === (k > 0.4 ? "back" : "front")) {
-          const p = mix(top(), [ship0[0] + 40, ship0[1] - 60], k);
+          const p = mix(top2(), [ship0[0] + 40, ship0[1] - 60], k);
           nut(c2, p[0], p[1] - 4 * k * (1 - k) * 330, lerp(46, 17, k), t.b * 9);
         }
       } else {
         const k = clamp((t.b - T0) / 0.7), slot = stuck % 7, to = [430 + slot % 4 * 72 + (slot > 3 ? 36 : 0), 690 + slot % 4 * 15 - (slot > 3 ? 62 : 0)];
         stuck++;
-        if (draw === "front") nut(c2, lerp(top()[0], to[0], k), lerp(top()[1], to[1], k) - Math.abs(Math.sin(k * 6.28)) * 40 * (1 - k), 42, k * 5);
+        if (draw === "front") nut(c2, lerp(top2()[0], to[0], k), lerp(top2()[1], to[1], k) - Math.abs(Math.sin(k * 6.28)) * 40 * (1 - k), 42, k * 5);
       }
     }
     if (draw === "back") onShip(n);
@@ -2867,7 +2871,7 @@
       c2.lineTo(745, 610);
       c2.closePath();
     });
-    const call = t.s.chart.marks.filter((m) => m.kind === "sore" && t.b >= m.beat - 0.3 && t.b < m.beat + 0.85).pop(), o = call ? t.b < call.beat ? -0.3 * ease((t.b - call.beat + 0.3) / 0.25) : spring((t.b - call.beat) * BEAT, 24, 8) * (1 - ease((t.b - call.beat - 0.45) / 0.3)) : 0;
+    const call2 = t.s.chart.marks.filter((m) => m.kind === "sore" && t.b >= m.beat - 0.3 && t.b < m.beat + 0.85).pop(), o = call2 ? t.b < call2.beat ? -0.3 * ease((t.b - call2.beat + 0.3) / 0.25) : spring((t.b - call2.beat) * BEAT, 24, 8) * (1 - ease((t.b - call2.beat - 0.45) / 0.3)) : 0;
     c2.save();
     c2.beginPath();
     c2.rect(505, 200, 240, 408);
@@ -2898,7 +2902,7 @@
       shape(c2, "#ffc629", 8, () => poly(c2, [[-62, -78], [-74, -136], [-34, -108], [0, -150], [34, -108], [74, -136], [62, -78]]));
     });
     c2.restore();
-    if (call && t.b >= call.beat) bubble(c2, 690, 268, "それ！", clamp(o, 0, 1.2) * 1.25, 0.05, [-50, 96], "#fff3a8");
+    if (call2 && t.b >= call2.beat) bubble(c2, 690, 268, "それ！", clamp(o, 0, 1.2) * 1.25, 0.05, [-50, 96], "#fff3a8");
     c2.fillStyle = "#5fc27e";
     c2.fillRect(v.x0, 760, v.x1 - v.x0, v.y1 - 760);
     c2.fillStyle = "#4bb06c";
@@ -3681,8 +3685,8 @@
   }
   var DRAW = { coco, crown, phone, phoenix, all: together, end: ending, lot, dragon, idol, meoshi, all2, end2 };
   function info(s, sc, b) {
-    const from = sc.from < 0 ? 0 : sc.from, notes = s.chart.notes.filter((n) => n.tap >= from && n.tap < sc.to), acts = notes.filter((n) => hit(s, n) && s.at[n.id] <= b).map((n) => s.at[n.id]).concat(s.strays.filter((a) => a >= from - 0.2 && a < sc.to && a <= b)).sort((p, q) => p - q);
-    return { b, lb: b - from, notes, acts, s, bar: sc.bar, fast: sc.fast, party: sc.game === "all" };
+    const from2 = sc.from < 0 ? 0 : sc.from, notes = s.chart.notes.filter((n) => n.tap >= from2 && n.tap < sc.to), acts = notes.filter((n) => hit(s, n) && s.at[n.id] <= b).map((n) => s.at[n.id]).concat(s.strays.filter((a) => a >= from2 - 0.2 && a < sc.to && a <= b)).sort((p, q) => p - q);
+    return { b, lb: b - from2, notes, acts, s, bar: sc.bar, fast: sc.fast, party: sc.game === "all" };
   }
   var sceneAt = (ch2, b) => Math.max(0, ch2.scenes.findIndex((x) => b >= x.from && b < x.to));
   function frame(c2, v, s, b, o) {
@@ -3736,10 +3740,10 @@
       }
       if (S.game === "coco" && S.fast && e < 0.35) for (let k = -3; k < 8; k++) flame(c2, k * 190, v.y1 + 40 + H * 1.4 * ease(e / 0.35), 6.4, b + k, 2);
     }
-    const me = { coco: [318, 470], crown: [262, 420], phone: [340, 540], phoenix: [706, 640], lot: [330, 690], dragon: [480, 440], idol: [220, 590], meoshi: [v.x1 - v.x0 > 1750 ? 726 : 246, 520], all: [], end: [], all2: [695, 610], end2: [] }[S.game], wait2 = s.chart.lesson ? 0 : S.fast ? { lot: 3, meoshi: 3.2 }[S.game] ?? 0 : { lot: 6.8, dragon: 4, meoshi: 3.4 }[S.game] ?? 0, from = Math.max(8, S.from) + wait2, show = S.game === "meoshi" || S.game === "lot" ? 1.1 : S.game === "dragon" && !S.fast ? 1.9 : S.fast ? 1.8 : 4;
-    if (me.length && b > from + 0.3 && b < from + show) {
+    const me = { coco: [318, 470], crown: [262, 420], phone: [340, 540], phoenix: [706, 640], lot: [330, 690], dragon: [480, 440], idol: [220, 590], meoshi: [v.x1 - v.x0 > 1750 ? 726 : 246, 520], all: [], end: [], all2: [695, 610], end2: [] }[S.game], wait2 = s.chart.lesson ? 0 : S.fast ? { lot: 3, meoshi: 3.2 }[S.game] ?? 0 : { lot: 6.8, dragon: 4, meoshi: 3.4 }[S.game] ?? 0, from2 = Math.max(8, S.from) + wait2, show = S.game === "meoshi" || S.game === "lot" ? 1.1 : S.game === "dragon" && !S.fast ? 1.9 : S.fast ? 1.8 : 4;
+    if (me.length && b > from2 + 0.3 && b < from2 + show) {
       put();
-      at(c2, me[0], me[1] - 26 * Math.abs(sway(b)), clamp((b - from - 0.3) / 0.2) * clamp((from + show - b) / 0.2), 0, () => shape(c2, "#ef3b36", 9, () => {
+      at(c2, me[0], me[1] - 26 * Math.abs(sway(b)), clamp((b - from2 - 0.3) / 0.2) * clamp((from2 + show - b) / 0.2), 0, () => shape(c2, "#ef3b36", 9, () => {
         c2.moveTo(0, 46);
         c2.lineTo(-48, -8);
         c2.lineTo(-20, -8);
@@ -3772,76 +3776,90 @@
   }
   var NAME = { coco: "カニのお手本", crown: "前の騎士を見る", phone: "言葉が届くまで待つ", phoenix: "1、2、3を聞く", all: "", end: "", lot: "前の人を見る", dragon: "鳩と一緒に跳ぶ", idol: "回って、止まった所を照らす", meoshi: "隣の台を見る", all2: "", end2: "" };
   function hud(c2, v, s, b) {
-    const ps = s.chart.phrases, p = ps.find((q) => b >= q.from - 0.02 && b < q.to);
-    if (!p) return;
-    let on = 0;
-    for (const [f, e] of p.you) on = Math.max(on, clamp((b - f) / 0.14) * (1 - clamp((b - e) / 0.14)));
-    const W = v.x1 - v.x0, H = v.y1 - v.y0, wide = W > 1500, w = 720, cx = wide ? Math.max(450, Math.min(1240, v.x1 - 400)) : 450, y = v.y1 - (wide ? 84 : Math.max(96, Math.min(190, (v.y1 - 1130) * 0.5)));
-    if (on > 0) {
-      const th = (wide ? 26 : 24) * on * (1 + 0.35 * beatPulse(b));
-      c2.lineJoin = "miter";
-      c2.strokeStyle = INK;
-      c2.lineWidth = th * 2 + 14;
-      c2.strokeRect(v.x0, v.y0, W, H);
-      c2.strokeStyle = "#ffe45c";
-      c2.lineWidth = th * 2;
-      c2.strokeRect(v.x0, v.y0, W, H);
-      c2.lineJoin = "round";
-    }
-    const x = (q) => cx - w / 2 + 66 + (q - p.from) / (p.to - p.from) * (w - 90), here = (q) => Math.max(0, 1 - Math.abs(b - q - 0.08) * 4);
-    shape(c2, hex("#2a2140", "#ef3b36", on), 8, () => c2.roundRect(cx - w / 2, y - 40, w, 80, 40));
-    c2.lineCap = "round";
-    shape(c2, null, 6, () => {
-      c2.moveTo(cx - w / 2 + 40, y);
-      c2.lineTo(cx + w / 2 - 40, y);
-    }, "rgba(255,255,255,.3)");
-    const done = s.chart.notes.filter((n) => n.tap >= p.from && n.tap < p.to), nice = done.length > 0 && done.every((n) => hit(s, n)), since = b - Math.max(...done.map((n) => s.at[n.id]));
-    for (const q of p.calls) {
-      const k = b >= q.b ? 1 : 0.55;
-      oval(c2, x(q.b), y, 13 * k + 9 * here(q.b), 13 * k + 9 * here(q.b), b >= q.b ? "#fffaf0" : "#8d86a8", 5);
-    }
-    for (const n of s.chart.notes) if (n.tap >= p.from && n.tap < p.to && b >= Math.min(n.cue, n.tap - 0.75)) {
-      const j = s.judge[n.id], R = 18 + 11 * here(j === 1 || j === 2 ? s.at[n.id] : n.tap), px = x(n.tap);
-      oval(c2, px, y, R, R, j === 3 ? "#8d86a8" : j ? "#ffe45c" : "#fffaf0", 6);
-      if (j === 1 || j === 2) shape(c2, null, 7, () => {
-        c2.moveTo(px - 10, y);
-        c2.lineTo(px - 2, y + 8);
-        c2.lineTo(px + 11, y - 9);
-      });
-      else if (j === 3) shape(c2, null, 6, () => {
-        c2.moveTo(px - 8, y - 8);
-        c2.lineTo(px + 8, y + 8);
-        c2.moveTo(px + 8, y - 8);
-        c2.lineTo(px - 8, y + 8);
-      });
-    }
-    if (b >= p.from - 0.1 && b < p.to) {
-      const px = x(Math.max(b, p.from));
-      shape(c2, "#ffe45c", 5, () => {
-        c2.moveTo(px, y - 34);
-        c2.lineTo(px - 15, y - 58);
-        c2.lineTo(px + 15, y - 58);
-        c2.closePath();
-      });
-    }
-    const z = on > 0.5 ? 1 + 0.12 * Math.exp(-Math.max(0, b - (p.you.find(([f, e]) => b >= f && b < e + 0.2)?.[0] ?? b)) * 5) : 1;
-    at(c2, cx, y - 104, z, 0, () => {
-      const good = nice && since > 0.15, txt = good ? "いいね！" : on > 0.5 ? "あなたの番！" : NAME[p.game];
-      c2.font = `${good || on > 0.5 ? 58 : 40}px HanaPop, "Hiragino Maru Gothic ProN", sans-serif`;
-      const tw = c2.measureText(txt).width / 2 + 34, th = good || on > 0.5 ? 46 : 33;
-      shape(c2, good ? "#7be3a4" : on > 0.5 ? "#ffe45c" : "#fffaf0", 8, () => c2.roundRect(-tw, -th, tw * 2, th * 2, th));
+    const ch2 = s.chart, wide = v.x1 - v.x0 > 1500, W = wide ? 1e3 : 860, x0 = wide ? clamp(v.x1 - 60 - W, 450 - W / 2, 1240) : 450 - W / 2, H = 88, gap = 12;
+    const you = v.y1 - (wide ? 78 : Math.max(96, Math.min(180, (v.y1 - 1130) * 0.5))), demo = you - H - gap, line = x0 + 232, step = 92, x = (q) => line + (q - b) * step, seen = (q) => q > b - 1.6 && q < b + 9;
+    const near = (q) => Math.max(0, 1 - Math.abs(b - q - 0.08) * 4), on = ch2.phrases.some((p2) => p2.you.some(([f, e]) => b >= f && b < e)), show = shown(ch2).filter((q) => seen(q.b)), notes = ch2.notes.filter((n) => !n.demo && seen(n.tap)), model = ch2.notes.find((n) => n.demo), solo = !!model && b > model.tap + 0.7;
+    const lane = (y, back, draw) => {
+      shape(c2, back, 8, () => c2.roundRect(x0, y - H / 2, W, H, 26));
+      c2.save();
+      c2.beginPath();
+      c2.roundRect(x0 + 4, y - H / 2 + 4, W - 8, H - 8, 22);
+      c2.clip();
+      draw();
+      c2.restore();
+    };
+    const label = (y, txt2, fill3) => {
+      shape(c2, fill3, 8, () => c2.roundRect(x0, y - H / 2, 158, H, 26));
+      c2.font = '38px HanaPop, "Hiragino Maru Gothic ProN", sans-serif';
+      c2.fillStyle = INK;
+      c2.textAlign = "center";
+      c2.textBaseline = "middle";
+      c2.fillText(txt2, x0 + 79, y + 2);
+    };
+    const ring = (y, r) => {
+      c2.lineWidth = 7;
+      c2.strokeStyle = "#fffaf0";
+      c2.beginPath();
+      c2.arc(line, y, r, 0, 7);
+      c2.stroke();
+    };
+    lane(demo, "#4a4168", () => {
+      ring(demo, 25);
+      for (const q of show) {
+        const r = (q.cue ? 11 : 19) + 10 * near(q.b);
+        oval(c2, x(q.b), demo, r, r, q.cue ? "#b9b0dc" : "#fffaf0", q.cue ? 5 : 6);
+      }
+    });
+    label(demo, solo ? "合図" : "手本", "#fffaf0");
+    lane(you, "#2a2140", () => {
+      for (const p2 of ch2.phrases) for (const [f, e] of p2.you) if (x(e) > x0 && x(f) < x0 + W) shape(c2, "#ffe45c", 0, () => c2.roundRect(x(f + 0.6) - 36, you - 33, (e - f - 1) * step + 72, 66, 33));
+      ring(you, 31);
+      for (const n of notes) {
+        const j = s.judge[n.id], hitNow = j === 1 || j === 2, R = 24 + 9 * near(hitNow ? s.at[n.id] : n.tap), px = x(n.tap);
+        oval(c2, px, you, R, R, j === 3 ? "#8d86a8" : hitNow ? "#7be3a4" : "#ef3b36", 6);
+        if (hitNow) shape(c2, null, 7, () => {
+          c2.moveTo(px - 11, you);
+          c2.lineTo(px - 2, you + 9);
+          c2.lineTo(px + 12, you - 10);
+        });
+        else if (j === 3) shape(c2, null, 6, () => {
+          c2.moveTo(px - 8, you - 8);
+          c2.lineTo(px + 8, you + 8);
+          c2.moveTo(px + 8, you - 8);
+          c2.lineTo(px - 8, you + 8);
+        });
+      }
+    });
+    label(you, "あなた", on ? "#ffe45c" : "#c9b95a");
+    const p = ch2.phrases.find((q) => b >= q.from - 0.02 && b < q.to), done = p ? ch2.notes.filter((n) => n.tap >= p.from && n.tap < p.to) : [], good = done.length > 0 && done.every((n) => hit(s, n)) && b - Math.max(...done.map((n) => s.at[n.id])) > 0.15;
+    const txt = good ? "いいね！" : NAME[(p ?? ch2.phrases[0]).game];
+    at(c2, wide ? x0 + W / 2 : 450, demo - H / 2 - 48, 1, 0, () => {
+      c2.font = `${good ? 46 : 38}px HanaPop, "Hiragino Maru Gothic ProN", sans-serif`;
+      const tw = c2.measureText(txt).width / 2 + 30;
+      shape(c2, good ? "#7be3a4" : "#fffaf0", 8, () => c2.roundRect(-tw, -33, tw * 2, 66, 33));
       c2.fillStyle = INK;
       c2.textAlign = "center";
       c2.textBaseline = "middle";
       c2.fillText(txt, 0, 3);
     });
-    if (b < s.chart.begin + 21) {
-      for (const t of p.taps) if (b > t - 0.7 && b < t + 0.45) {
-        const d = b - t;
-        finger(c2, cx + 285, y - 260, d < 0 ? ease((d + 0.16) / 0.16) : 1 - ease((d - 0.1) / 0.25));
-        break;
-      }
+    const mine2 = ch2.notes.filter((n) => !n.demo), point = (t, y) => {
+      const d = b - t;
+      if (d > -0.7 && d < 0.45) finger(c2, line, y + 44, d < 0 ? ease((d + 0.16) / 0.16) : 1 - ease((d - 0.1) / 0.25));
+    };
+    if (model) point(model.tap, demo);
+    if (b < mine2[0].tap + 9) {
+      const t = mine2.find((n) => b < n.tap + 0.45);
+      if (t) point(t.tap, you);
     }
+  }
+  function shown(ch2) {
+    const wait2 = ch2.lesson === "phone" || ch2.lesson === "phoenix", all = ch2.phrases.flatMap((p) => p.calls.map((q) => ({ b: q.b, cue: wait2 })));
+    for (const n of ch2.notes) {
+      if (n.demo) all.push({ b: n.tap, cue: false });
+      if (ch2.lesson === "idol" && n.tap - n.cue === 1) all.push({ b: n.cue, cue: true });
+    }
+    for (const b of [...ch2.swings, ...ch2.marks.filter((m) => m.game === "crown" && m.kind === "push").map((m) => m.beat)]) if (!all.some((q) => q.b === b)) all.push({ b, cue: false });
+    return all;
   }
   function finger(c2, x, y, press2) {
     at(c2, x, y + (1 - press2) * -50, 1.25, 0, () => {
@@ -3863,6 +3881,37 @@
         c2.closePath();
       });
     });
+  }
+
+  // src/ranking.ts
+  var URL_ = "https://pyzgeadtvpjjgoqvihuw.supabase.co/rest/v1/scores_rhythm";
+  var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5emdlYWR0dnBqamdvcXZpaHV3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg1MjA3MDksImV4cCI6MjEwNDA5NjcwOX0.O8tBN6MtQy5_liMFJnGesJZLtzCB6CdkPBFMR1LmJOk";
+  var TOP = 20;
+  var head = { apikey: KEY, Authorization: `Bearer ${KEY}` };
+  async function call(url, init = {}) {
+    const stop = new AbortController(), id = setTimeout(() => stop.abort(), 8e3);
+    try {
+      const r = await fetch(url, { ...init, signal: stop.signal });
+      if (!r.ok) throw new Error(`ランキングの通信に失敗しました（${r.status}）`);
+      return r;
+    } finally {
+      clearTimeout(id);
+    }
+  }
+  async function top(song, chart) {
+    const q = new URLSearchParams({ select: "name,score,good,okay,avg_ms", song: `eq.${song}`, chart: `eq.${chart}`, order: "score.desc,avg_ms.asc,created_at.asc", limit: String(TOP) });
+    return (await call(`${URL_}?${q}`, { headers: head })).json();
+  }
+  var ranksIn = (rows2, e) => {
+    const z = rows2[TOP - 1];
+    return e.score > 0 && (!z || e.score > z.score || e.score === z.score && e.avg_ms < z.avg_ms);
+  };
+  async function add(e) {
+    await call(URL_, { method: "POST", headers: { ...head, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(e) });
+  }
+  function cleanName(raw) {
+    const s = raw.trim(), n = [...s].length;
+    return n >= 1 && n <= 12 ? s : null;
   }
 
   // src/main.ts
@@ -3917,7 +3966,7 @@
         resize();
       }
     }
-    if (state === "title" || state === "calib" || state === "menu") {
+    if (state === "title" || state === "calib" || state === "menu" || state === "rank" && from === "title") {
       const ch3 = SETS[set].chart;
       setTempo(ch3.bpm);
       const b2 = 8 + t / 1e3 / BEAT % (set ? 31.4 : 15.4), s = newSim(ch3);
@@ -3929,7 +3978,7 @@
     const b = beatAt(), ch2 = sim.chart;
     if (state === "play") {
       for (const n of ch2.notes) if (!sim.judge[n.id]) {
-        if (AUTO && b >= n.tap) {
+        if ((AUTO || n.demo) && b >= n.tap) {
           sim.judge[n.id] = 1;
           sim.at[n.id] = n.tap;
           snd.hit(n.snd, 0.62);
@@ -3985,7 +4034,9 @@
       press(e.timeStamp);
     }
   });
-  for (const t of ["contextmenu", "dblclick", "selectstart"]) document.addEventListener(t, (e) => e.preventDefault());
+  for (const t of ["contextmenu", "dblclick", "selectstart"]) document.addEventListener(t, (e) => {
+    if (!(e.target instanceof HTMLInputElement)) e.preventDefault();
+  });
   var unfocus = () => document.activeElement?.blur();
   function startChart(ch2) {
     setTempo(ch2.bpm);
@@ -4047,7 +4098,7 @@
   $("menuBack").onclick = () => go("title");
   $("menuGo").onclick = () => play(SETS[set].chart);
   function finishLesson(g) {
-    const n = sim.judge.filter((x) => x === 1 || x === 2).length, all = sim.judge.length, i = lessons().indexOf(g);
+    const mine2 = sim.chart.notes.filter((x) => !x.demo), n = mine2.filter((x) => hit(sim, x)).length, all = mine2.length, i = lessons().indexOf(g);
     snd.stop();
     pick(lessons()[Math.min(3, i + 1)]);
     $("teach").textContent = `${TEACH[g][0]}は、${all}回のうち${n}回返せました。`;
@@ -4062,6 +4113,9 @@
     $("rank").textContent = r >= 0.92 ? "お見事" : r >= 0.65 ? "いい調子" : "もう一声";
     $("line").textContent = sim.whiff.size > 25 ? "合図とずれて、みんな目を回しました。よく聞いて、1回ずつ。" : w ? WORST[w[0]] : set ? "いい写真が撮れました。龍の目以外は。" : "シーサーを、起こしてしまいました。";
     for (const [k, v] of [["rGood", good], ["rOk", ok], ["rMiss", miss], ["rStray", sim.whiff.size]]) $(k).textContent = String(v);
+    const pts = points(good, ok);
+    $("rPts").textContent = String(pts);
+    offer({ song: set + 1, chart: SETS[set].ver, score: pts, good, okay: ok, miss, whiff: sim.whiff.size, avg_ms: errs.length ? Math.min(150, Math.round(errs.reduce((a, e) => a + Math.abs(e), 0) / errs.length * 1e3)) : 0 });
     const s = [...errs].sort((a, b) => a - b), med = Math.round((s[s.length >> 1] || 0) * 1e3), fix = $("fix");
     fix.hidden = errs.length < 15 || errs.length < sim.whiff.size || Math.abs(med) < 28;
     fix.textContent = `音とのずれを直す（${med > 0 ? "+" : ""}${med}ミリ秒）`;
@@ -4070,6 +4124,126 @@
       fix.hidden = true;
     };
     go("result");
+  }
+  var from = "title";
+  var shown2 = 0;
+  var ask = 0;
+  var mine = null;
+  var sent = null;
+  var TO = "ランキング";
+  async function offer(e) {
+    mine = null;
+    sent = null;
+    const b = $("toBoard"), run = sim;
+    b.textContent = TO;
+    b.classList.remove("in");
+    if (AUTO || e.score <= 0) return;
+    try {
+      const rows2 = await top(e.song, e.chart);
+      if (sim !== run || !ranksIn(rows2, e)) return;
+      mine = e;
+      b.textContent = "名前を登録";
+      b.classList.add("in");
+      if (state === "rank") entry();
+    } catch (x) {
+      console.error(x);
+    }
+  }
+  function entry() {
+    const on = !!mine && from === "result" && shown2 === mine.song - 1;
+    $("entry").hidden = !on;
+    if (!on || !mine) return;
+    $("mine").textContent = `${mine.score}点でランクイン！`;
+    $("say").textContent = sent ? "登録しました" : "";
+    for (const k of ["name", "send"]) $(k).disabled = !!sent;
+    $("send").textContent = sent ? "登録済み" : "登録";
+  }
+  function rows(list) {
+    const box = $("list");
+    if (!list.length) {
+      say("まだ記録がありません");
+      return;
+    }
+    const tb = document.createElement("table"), line = (cells, tag) => {
+      const tr = document.createElement("tr");
+      for (const x of cells) {
+        const q = document.createElement(tag);
+        q.textContent = x;
+        tr.append(q);
+      }
+      tb.append(tr);
+      return tr;
+    };
+    line(["順位", "名前", "点", "ずれ（ミリ秒）"], "th");
+    list.forEach((r, i) => {
+      const tr = line([String(i + 1), r.name, String(r.score), String(r.avg_ms)], "td");
+      if (sent && shown2 === sent.song - 1 && r.name === sent.name && r.score === sent.score && r.good === sent.good && r.avg_ms === sent.avg_ms) tr.className = "me";
+    });
+    box.replaceChildren(tb);
+    box.querySelector(".me")?.scrollIntoView({ block: "nearest" });
+  }
+  function say(s) {
+    const p = document.createElement("p");
+    p.textContent = s;
+    $("list").replaceChildren(p);
+  }
+  async function board(i) {
+    shown2 = i;
+    const id = ++ask;
+    for (const k of [0, 1]) $(`b${k}`).setAttribute("aria-pressed", String(k === i));
+    entry();
+    say("読み込み中");
+    try {
+      const list = await top(i + 1, SETS[i].ver);
+      if (id === ask) rows(list);
+    } catch (e) {
+      console.error(e);
+      if (id === ask) say("ランキングを読めませんでした。通信環境を確かめて、もう一度開いてください。");
+    }
+  }
+  function openBoard(f) {
+    from = f;
+    unfocus();
+    go("rank");
+    void board(set);
+  }
+  $("toBoard").onclick = () => openBoard("result");
+  $("toBoard0").onclick = () => openBoard("title");
+  $("boardBack").onclick = () => {
+    unfocus();
+    go(from);
+  };
+  for (const k of [0, 1]) $(`b${k}`).onclick = () => void board(k);
+  $("name").addEventListener("blur", () => scrollTo(0, 0));
+  $("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const e = mine, box = $("name"), b = $("send"), name = cleanName(box.value);
+    if (!e || sent || b.disabled) return;
+    if (!name) {
+      $("say").textContent = "名前を1〜12文字で入れてください";
+      return;
+    }
+    b.disabled = box.disabled = true;
+    $("say").textContent = "送信中";
+    box.blur();
+    try {
+      await add({ ...e, name });
+      if (mine !== e) return;
+      sent = { ...e, name };
+      save("hanarhythm-name", name);
+      $("toBoard").textContent = TO;
+      $("toBoard").classList.remove("in");
+      await board(e.song - 1);
+    } catch (x) {
+      console.error(x);
+      if (mine !== e) return;
+      $("say").textContent = "登録できませんでした。通信環境を確かめて、もう一度押してください。";
+      b.disabled = box.disabled = false;
+    }
+  });
+  try {
+    $("name").value = localStorage.getItem("hanarhythm-name") || "";
+  } catch {
   }
   var calNext = 0;
   var calTimes = [];
