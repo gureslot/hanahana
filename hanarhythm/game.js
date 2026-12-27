@@ -5,7 +5,7 @@
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
   // <define:VERSION>
-  var define_VERSION_default = { remix: "50d17165", second: "3dde678a", third: "dcff9b13" };
+  var define_VERSION_default = { remix: "50d17165", second: "3dde678a", third: "e14e853d" };
 
   // src/chart.ts
   var BAR = 4;
@@ -306,23 +306,23 @@
       phrase(game, 8, r.map((b, i) => ({ b: demo ? 4 + b : b, m: top2[i] })), !demo);
       at2 += 8;
     };
-    const pair = (r, vals, top2) => {
+    const pair = (r, vals, top2, slash = false) => {
       r.forEach((b, i) => {
-        c2.pushes.push({ beat: at2 + b, val: 1, mate: true }, { beat: at2 + 2 + b, val: vals[i], mate: false });
+        c2.pushes.push({ cue: at2 + b, beat: at2 + 2 + b, val: vals[i], slash });
         note("nose", b, 2 + b, `nose:${top2[i]}`);
       });
       phrase("nose", 4, r.map((b, i) => ({ b, m: top2[i] })));
       at2 += 4;
     };
     const rush = (r, vals, top2) => {
-      for (const mate of [true, false]) {
-        r.forEach((b, i) => {
-          c2.pushes.push({ beat: at2 + b, val: mate ? 1 : vals[i], mate });
-          if (!mate) note("nose", b - 4, b, `nose:${top2[i]}`);
-        });
-        phrase("nose", 4, mate ? r.map((b, i) => ({ b, m: top2[i] })) : []);
-        at2 += 4;
-      }
+      r.forEach((b, i) => {
+        c2.pushes.push({ cue: at2 + b, beat: at2 + 4 + b, val: vals[i], slash: true });
+        note("nose", b, 4 + b, `nose:${top2[i]}`);
+      });
+      phrase("nose", 4, r.map((b, i) => ({ b, m: top2[i] })));
+      at2 += 4;
+      phrase("nose", 4);
+      at2 += 4;
     };
     scene("zako", 10);
     wave("zako", [0, 1, 2], [0, 1, 2], [76, 79, 83], true);
@@ -331,8 +331,6 @@
     wave("zako", [0, 1, 1.5], [2, 0, 1], [81, 85, 88]);
     wave("zako", [0, 0.5, 1, 2, 2.5, 3], [0, 1, 2, 3, 4, 5], [74, 78, 81, 78, 81, 86]);
     scene("nose", 10);
-    c2.pushes.push({ beat: at2, val: 1, mate: true }, { beat: at2 + 2, val: 1, mate: true });
-    phrase("nose", 4, [{ b: 0, m: 74 }, { b: 2, m: 74 }]);
     at2 += 4;
     pair([0], [10], [78]);
     pair([0], [30], [81]);
@@ -340,7 +338,7 @@
     pair([0, 0.5], [50, 100], [83, 86]);
     pair([0, 0.5, 1], [50, 100, 200], [81, 85, 88]);
     pair([0, 0.5, 1], [100, 200, 300], [85, 81, 88]);
-    pair([0], [500], [86]);
+    pair([0], [500], [86], true);
     rush([0, 0.5, 1, 1.5, 2, 3], [100, 200, 300, 500, 700, 1e3], [81, 81, 83, 83, 85, 88]);
     scene("zako", 2, true);
     wave("zako", [0, 1, 1.5], [1, 0, 2], [76, 79, 83]);
@@ -371,11 +369,11 @@
   }
   var THIRD = third();
   var SETS = [{ ver: 1, chart: REMIX, lessons: ["coco", "crown", "phone", "phoenix"] }, { ver: 1, chart: SECOND, lessons: ["lot", "dragon", "idol", "meoshi"] }, { ver: 1, chart: THIRD, lessons: ["zako", "nose"] }];
-  var SOLO = ["phone", "phoenix", "idol"];
+  var SOLO = ["phone", "phoenix", "idol", "nose"];
   function lesson(game) {
     const src = SETS.find((q) => q.lessons.includes(game)).chart, s = src.scenes.find((q) => q.game === game), from2 = Math.max(8, s.from), inn = (b) => b >= from2 && b < s.to;
     const notes = src.notes.filter((n) => inn(n.tap)).map((n, id) => ({ ...n, id, demo: id === 0 && SOLO.includes(game) })), shown3 = notes[0].demo ? notes[0].tap : -1;
-    return { ...src, begin: from2 - 4, notes, scenes: [{ ...s, from: from2, to: 9999 }], marks: src.marks.filter((m) => inn(m.beat)), rolls: src.rolls.filter((q) => inn(q.at)), draws: src.draws.filter((q) => inn(q.press)), spins: src.spins.filter((q) => inn(q.bet)), foes: src.foes.filter((q) => inn(q.call)), pushes: src.pushes.filter((q) => inn(q.beat)), swings: src.swings.filter(inn), phrases: src.phrases.filter((p) => inn(p.from)).map((p) => shown3 >= p.from && shown3 < p.to ? { ...p, taps: [], you: [] } : p), end: s.to + 0.5, finale: Infinity, lesson: game };
+    return { ...src, begin: from2 - 4, notes, scenes: [{ ...s, from: from2, to: 9999 }], marks: src.marks.filter((m) => inn(m.beat)), rolls: src.rolls.filter((q) => inn(q.at)), draws: src.draws.filter((q) => inn(q.press)), spins: src.spins.filter((q) => inn(q.bet)), foes: src.foes.filter((q) => inn(q.call)), pushes: src.pushes.filter((q) => inn(q.cue)), swings: src.swings.filter(inn), phrases: src.phrases.filter((p) => inn(p.from)).map((p) => shown3 >= p.from && shown3 < p.to ? { ...p, taps: [], you: [] } : p), end: s.to + 0.5, finale: Infinity, lesson: game };
   }
 
   // src/synth.ts
@@ -2665,7 +2663,7 @@
   function sumUp(t) {
     let n = 0;
     const s = t.s, ch2 = s.chart;
-    for (const q of ch2.notes) if (hit(s, q) && s.at[q.id] <= t.b) n += q.game === "nose" ? ch2.pushes.find((p) => !p.mate && p.beat === q.tap)?.val ?? 0 : q.game === "end3" ? 0 : q.snd.startsWith("boss") ? 7777 : 100;
+    for (const q of ch2.notes) if (hit(s, q) && s.at[q.id] <= t.b) n += q.game === "nose" ? ch2.pushes.find((p) => p.beat === q.tap)?.val ?? 0 : q.game === "end3" ? 0 : q.snd.startsWith("boss") ? 7777 : 100;
     return n;
   }
   function total(c2, t, y, x = 450) {
@@ -2678,68 +2676,123 @@
     });
   }
   var nose = (c2, v, t) => lifted(c2, v, t, noseScene);
+  function slip(c2, x, y, a, off) {
+    const m = c2.getTransform(), ux = Math.cos(a), uy = Math.sin(a), R = 4e3, D = (p, q) => [m.a * p + m.c * q + m.e, m.b * p + m.d * q + m.f], k = Math.hypot(m.a, m.b);
+    c2.save();
+    c2.setTransform(1, 0, 0, 1, 0, 0);
+    c2.beginPath();
+    for (const [p, q] of [[-R, 0], [R, 0], [R, R], [-R, R]]) c2.lineTo(...D(x + ux * p - uy * q, y + uy * p + ux * q));
+    c2.closePath();
+    c2.clip();
+    c2.drawImage(c2.canvas, off * k * ux, off * k * uy);
+    c2.restore();
+  }
+  var CUTS = [[450, 470, -0.42], [450, 470, 0.4], [450, 560, -0.08], [450, 330, 0.12], [450, 640, 0.55], [450, 420, -0.9]];
+  function bigButton(c2, r, dn, lit, b) {
+    if (lit > 0) for (const [d, s] of [[-0.62, 1.25], [0.62, 1.25], [-0.25, 1.7], [0.3, 1.6]]) flame(c2, d * r, r * 0.35, s * lit * (r / 215), b * 0.5 + d, 9);
+    oval(c2, 0, r * 0.14, r * 1.13, r * 1.04, "#14102c", 9);
+    oval(c2, 0, 0, r * 1.1, r * 1.02, hex("#8a90ad", "#ffcf3d", lit), 9);
+    oval(c2, 0, 0, r * 0.95, r * 0.88, "#33205f", 0);
+    const u = r * (0.18 - 0.22 * dn);
+    oval(c2, 0, 0, r * 0.93, r * 0.86, hex("#4a4f70", "#a3152f", lit), 7);
+    oval(c2, 0, -u, r * 0.9, r * 0.82, hex("#737a9c", "#f5323f", lit), 9);
+    c2.save();
+    c2.globalAlpha = 0.5;
+    oval(c2, -r * 0.2, -u - r * 0.5, r * 0.44, r * 0.13, "#fff", 0, -0.12);
+    c2.restore();
+    text(c2, "PUSH", 0, -u + r * 0.05, r * 0.54, hex("#c3c8dc", "#fffaf0", lit), r * 0.13);
+  }
+  var OSE = [["押", 172, 455, 330, -0.12], ["せ", 600, 985, 340, -0.06], ["！", 800, 850, 370, 0.14]];
+  var WORDS = { 1: [OSE], 2: [[OSE[0]], [OSE[1], OSE[2]]], 3: OSE.map((g) => [g]), 6: [["ボ", 135, 540, 250, -0.14], ["タ", 365, 470, 250, -0.05], ["ン", 590, 480, 250, 0.05], ["を", 785, 590, 210, 0.14], ["押", 230, 985, 330, -0.08], ["せ", 620, 1e3, 310, 0.06]].map((g) => [g]) };
   function noseScene(c2, v, t) {
-    const b = t.b, t0 = b - t.lb, ps = t.s.chart.pushes.filter((p) => p.beat >= t0 - 0.1 && p.beat < t0 + 41), mine2 = ps.filter((p) => !p.mate).map((p) => ({ p, a: act(t, p.beat) })), mates = ps.filter((p) => p.mate), won = mine2.filter((q) => q.a.ok), last = won[won.length - 1], e = last ? b - last.a.at : 9, k = won.length, bad = mine2.filter((q) => b > q.a.dead).pop(), be = bad ? b - bad.a.dead : 9, hot = clamp(1 - (e - 0.8) / 0.6);
-    const BG = [["#e8308a", "#ff6fb4"], ["#ff7a1e", "#ffb04a"], ["#1fa7a0", "#5fd8cc"], ["#6a3fd0", "#9a78f0"], ["#e23b3b", "#ff8468"]][k % 5];
+    const b = t.b, t0 = b - t.lb, mine2 = t.s.chart.pushes.filter((p) => p.cue >= t0 - 0.1 && p.cue < t0 + 41).map((p) => ({ p, a: act(t, p.beat) })), won = mine2.filter((q) => q.a.ok), last = won[won.length - 1], e = last ? b - last.a.at : 9, k = won.length, bad = mine2.filter((q) => b > q.a.dead).pop(), be = bad ? b - bad.a.dead : 9, hot = clamp(1 - (e - 0.8) / 0.6);
+    const lc = mine2.filter((q) => b >= q.p.cue).pop(), g = lc ? mine2.findIndex((q) => q.p.beat > lc.p.cue) : -1, G = lc ? mine2.slice(g).filter((q) => q.p.cue < mine2[g].p.beat) : [], end = (q) => Math.min(q.a.at, q.a.dead), slash = !!G[0]?.p.slash, mono = slash ? clamp((b - G[0].p.cue) / 0.08) * (1 - clamp((b - end(G[0])) / 0.08)) : 0;
+    fill(c2, v, "#d3264f");
+    rays(c2, v, 450, 600, 0.1, "#e2466c", 22);
+    const X0 = 24, Y0 = v.y0 < -140 ? -60 : 24, W = 852, H = 1176 - Y0;
+    for (let i = 0; i < 18; i++) for (const sx of [X0 - 40, X0 + W + 40]) if (sx > v.x0 && sx < v.x1) oval(c2, sx, Y0 + 20 + i * (H - 40) / 17, 13, 13, (i + Math.floor(b * 2)) % 2 ? "#ffe45c" : "#fffaf0", 6);
+    shape(c2, "#c9cfe0", 10, () => c2.roundRect(X0 - 14, Y0 - 14, W + 28, H + 28, 54));
+    c2.save();
+    c2.beginPath();
+    c2.roundRect(X0, Y0, W, H, 42);
+    c2.clip();
+    const BG = [["#e8308a", "#ff6fb4"], ["#ff7a1e", "#ffb04a"], ["#1fa7a0", "#5fd8cc"], ["#6a3fd0", "#9a78f0"]][Math.floor(t.lb / 4) % 4];
     fill(c2, v, hot > 0 ? BG[0] : "#33205f");
-    rays(c2, v, 450, 380, b * 0.12 + k, hot > 0 ? BG[1] : "#402a75", 18);
-    for (let i = 0; i < 24; i++) {
-      const x = lerp(v.x0, v.x1, (i + 0.5) / 24);
-      oval(c2, x, 1e3 - 20, 11, 11, (i + Math.floor(b * 2)) % 2 ? "#ffe45c" : "#fffaf0", 5);
+    rays(c2, v, 450, 640, b * 0.12, hot > 0 ? BG[1] : "#402a75", 18);
+    const intro = !t.fast && t.lb < 3.8;
+    if (intro) for (const [i, s] of ["上乗せ", "チャンス！"].entries()) {
+      const d = t.lb - i * 1, x = 1 - ease((t.lb - 3.4) / 0.35);
+      if (d > 0) at(c2, 450, 470 + i * 230, (d < 0.12 ? lerp(2.4, 1, d / 0.12) : 1 + 0.06 * jolt((d - 0.12) * BEAT, 34, 9)) * x, -0.06, () => {
+        text(c2, s, 0, 0, 190 - i * 34, INK, 46);
+        text(c2, s, 0, 0, 190 - i * 34, i ? "#ffe45c" : "#ff6fb4", 20, "#fffaf0");
+      });
     }
-    fill2(c2, v, 1010, "#241a4a");
-    shape(c2, null, 9, () => {
-      c2.moveTo(v.x0, 1010);
-      c2.lineTo(v.x1, 1010);
-    });
-    if (v.y0 < -140) won.slice(-4, -1).forEach((q, i, l) => {
-      const z = l.length - i;
-      at(c2, 450 + (z - 2) * -250, 95 - 14 * z - 20 * out(e / 0.3), 0.42 - 0.05 * z, i & 1 ? 0.12 : -0.12, () => plus(c2, q.p.val, 0, 0, 220, b));
-    });
-    if (last && e < 6) {
-      const n = String(last.p.val).length, size = [0, 300, 290, 230, 188][n], fall2 = e < 0.12 ? lerp(2.4, 1, e / 0.12) : 1 + 0.1 * jolt((e - 0.12) * BEAT, 34, 9), shake = 14 * jolt(e * BEAT, 60, 7);
+    const number = () => {
+      const old = G.length && last && last.a.at < G[0].p.cue ? clamp((b - G[0].p.cue) / 0.15) : 0;
+      if (!last || e >= 6 || old >= 1) return;
+      const n = String(last.p.val).length, size = [0, 240, 230, 200, 170][n], fall2 = e < 0.12 ? lerp(2.4, 1, e / 0.12) : 1 + 0.1 * jolt((e - 0.12) * BEAT, 34, 9), shake = 14 * jolt(e * BEAT, 60, 7);
       coins(c2, e, 450, 420, 22);
-      at(c2, 450 + shake, 300, fall2, -0.05 + 0.02 * sway(b), () => plus(c2, last.p.val, 0, 0, size, b));
+      at(c2, 450 + shake, 270, fall2 * (1 - old), -0.05 + 0.02 * sway(b), () => plus(c2, last.p.val, 0, 0, size, b));
       if (e < 0.5) impact(c2, 450, 300, e * BEAT, "#fffaf0", 330, 24);
       for (let i = 0; i < 10; i++) {
         const a = i * 0.63 + k, r = 330 + 90 * out(e / 0.5);
-        star(c2, 450 + Math.cos(a) * r * 1.1, 330 + Math.sin(a) * r * 0.8, 30 * hot * (0.7 + 0.3 * Math.sin(b * 9 + i)), i & 1 ? "#ffe45c" : "#fffaf0", b + i);
+        star(c2, 450 + Math.cos(a) * r * 1.1, 340 + Math.sin(a) * r * 0.8, 30 * hot * (0.7 + 0.3 * Math.sin(b * 9 + i)), i & 1 ? "#ffe45c" : "#fffaf0", b + i);
       }
-    }
-    if (be < 1 && be < e) at(c2, 610, 560 + 60 * ease((be - 0.5) / 0.5), 0.6 * spring(be * BEAT, 22, 9) * (1 - ease((be - 0.7) / 0.3)), 0.14, () => plus(c2, 0, 0, 0, 180, b, true));
-    total(c2, t, v.y0 < -140 ? -40 : 74, 400);
-    const press2 = (all) => {
-      const i = all.findIndex((q) => q > b), n = i < 0 ? void 0 : all[i], pv = i > 0 ? all[i - 1] : i < 0 ? all[all.length - 1] : -99, L = Math.min(0.8, ((n ?? 99) - (pv ?? -99)) * 0.95), d = (n ?? 99) - b;
-      return d > 0 && d < L ? Math.sin(Math.PI * (1 - d / L)) ** 0.8 * Math.min(1, L * 1.3) : 0;
     };
-    const dome = (x, y, r, col, hi, dn2, label) => {
-      oval(c2, x, y + 8, r + 34, (r + 34) * 0.3, "#12102a", 9);
-      oval(c2, x, y, r + 22, (r + 22) * 0.29, "#c9cfe0", 8);
-      const h = r * 0.52 - r * 0.38 * dn2;
-      shape(c2, col, 10, () => {
-        c2.moveTo(x - r, y);
-        c2.lineTo(x - r, y - h);
-        c2.bezierCurveTo(x - r, y - h - r * 0.34, x + r, y - h - r * 0.34, x + r, y - h);
-        c2.lineTo(x + r, y);
-        c2.bezierCurveTo(x + r * 0.9, y + r * 0.3, x - r * 0.9, y + r * 0.3, x - r, y);
+    if (mono > 0) number();
+    if (mono > 0) {
+      c2.save();
+      c2.globalAlpha = mono;
+      c2.globalCompositeOperation = "saturation";
+      c2.fillStyle = "#000";
+      c2.fillRect(X0, Y0, W, H);
+      c2.globalCompositeOperation = "source-over";
+      c2.fillStyle = "rgba(20,16,30,.28)";
+      c2.fillRect(X0, Y0, W, H);
+      c2.restore();
+    }
+    const cuts = !slash ? [] : G.map((q, i) => ({ s: CUTS[i % 6], d: b - q.p.cue, gone: end(q) })).filter((x) => x.d >= 0 && b < x.gone + 0.14);
+    if (mono > 0) for (const { s, d, gone } of cuts.slice(-2)) slip(c2, s[0], s[1], s[2], 34 * out(d / 0.12) * (1 - clamp((b - gone) / 0.14)));
+    for (const { s, d, gone } of cuts) at(c2, s[0], s[1], 1, s[2], () => {
+      const w = (1 - clamp((b - gone) / 0.14)) * (7 + 34 * (1 - ease(d / 0.35))), L = 1500, x0 = lerp(-L, L, clamp(d / 0.1));
+      shape(c2, "#fffaf0", 0, () => {
+        c2.moveTo(-L, 0);
+        c2.lineTo(0, -w);
+        c2.lineTo(x0, 0);
+        c2.lineTo(0, w);
+        c2.closePath();
       });
-      shape(c2, hi, 0, () => c2.ellipse(x - r * 0.1, y - h - r * 0.02, r * 0.74, r * 0.15, 0, 0, 7));
-      if (label) text(c2, "PUSH", x, y + 4 - h * 0.32, label, "#fffaf0", label * 0.2);
-      return y - h - r * 0.12;
-    };
-    const bt = mates.map((p) => p.beat), bl = mates.filter((p) => b >= p.beat).pop(), bd = bl ? b - bl.beat : 9, by = dome(190, 1080, 104, "#3f8cf0", "#8fc4ff", dip(bd, 0.35), 0);
-    const mj = press2(bt);
-    knight(c2, 190, by + 4 - 100 * mj, 0.62, "#4b7be0", mj > 0.05 ? 0.5 : 0.12 * sway(b), 0.15 + dip(bd, 0.4), clamp(mj * 1.4), 1, 0);
-    if (bd < 0.9) {
-      at(c2, 190, 600 - 40 * out(bd / 0.4), spring(bd * BEAT, 26, 9) * (1 - ease((bd - 0.6) / 0.3)), 0, () => text(c2, "+1", 0, 0, 100, "#fffaf0", 22));
-      impact(c2, 190, by, bd * BEAT, "#8fc4ff", 90, 9);
-    }
-    const nx = mine2.find((q) => !q.a.ok && b <= q.a.dead), near = nx ? soon(t, nx.a, 1.1) : 0, dn = dip(e, 0.35), y0 = dome(610, 1090, 190, hex("#ef2f45", "#ff8a5c", near * (0.5 + 0.5 * beatPulse(b * 2))), hex("#ff7a86", "#fff3a8", near), Math.max(dn, 0), 96), taps = mine2.filter((q) => !q.a.ok && b <= q.a.dead).map((q) => q.p.beat), lp = press2([last?.p.beat ?? -99, ...taps]), wait2 = nx && b > nx.p.beat ? 0.3 : lp, slip = be < 0.8 && be < e;
-    at(c2, 610, y0 + 4 - 150 * wait2, 1.24, 0, () => {
-      if (slip) c2.scale(1.35, 0.45);
-      bboy(c2, b, wait2 > 0.3 ? 2 : 0, dn, hot * dip(e, 1.2));
+      if (d < 0.5) at(c2, -150, -96, spring(d * BEAT, 30, 10) * (1 - ease((d - 0.3) / 0.2)), 0, () => text(c2, "ズバッ", 0, 0, 112, "#fffaf0", 26));
     });
-    if (last) impact(c2, 610, y0, e * BEAT, "#ffe45c", 210, 16);
+    const Y = 730, R = 215, nx = G.find((q) => b <= end(q) && !q.a.ok), done = G.length ? b - end(G[G.length - 1]) : 9, leave = 1 - ease((done - 0.35) / 0.25), close = (q) => soon(t, q.a, Math.min(1, q === G[0] ? 1 : q.p.beat - G[G.indexOf(q) - 1].p.beat));
+    if (G.length && leave > 0) {
+      const d0 = b - G[0].p.cue, u = G.filter((q) => q.a.ok).pop(), lit = clamp((b - G[0].p.beat + 0.9) / 0.3) * (1 - clamp(done / 0.25)), near = nx ? close(nx) : 0, words = WORDS[G.length] ?? G.map(() => OSE);
+      if (near > 0) {
+        const q = R * (1.12 + 0.9 * (1 - near));
+        shape(c2, null, 22, () => c2.arc(450, Y, q, 0, 7));
+        shape(c2, null, 11, () => c2.arc(450, Y, q, 0, 7), "#ffe45c");
+      }
+      at(c2, 450, Y, (d0 < 0.12 ? lerp(2.2, 1, d0 / 0.12) : 1 + 0.07 * jolt((d0 - 0.12) * BEAT, 36, 10)) * (1 + 0.06 * near * near) * leave, 0, () => bigButton(c2, R, u ? dip(b - u.a.at, 0.3) : 0, lit, b));
+      if (u) impact(c2, 450, Y, (b - u.a.at) * BEAT, "#ffe45c", 320, 18);
+      G.forEach((q, i) => {
+        const d = b - q.p.cue, n = q === nx ? close(q) : 0, gone = q.a.ok ? (b - q.a.at) / 0.4 : 0, drop = q.a.ok ? 0 : clamp((b - q.a.dead) / 0.4);
+        if (d < 0 || gone >= 1 || drop >= 1) return;
+        for (const [w, x, y, size, tilt] of words[i]) {
+          const s = (d < 0.12 ? lerp(2.6, 1, d / 0.12) : 1 + 0.08 * jolt((d - 0.12) * BEAT, 36, 10)) * (1 + 0.14 * n * n + 0.7 * gone), g2 = out(gone);
+          c2.save();
+          c2.globalAlpha *= 1 - Math.max(gone, drop);
+          at(c2, x + (x - 450) * 0.9 * g2, y + (y - Y) * 0.9 * g2 + 160 * drop * drop, s, tilt * (1 + 3 * g2) + 0.5 * drop, () => {
+            text(c2, w, 0, 0, size, INK, size * 0.24);
+            text(c2, w, 0, 0, size, hex("#c9cde2", "#ff3b3b", drop > 0 ? 0 : lit), size * 0.09, hex("#5a6088", "#ffe45c", drop > 0 ? 0 : lit));
+          });
+          c2.restore();
+        }
+      });
+    }
+    if (mono <= 0) number();
+    if (be < 1 && be < e) at(c2, 450, 290 + 60 * ease((be - 0.5) / 0.5), 0.6 * spring(be * BEAT, 22, 9) * (1 - ease((be - 0.7) / 0.3)), 0.14, () => plus(c2, 0, 0, 0, 180, b, true));
+    if (!intro) total(c2, t, v.y0 < -140 ? 10 : 84, 400);
+    c2.restore();
   }
   function all3(c2, v, t) {
     const b = t.b, { all, k, now, t0 } = waveOf(t), end = t0 + (k + 1) * 8, r = t.s.chart.rolls.find((q) => q.game === "all3"), bn = t.notes.find((n2) => n2.snd.startsWith("boss")), a = act(t, bn.tap), fin = b >= r.at - 0.4, e = a.ok ? b - a.at : -1, near = b >= r.at + r.gap * 2 ? soon(t, a, 1.9) : 0, dark = fin && !a.ok && b < a.dead + 0.4;
@@ -4250,7 +4303,7 @@
       }
       if (S.game === "coco" && S.fast && e < 0.35) for (let k = -3; k < 8; k++) flame(c2, k * 190, v.y1 + 40 + H * 1.4 * ease(e / 0.35), 6.4, b + k, 2);
     }
-    const me = { coco: [318, 470], crown: [262, 420], phone: [340, 540], phoenix: [706, 640], lot: [330, 690], dragon: [480, 440], idol: [220, 590], meoshi: [v.x1 - v.x0 > 1750 ? 726 : 246, 520], all: [], end: [], all2: [695, 610], end2: [], zako: [450, 900], nose: [610, 520], all3: [], end3: [] }[S.game], wait2 = S.fast ? { lot: 3, meoshi: 3.2 }[S.game] ?? 0 : { lot: 6.8, dragon: 4, meoshi: 3.4, zako: 8, nose: 4 }[S.game] ?? 0, from2 = Math.max(8, S.from) + wait2, show = S.game === "meoshi" || S.game === "lot" ? 1.1 : S.game === "dragon" && !S.fast ? 1.9 : S.fast ? 1.8 : 4;
+    const me = { coco: [318, 470], crown: [262, 420], phone: [340, 540], phoenix: [706, 640], lot: [330, 690], dragon: [480, 440], idol: [220, 590], meoshi: [v.x1 - v.x0 > 1750 ? 726 : 246, 520], all: [], end: [], all2: [695, 610], end2: [], zako: [450, 900], nose: [], all3: [], end3: [] }[S.game], wait2 = S.fast ? { lot: 3, meoshi: 3.2 }[S.game] ?? 0 : { lot: 6.8, dragon: 4, meoshi: 3.4, zako: 8, nose: 4 }[S.game] ?? 0, from2 = Math.max(8, S.from) + wait2, show = S.game === "meoshi" || S.game === "lot" ? 1.1 : S.game === "dragon" && !S.fast ? 1.9 : S.fast ? 1.8 : 4;
     if (me.length && b > from2 + 0.3 && b < from2 + show) {
       put();
       at(c2, me[0], me[1] - 26 * Math.abs(sway(b)), clamp((b - from2 - 0.3) / 0.2) * clamp((from2 + show - b) / 0.2), 0, () => shape(c2, "#ef3b36", 9, () => {
@@ -4264,7 +4317,7 @@
         c2.closePath();
       }));
     }
-    const dz = { coco: [318, 560], crown: [262, 560], phone: [340, 690], phoenix: [706, 800], all: [400, 800], end: [400, 800], lot: [670, 840], dragon: [480, 640], idol: [220, 780], meoshi: [450, 230], all2: [695, 720], end2: [450, 900], zako: [450, 900], nose: [610, 640], all3: [450, 960], end3: [690, 700] }[S.game], sl = s.strays[s.strays.length - 1] ?? -9, d = b - sl;
+    const dz = { coco: [318, 560], crown: [262, 560], phone: [340, 690], phoenix: [706, 800], all: [400, 800], end: [400, 800], lot: [670, 840], dragon: [480, 640], idol: [220, 780], meoshi: [450, 230], all2: [695, 720], end2: [450, 900], zako: [450, 900], nose: [450, 640], all3: [450, 960], end3: [690, 700] }[S.game], sl = s.strays[s.strays.length - 1] ?? -9, d = b - sl;
     if (d >= 0 && d < 0.9 && sl >= S.from - 0.2) {
       put();
       const k = spring(d * BEAT, 26, 10) * (1 - ease((d - 0.64) / 0.26));
@@ -4284,7 +4337,7 @@
       hud(c2, v, s, b);
     }
   }
-  var NAME = { coco: "カニのお手本", crown: "前の騎士を見る", phone: "言葉が届くまで待つ", phoenix: "1、2、3を聞く", all: "", end: "", lot: "前の人を見る", dragon: "鳩と一緒に跳ぶ", idol: "回って、止まった所を照らす", meoshi: "隣の台を見る", all2: "", end2: "", zako: "名乗った順に、たたく", nose: "剣士のあとに、同じ数だけ押す", all3: "", end3: "" };
+  var NAME = { coco: "カニのお手本", crown: "前の騎士を見る", phone: "言葉が届くまで待つ", phoenix: "1、2、3を聞く", all: "", end: "", lot: "前の人を見る", dragon: "鳩と一緒に跳ぶ", idol: "回って、止まった所を照らす", meoshi: "隣の台を見る", all2: "", end2: "", zako: "名乗った順に、たたく", nose: "文字が出たリズムで、押す", all3: "", end3: "" };
   function hud(c2, v, s, b) {
     const ch2 = s.chart, wide = v.x1 - v.x0 > 1500, W = wide ? 1e3 : 860, x0 = wide ? clamp(v.x1 - 60 - W, 450 - W / 2, 1240) : 450 - W / 2, H = 88, gap = 12;
     const you = v.y1 - (wide ? 78 : Math.max(96, Math.min(180, (v.y1 - 1130) * 0.5))), demo = you - H - gap, line = x0 + 232, step = 92, x = (q) => line + (q - b) * step, seen = (q) => q > b - 1.6 && q < b + 9;
@@ -4586,7 +4639,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause();
   });
-  var TEACH = { coco: ["ココナッツ", "カニが打ち上げた実が、同じリズムで落ちてきます。お尻で返します。"], crown: ["王冠", "王冠が目まで落ちたら、隊のみんなと一緒に押し上げます。"], phone: ["電話", "飛んできた「ネ」が受話器に届いた瞬間に、返事をします。"], phoenix: ["点呼", "1、2、3と同じ間隔で、4番目に名乗ります。"], lot: ["抽選", "前の人と同じリズムで、ボタンを押し、出てきた紙を取ります。"], dragon: ["大縄", "隣の鳩と一緒に、龍の大縄を跳びます。"], idol: ["照明", "1拍回って、ポーズが決まった瞬間に照らします。"], meoshi: ["目押し", "隣の台と同じリズムで、MAXBET、レバー、スライド打ちの3回です。"], zako: ["ゴーヤ", "名乗って飛び降りたリズムで、1、2、3の順にたたきます。"], nose: ["上乗せ", "剣士が押したら、同じリズムで押し返します。数字がどんどん乗ります。"] };
+  var TEACH = { coco: ["ココナッツ", "カニが打ち上げた実が、同じリズムで落ちてきます。お尻で返します。"], crown: ["王冠", "王冠が目まで落ちたら、隊のみんなと一緒に押し上げます。"], phone: ["電話", "飛んできた「ネ」が受話器に届いた瞬間に、返事をします。"], phoenix: ["点呼", "1、2、3と同じ間隔で、4番目に名乗ります。"], lot: ["抽選", "前の人と同じリズムで、ボタンを押し、出てきた紙を取ります。"], dragon: ["大縄", "隣の鳩と一緒に、龍の大縄を跳びます。"], idol: ["照明", "1拍回って、ポーズが決まった瞬間に照らします。"], meoshi: ["目押し", "隣の台と同じリズムで、MAXBET、レバー、スライド打ちの3回です。"], zako: ["ゴーヤ", "名乗って飛び降りたリズムで、1、2、3の順にたたきます。"], nose: ["上乗せ", "「押せ！」の文字が現れます。ボタンが燃えたら、同じリズムで押します。"] };
   var lessons = () => SETS[set].lessons;
   function pick(g) {
     for (const i of [0, 1, 2, 3]) $(`l${i}`).hidden = i >= lessons().length;
