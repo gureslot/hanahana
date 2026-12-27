@@ -5,7 +5,7 @@
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
   // <define:VERSION>
-  var define_VERSION_default = { remix: "50d17165", second: "3dde678a", third: "e14e853d" };
+  var define_VERSION_default = { remix: "50d17165", second: "3dde678a", third: "da34dafc" };
 
   // src/chart.ts
   var BAR = 4;
@@ -297,78 +297,85 @@
       }
       c2.phrases.push({ game, from: at2, to: at2 + len, calls: calls.map((q) => ({ b: at2 + q.b, m: q.m })), taps, you, cheer });
     };
-    const wave = (game, r, pos, top2, demo = false) => {
+    const wave = (game, r, pos, top2, gap = 4, demo = false) => {
+      const last = r[r.length - 1], to = at2 + gap * 2;
       r.forEach((b, i) => {
-        c2.foes.push({ game, call: at2 + b, hit: at2 + 4 + b, pos: pos[i], n: i + 1, demo });
-        if (!demo) note(game, b, 4 + b, `pesi:${top2[i]}`);
+        c2.foes.push({ game, from: at2, to, call: at2 + b, hit: at2 + (gap + b), pos: pos[i], n: i + 1, demo });
+        if (!demo) note(game, b, gap + b, `pesi:${top2[i]}`);
       });
-      if (!demo) c2.marks.push({ game, kind: "hai", beat: at2 + (r[r.length - 1] > 2 ? 3.5 : 3) });
-      phrase(game, 8, r.map((b, i) => ({ b: demo ? 4 + b : b, m: top2[i] })), !demo);
-      at2 += 8;
+      if (!demo && gap === 4) c2.marks.push({ game, kind: "hai", beat: at2 + (last > 2 ? 3.5 : 3) });
+      phrase(game, gap * 2, r.map((b, i) => ({ b: demo ? gap + b : b, m: top2[i] })), !demo && gap === 4 && game !== "end3");
+      at2 = to;
     };
+    const push = (r, gap, vals, top2, slash) => r.forEach((b, i) => {
+      c2.pushes.push({ cue: at2 + b, beat: at2 + (gap + b), val: vals[i], slash });
+      note("nose", b, gap + b, `nose:${top2[i]}`);
+    });
     const pair = (r, vals, top2, slash = false) => {
-      r.forEach((b, i) => {
-        c2.pushes.push({ cue: at2 + b, beat: at2 + 2 + b, val: vals[i], slash });
-        note("nose", b, 2 + b, `nose:${top2[i]}`);
-      });
+      push(r, 2, vals, top2, slash);
       phrase("nose", 4, r.map((b, i) => ({ b, m: top2[i] })));
       at2 += 4;
     };
     const rush = (r, vals, top2) => {
-      r.forEach((b, i) => {
-        c2.pushes.push({ cue: at2 + b, beat: at2 + 4 + b, val: vals[i], slash: true });
-        note("nose", b, 4 + b, `nose:${top2[i]}`);
-      });
+      push(r, 4, vals, top2, true);
       phrase("nose", 4, r.map((b, i) => ({ b, m: top2[i] })));
       at2 += 4;
       phrase("nose", 4);
       at2 += 4;
     };
-    scene("zako", 10);
-    wave("zako", [0, 1, 2], [0, 1, 2], [76, 79, 83], true);
+    const T1 = 2 / 3, T2 = 4 / 3;
+    scene("zako", 12);
+    wave("zako", [0, 1, 2], [0, 1, 2], [76, 79, 83], 4, true);
     wave("zako", [0, 1, 2], [0, 1, 2], [76, 79, 83]);
     wave("zako", [0, 0.5, 1], [1, 2, 0], [79, 83, 86]);
-    wave("zako", [0, 1, 1.5], [2, 0, 1], [81, 85, 88]);
-    wave("zako", [0, 0.5, 1, 2, 2.5, 3], [0, 1, 2, 3, 4, 5], [74, 78, 81, 78, 81, 86]);
-    scene("nose", 10);
+    wave("zako", [0.5, 1.5, 2.5], [2, 1, 0], [81, 85, 88]);
+    wave("zako", [0, 0.75, 1.5, 2.5, 3], [0, 1, 2, 4, 3], [79, 79, 84, 79, 88]);
+    wave("zako", [0, T1, T2, 2, 2.5, 3], [0, 1, 2, 5, 4, 3], [74, 78, 81, 78, 81, 86]);
+    scene("nose", 12);
     at2 += 4;
     pair([0], [10], [78]);
     pair([0], [30], [81]);
-    pair([0, 0.5], [30, 50], [79, 83]);
-    pair([0, 0.5], [50, 100], [83, 86]);
-    pair([0, 0.5, 1], [50, 100, 200], [81, 85, 88]);
-    pair([0, 0.5, 1], [100, 200, 300], [85, 81, 88]);
-    pair([0], [500], [86], true);
-    rush([0, 0.5, 1, 1.5, 2, 3], [100, 200, 300, 500, 700, 1e3], [81, 81, 83, 83, 85, 88]);
+    pair([0, 0.5, 1], [30, 50, 100], [78, 81, 86]);
+    pair([0.5, 1], [50, 100], [79, 83]);
+    pair([0, T1, T2], [50, 100, 200], [79, 83, 86]);
+    pair([0.5, 1.5], [100, 200], [81, 85]);
+    pair([0, 0.75, 1.5], [100, 200, 300], [81, 85, 88]);
+    pair([0, T1, 1], [100, 200, 300], [78, 81, 86]);
+    pair([0.5], [500], [86], true);
+    rush([0, 0.75, 1.5, 2, 2.5, 3], [50, 100, 200, 300, 500, 1e3], [81, 81, 83, 85, 86, 88]);
     scene("zako", 2, true);
-    wave("zako", [0, 1, 1.5], [1, 0, 2], [76, 79, 83]);
+    wave("zako", [0, T1, 1, 1 + T1, 2], [1, 0, 2, 3, 5], [76, 76, 79, 79, 83]);
     scene("nose", 2, true);
-    pair([0, 0.5, 1], [100, 200, 300], [79, 83, 86]);
-    pair([0, 0.5, 1], [200, 300, 500], [83, 79, 86]);
-    scene("zako", 2, true);
-    wave("zako", [0, 0.5, 1, 2, 2.5, 3], [2, 1, 0, 5, 4, 3], [76, 79, 83, 79, 83, 88]);
-    scene("nose", 2, true);
-    rush([0, 0.5, 1, 1.5, 2, 3], [200, 300, 500, 700, 1e3, 2e3], [81, 81, 83, 83, 85, 88]);
+    pair([0.5, 1, 1.5], [100, 200, 300], [79, 83, 86]);
+    pair([0, T1, T2], [100, 200, 300], [83, 79, 86]);
+    scene("zako", 1, true);
+    wave("zako", [0, 0.5, 1], [0, 1, 2], [79, 83, 86], 2);
+    scene("nose", 1, true);
+    pair([0.5, 1], [200, 300], [79, 84]);
+    scene("zako", 1, true);
+    wave("zako", [0.5, 1.5], [2, 0], [81, 86], 2);
+    scene("nose", 3, true);
+    pair([0, 0.75, 1.5], [100, 200, 300], [81, 85, 88]);
+    rush([0, 0.75, 1.5, 2.25, 3, 3.5], [100, 200, 300, 500, 700, 1e3], [81, 83, 85, 86, 88, 93]);
     scene("all3", 8);
-    wave("all3", [0, 1, 2], [0, 1, 2], [78, 81, 86]);
-    wave("all3", [0, 0.5, 1, 2], [0, 2, 1, 6], [79, 83, 86, 91]);
-    wave("all3", [0, 0.5, 1, 1.5, 2], [6, 0, 1, 2, 7], [81, 83, 85, 88, 93]);
+    wave("all3", [0, 0.75, 1.5, 3], [0, 1, 2, 6], [78, 81, 86, 90]);
+    wave("all3", [0.5, 1, 2.5, 3], [2, 0, 7, 6], [79, 83, 86, 91]);
+    wave("all3", [0, T1, T2, 2, 3], [6, 0, 1, 2, 7], [81, 83, 85, 88, 93]);
     c2.rolls.push({ game: "all3", at: at2, gap: 2, sleep: -1 });
     note("all3", 4, 6, "boss:74");
     phrase("all3", 8, [0, 2, 4].map((b) => ({ b, m: 62 })));
     at2 += 8;
     c2.finale = at2;
     c2.scenes.push({ game: "end3", from: at2, to: 9999, bar: 0, fast: false });
-    [5, 6, 7].forEach((b, i) => c2.marks.push({ game: "end3", kind: "count", beat: at2 + b, n: 3 - i }));
-    note("end3", 7, 8, "open:86");
-    c2.end = at2 + 13;
+    wave("end3", [0, 1.5, 3], [4, 5, 3], [79, 81, 86]);
+    c2.end = c2.finale + 16;
     c2.notes.sort((a, b) => a.tap - b.tap).forEach((n, i) => {
       n.id = i;
     });
     return c2;
   }
   var THIRD = third();
-  var SETS = [{ ver: 1, chart: REMIX, lessons: ["coco", "crown", "phone", "phoenix"] }, { ver: 1, chart: SECOND, lessons: ["lot", "dragon", "idol", "meoshi"] }, { ver: 1, chart: THIRD, lessons: ["zako", "nose"] }];
+  var SETS = [{ ver: 1, chart: REMIX, lessons: ["coco", "crown", "phone", "phoenix"] }, { ver: 1, chart: SECOND, lessons: ["lot", "dragon", "idol", "meoshi"] }, { ver: 2, chart: THIRD, lessons: ["zako", "nose"] }];
   var SOLO = ["phone", "phoenix", "idol", "nose"];
   function lesson(game) {
     const src = SETS.find((q) => q.lessons.includes(game)).chart, s = src.scenes.find((q) => q.game === game), from2 = Math.max(8, s.from), inn = (b) => b >= from2 && b < s.to;
@@ -660,7 +667,7 @@
     }
     if (k === "pesi") return soft(sum([slap(sr), 1], [clap(sr, 7), 0.6], [marimba(sr, m), 0.9], [guitar(sr, m, 0.4, 5, 0.9), 0.6], [fall(sr, m + 5, m + 17, 0.1), 0.3], [kick(sr), 0.45]));
     if (k === "nose") return soft(sum([kick(sr), 0.8], [brass(sr, m, 0.3), 0.55], [brass(sr, m - 12, 0.3), 0.5], [sparkle(sr, m), 0.85], [chip(sr, m, 0.08), 0.5], [chip(sr, m + 12, 0.14), 0.45, Math.round(sr * 0.05)], [cymbal(sr, 0.5), 0.3]));
-    if (k === "boss" || k === "open") return soft(sum([slap(sr), k === "boss" ? 1 : 0.2], [taiko(sr, true), 0.7], [gong(sr, 50, 2), 0.5], [cymbal(sr, 1.6), 0.45], [brass(sr, m, 0.6), 0.5], [brass(sr, m - 8, 0.6), 0.45], [gliss(sr, m), 0.7, Math.round(sr * 0.04)], [sparkle(sr, m), 0.8], [choir(sr, "a", m - 12, m - 12, 0.8, 0), 0.5, Math.round(sr * 0.05)]));
+    if (k === "boss") return soft(sum([slap(sr), 1], [taiko(sr, true), 0.7], [gong(sr, 50, 2), 0.5], [cymbal(sr, 1.6), 0.45], [brass(sr, m, 0.6), 0.5], [brass(sr, m - 8, 0.6), 0.45], [gliss(sr, m), 0.7, Math.round(sr * 0.04)], [sparkle(sr, m), 0.8], [choir(sr, "a", m - 12, m - 12, 0.8, 0), 0.5, Math.round(sr * 0.05)]));
     throw new Error(key);
   }
   function missSound(kind, sr) {
@@ -2293,7 +2300,7 @@
     at(c2, 117, 14, 0.74, 0, () => cabinet(c2, t, q));
     const hd = pts[34], ra = dip(ro, 0.45);
     at(c2, hd[0] - 10, hd[1] + 30, 0.86 + 0.25 * ra, -0.1, () => dragonHead(c2, b, 0.15 + ra + w * 0.6, 0, 0));
-    const COLX = [205, 450, 695], REEL = [312, 450, 588], COL = ["#8fd0ff", "#ff9ed6", "#ffe45c"], near = soon(t, a, r.gap * 1.2);
+    const COLX = [205, 450, 695], REEL2 = [312, 450, 588], COL = ["#8fd0ff", "#ff9ed6", "#ffe45c"], near = soon(t, a, r.gap * 1.2);
     for (const k of [0, 1, 2]) {
       const d = b - T3[k], ok = started && d >= 0 && (k < 2 || a.ok);
       if (ok && d < 0.8) {
@@ -2302,12 +2309,12 @@
         c2.fillStyle = COL[k];
         c2.beginPath();
         c2.moveTo(COLX[k] - 80, 1130);
-        c2.lineTo(REEL[k] - 60, 400);
-        c2.lineTo(REEL[k] + 60, 400);
+        c2.lineTo(REEL2[k] - 60, 400);
+        c2.lineTo(REEL2[k] + 60, 400);
         c2.lineTo(COLX[k] + 80, 1130);
         c2.fill();
         c2.restore();
-        impact(c2, REEL[k], 334, d * BEAT, "#fffaf0", 110, 12);
+        impact(c2, REEL2[k], 334, d * BEAT, "#fffaf0", 110, 12);
       }
       const pr = ok ? dip(d, 0.45) : 0;
       oval(c2, COLX[k], 1140, 128, 36, "#24263f", 9);
@@ -2533,10 +2540,10 @@
   });
   var SPOT = [[165, 900, 1], [450, 900, 1], [735, 900, 1], [165, 590, 0.82], [450, 590, 0.82], [735, 590, 0.82], [118, 600, 0.8], [782, 600, 0.8]];
   function waveOf(t) {
-    const all = t.s.chart.foes.filter((f) => f.call >= t.b - t.lb - 0.1 && f.call < t.b - t.lb + 45), t0 = all[0]?.call ?? t.b - t.lb, k = Math.max(0, Math.floor((t.b - t0 + 0.35) / 8));
-    return { all, k, now: all.filter((f) => Math.floor((f.call - t0) / 8) === k), t0 };
+    const t0 = t.b - t.lb, all = t.s.chart.foes.filter((f) => f.game !== "end3" && f.from >= t0 - 0.1), froms = [...new Set(all.map((f) => f.from))], k = Math.max(0, froms.filter((q) => q <= t.b + 0.35).length - 1), pick2 = (i) => all.filter((f) => f.from === froms[i]);
+    return { all, now: pick2(k), old: pick2(k - 1), t0 };
   }
-  function foe(c2, t, f, end) {
+  function foe(c2, t, f) {
     const b = t.b, [x, y, s] = SPOT[f.pos], d = b - f.call;
     if (d < -0.35) return;
     const a = act(t, f.hit, f.demo), side = f.pos % 3 === 0 || f.pos === 6 ? -1 : f.pos === 7 || f.pos % 3 === 2 ? 1 : f.n & 1 ? 1 : -1, land = d > 0 ? dip(d, 0.4) : 0;
@@ -2554,7 +2561,7 @@
       c2.restore();
       return;
     }
-    const near = soon(t, a, 0.5), lost = b > a.dead, go2 = lost ? ease((b - Math.max(a.dead + 0.35, end - 0.75)) / 0.4) : 0;
+    const near = soon(t, a, 0.5), lost = b > a.dead, go2 = lost ? ease((b - Math.max(a.dead + 0.35, f.to - 0.75)) / 0.4) : 0;
     if (go2 >= 1) return;
     const fallY = d < 0 ? -(y - 150) * (d / 0.35) ** 2 : 0, hop = d > 0.4 && !lost ? 12 * Math.abs(Math.sin(b * Math.PI)) : 0, laugh = lost ? 22 * Math.abs(Math.sin(b * TAU2)) : 0;
     c2.save();
@@ -2615,7 +2622,7 @@
   };
   var zako = (c2, v, t) => lifted(c2, v, t, zakoScene);
   function zakoScene(c2, v, t) {
-    const b = t.b, { all, k, now, t0 } = waveOf(t), end = t0 + (k + 1) * 8, me = now.some((f) => !f.demo);
+    const b = t.b, { all, now, old, t0 } = waveOf(t), me = now.some((f) => !f.demo);
     fill(c2, v, "#ffb03b");
     rays(c2, v, 450, 640, b * 0.06, "#ffc65e", 18);
     fill2(c2, v, 800, "#d9784a");
@@ -2626,10 +2633,9 @@
       c2.fill();
     }
     trellis(c2, v, b);
-    const old = all.filter((f) => Math.floor((f.call - t0) / 8) === k - 1);
     for (const f of [...old, ...now].sort((p, q) => SPOT[p.pos][1] - SPOT[q.pos][1])) {
       oval(c2, SPOT[f.pos][0], SPOT[f.pos][1] + 4, b >= f.call && !act(t, f.hit, f.demo).ok ? 86 * SPOT[f.pos][2] : 0, 15, "rgba(90,40,30,.3)", 0);
-      foe(c2, t, f, old.includes(f) ? end - 8 : end);
+      foe(c2, t, f);
     }
     const first = all[0]?.demo, sw = first ? ease((b - t0 - 7.6) / 0.9) : 1;
     if (sw < 1) hitter(c2, t, true, 1e3 * sw, all.filter((f) => f.demo));
@@ -2660,16 +2666,31 @@
     }
     c2.restore();
   }
-  function sumUp(t) {
-    let n = 0;
+  var FULL = 19e3;
+  var BOSS = 7777;
+  function sums(t) {
+    let n = 0, last = 0, boss2 = false;
     const s = t.s, ch2 = s.chart;
-    for (const q of ch2.notes) if (hit(s, q) && s.at[q.id] <= t.b) n += q.game === "nose" ? ch2.pushes.find((p) => p.beat === q.tap)?.val ?? 0 : q.game === "end3" ? 0 : q.snd.startsWith("boss") ? 7777 : 100;
-    return n;
+    for (const q of ch2.notes) if (hit(s, q) && s.at[q.id] <= t.b) {
+      if (q.game === "end3") last++;
+      else if (q.snd.startsWith("boss")) boss2 = true;
+      else n += q.game === "nose" ? ch2.pushes.find((p) => p.beat === q.tap)?.val ?? 0 : 100;
+    }
+    const gain = boss2 ? Math.min(BOSS, FULL - 3 - n) : 0;
+    return { all: n + gain + last, gain };
   }
+  var sumUp = (t) => sums(t).all;
   function total(c2, t, y, x = 450) {
     const n = sumUp(t), a = t.acts.length ? t.b - t.acts[t.acts.length - 1] : 9;
     at(c2, x, y, 1 + 0.12 * dip(a, 0.3), 0, () => {
       shape(c2, INK, 8, () => c2.roundRect(-210, -44, 420, 88, 44));
+      c2.save();
+      c2.beginPath();
+      c2.roundRect(-206, -40, 412, 80, 40);
+      c2.clip();
+      c2.fillStyle = n >= FULL ? "#e0342f" : "#8a4fd0";
+      c2.fillRect(-206, -40, 412 * n / FULL, 80);
+      c2.restore();
       c2.font = "1px sans-serif";
       text(c2, "合計", -132, 3, 40, "#ffe45c");
       text(c2, n.toLocaleString("en-US"), 56, 4, 62, "#fffaf0");
@@ -2687,115 +2708,198 @@
     c2.drawImage(c2.canvas, off * k * ux, off * k * uy);
     c2.restore();
   }
-  var CUTS = [[450, 470, -0.42], [450, 470, 0.4], [450, 560, -0.08], [450, 330, 0.12], [450, 640, 0.55], [450, 420, -0.9]];
-  function bigButton(c2, r, dn, lit, b) {
-    if (lit > 0) for (const [d, s] of [[-0.62, 1.25], [0.62, 1.25], [-0.25, 1.7], [0.3, 1.6]]) flame(c2, d * r, r * 0.35, s * lit * (r / 215), b * 0.5 + d, 9);
-    oval(c2, 0, r * 0.14, r * 1.13, r * 1.04, "#14102c", 9);
-    oval(c2, 0, 0, r * 1.1, r * 1.02, hex("#8a90ad", "#ffcf3d", lit), 9);
-    oval(c2, 0, 0, r * 0.95, r * 0.88, "#33205f", 0);
-    const u = r * (0.18 - 0.22 * dn);
-    oval(c2, 0, 0, r * 0.93, r * 0.86, hex("#4a4f70", "#a3152f", lit), 7);
-    oval(c2, 0, -u, r * 0.9, r * 0.82, hex("#737a9c", "#f5323f", lit), 9);
+  var CUTS = [[450, 370, -0.42], [450, 370, 0.4], [450, 430, -0.08], [450, 270, 0.12], [450, 480, 0.55], [450, 340, -0.9]];
+  var slab = (c2, w, h, y = 0) => {
+    const k = h * 0.3;
+    for (const [p, q] of [[-w + k, -h], [w - k, -h], [w, -h + k], [w, h - k], [w - k, h], [-w + k, h], [-w, h - k], [-w, -h + k]]) c2.lineTo(p, y + q);
+    c2.closePath();
+  };
+  function pushKey(c2, w, dn, lit, b, fire = true) {
+    const h = w * 0.42, line = Math.max(5, w * 0.04), u = h * (0.26 - 0.3 * dn);
+    if (fire && lit > 0) for (const [d, s] of [[-0.78, 1], [0.78, 1], [-0.42, 1.35], [0.42, 1.3], [0, 1.6]]) flame(c2, d * w, h * 0.4, s * lit * (w / 230), b * 0.5 + d, 9);
+    shape(c2, "#14102c", line, () => slab(c2, w * 1.13, h * 1.26, h * 0.12));
+    shape(c2, hex("#8a90ad", "#ffcf3d", lit), line, () => slab(c2, w * 1.11, h * 1.24));
+    shape(c2, hex("#4a4f70", "#a3152f", lit), line * 0.8, () => slab(c2, w * 0.98, h));
+    shape(c2, hex("#737a9c", "#f5323f", lit), line, () => slab(c2, w * 0.95, h * 0.92, -u));
+    shape(c2, hex("#868db0", "#ff6a5c", lit), 0, () => slab(c2, w * 0.82, h * 0.66, -u));
     c2.save();
     c2.globalAlpha = 0.5;
-    oval(c2, -r * 0.2, -u - r * 0.5, r * 0.44, r * 0.13, "#fff", 0, -0.12);
+    shape(c2, "#fff", 0, () => c2.roundRect(-w * 0.74, -u - h * 0.72, w * 1.1, h * 0.13, h * 0.06));
     c2.restore();
-    text(c2, "PUSH", 0, -u + r * 0.05, r * 0.54, hex("#c3c8dc", "#fffaf0", lit), r * 0.13);
+    text(c2, "PUSH", 0, -u + h * 0.06, w * 0.52, hex("#c3c8dc", "#fffaf0", lit), w * 0.12);
   }
-  var OSE = [["押", 172, 455, 330, -0.12], ["せ", 600, 985, 340, -0.06], ["！", 800, 850, 370, 0.14]];
-  var WORDS = { 1: [OSE], 2: [[OSE[0]], [OSE[1], OSE[2]]], 3: OSE.map((g) => [g]), 6: [["ボ", 135, 540, 250, -0.14], ["タ", 365, 470, 250, -0.05], ["ン", 590, 480, 250, 0.05], ["を", 785, 590, 210, 0.14], ["押", 230, 985, 330, -0.08], ["せ", 620, 1e3, 310, 0.06]].map((g) => [g]) };
-  function noseScene(c2, v, t) {
-    const b = t.b, t0 = b - t.lb, mine2 = t.s.chart.pushes.filter((p) => p.cue >= t0 - 0.1 && p.cue < t0 + 41).map((p) => ({ p, a: act(t, p.beat) })), won = mine2.filter((q) => q.a.ok), last = won[won.length - 1], e = last ? b - last.a.at : 9, k = won.length, bad = mine2.filter((q) => b > q.a.dead).pop(), be = bad ? b - bad.a.dead : 9, hot = clamp(1 - (e - 0.8) / 0.6);
-    const lc = mine2.filter((q) => b >= q.p.cue).pop(), g = lc ? mine2.findIndex((q) => q.p.beat > lc.p.cue) : -1, G = lc ? mine2.slice(g).filter((q) => q.p.cue < mine2[g].p.beat) : [], end = (q) => Math.min(q.a.at, q.a.dead), slash = !!G[0]?.p.slash, mono = slash ? clamp((b - G[0].p.cue) / 0.08) * (1 - clamp((b - end(G[0])) / 0.08)) : 0;
-    fill(c2, v, "#d3264f");
-    rays(c2, v, 450, 600, 0.1, "#e2466c", 22);
-    const X0 = 24, Y0 = v.y0 < -140 ? -60 : 24, W = 852, H = 1176 - Y0;
-    for (let i = 0; i < 18; i++) for (const sx of [X0 - 40, X0 + W + 40]) if (sx > v.x0 && sx < v.x1) oval(c2, sx, Y0 + 20 + i * (H - 40) / 17, 13, 13, (i + Math.floor(b * 2)) % 2 ? "#ffe45c" : "#fffaf0", 6);
-    shape(c2, "#c9cfe0", 10, () => c2.roundRect(X0 - 14, Y0 - 14, W + 28, H + 28, 54));
-    c2.save();
-    c2.beginPath();
-    c2.roundRect(X0, Y0, W, H, 42);
-    c2.clip();
-    const BG = [["#e8308a", "#ff6fb4"], ["#ff7a1e", "#ffb04a"], ["#1fa7a0", "#5fd8cc"], ["#6a3fd0", "#9a78f0"]][Math.floor(t.lb / 4) % 4];
-    fill(c2, v, hot > 0 ? BG[0] : "#33205f");
-    rays(c2, v, 450, 640, b * 0.12, hot > 0 ? BG[1] : "#402a75", 18);
-    const intro = !t.fast && t.lb < 3.8;
-    if (intro) for (const [i, s] of ["上乗せ", "チャンス！"].entries()) {
-      const d = t.lb - i * 1, x = 1 - ease((t.lb - 3.4) / 0.35);
-      if (d > 0) at(c2, 450, 470 + i * 230, (d < 0.12 ? lerp(2.4, 1, d / 0.12) : 1 + 0.06 * jolt((d - 0.12) * BEAT, 34, 9)) * x, -0.06, () => {
-        text(c2, s, 0, 0, 190 - i * 34, INK, 46);
-        text(c2, s, 0, 0, 190 - i * 34, i ? "#ffe45c" : "#ff6fb4", 20, "#fffaf0");
-      });
-    }
-    const number = () => {
-      const old = G.length && last && last.a.at < G[0].p.cue ? clamp((b - G[0].p.cue) / 0.15) : 0;
-      if (!last || e >= 6 || old >= 1) return;
-      const n = String(last.p.val).length, size = [0, 240, 230, 200, 170][n], fall2 = e < 0.12 ? lerp(2.4, 1, e / 0.12) : 1 + 0.1 * jolt((e - 0.12) * BEAT, 34, 9), shake = 14 * jolt(e * BEAT, 60, 7);
-      coins(c2, e, 450, 420, 22);
-      at(c2, 450 + shake, 270, fall2 * (1 - old), -0.05 + 0.02 * sway(b), () => plus(c2, last.p.val, 0, 0, size, b));
-      if (e < 0.5) impact(c2, 450, 300, e * BEAT, "#fffaf0", 330, 24);
-      for (let i = 0; i < 10; i++) {
-        const a = i * 0.63 + k, r = 330 + 90 * out(e / 0.5);
-        star(c2, 450 + Math.cos(a) * r * 1.1, 340 + Math.sin(a) * r * 0.8, 30 * hot * (0.7 + 0.3 * Math.sin(b * 9 + i)), i & 1 ? "#ffe45c" : "#fffaf0", b + i);
-      }
-    };
-    if (mono > 0) number();
-    if (mono > 0) {
-      c2.save();
-      c2.globalAlpha = mono;
-      c2.globalCompositeOperation = "saturation";
-      c2.fillStyle = "#000";
-      c2.fillRect(X0, Y0, W, H);
-      c2.globalCompositeOperation = "source-over";
-      c2.fillStyle = "rgba(20,16,30,.28)";
-      c2.fillRect(X0, Y0, W, H);
-      c2.restore();
-    }
-    const cuts = !slash ? [] : G.map((q, i) => ({ s: CUTS[i % 6], d: b - q.p.cue, gone: end(q) })).filter((x) => x.d >= 0 && b < x.gone + 0.14);
-    if (mono > 0) for (const { s, d, gone } of cuts.slice(-2)) slip(c2, s[0], s[1], s[2], 34 * out(d / 0.12) * (1 - clamp((b - gone) / 0.14)));
-    for (const { s, d, gone } of cuts) at(c2, s[0], s[1], 1, s[2], () => {
-      const w = (1 - clamp((b - gone) / 0.14)) * (7 + 34 * (1 - ease(d / 0.35))), L = 1500, x0 = lerp(-L, L, clamp(d / 0.1));
-      shape(c2, "#fffaf0", 0, () => {
-        c2.moveTo(-L, 0);
-        c2.lineTo(0, -w);
-        c2.lineTo(x0, 0);
-        c2.lineTo(0, w);
+  var OSE = [["押", 200, 285, 270, -0.12], ["せ", 610, 625, 260, -0.06], ["！", 775, 560, 290, 0.14]];
+  var WORDS = { 1: [OSE], 2: [[OSE[0]], [OSE[1], OSE[2]]], 3: OSE.map((g) => [g]), 6: [["ボ", 158, 290, 200, -0.14], ["タ", 350, 232, 200, -0.05], ["ン", 550, 232, 200, 0.05], ["を", 742, 295, 180, 0.14], ["押", 240, 632, 240, -0.08], ["せ", 660, 632, 235, 0.06]].map((g) => [g]) };
+  var LCD = { x: 62, w: 776, bottom: 738 };
+  var REEL = [[1, 2, 0, 4, 1, 3], [2, 1, 4, 0, 3, 1], [4, 1, 2, 1, 0, 3]];
+  function slot(c2, v, b, q, screen) {
+    const y0 = v.y0 < -140 ? -60 : 24;
+    fill(c2, v, "#8f1638");
+    rays(c2, v, 450, 500, 0.1, "#a11d43", 22);
+    shape(c2, "#d3264f", 11, () => c2.roundRect(-14, y0 - 46, 928, 1500, 64));
+    for (const d of [-1, 1]) for (let i = 0, n = 9, h = (LCD.bottom - y0) / n; i < n; i++) {
+      const on = q.lamp > 0 && (i + Math.floor(b * 2)) % 3 === 0;
+      shape(c2, on ? "#ffe45c" : q.lamp > 0 ? "#ff6f8f" : "#ff4a5e", 6, () => {
+        const x = 450 + d * 424, y = y0 + i * h;
+        c2.moveTo(x - 22, y + 10);
+        c2.lineTo(x + 22, y + 4);
+        c2.lineTo(x + 22, y + h - 10);
+        c2.lineTo(x - 22, y + h - 4);
         c2.closePath();
       });
-      if (d < 0.5) at(c2, -150, -96, spring(d * BEAT, 30, 10) * (1 - ease((d - 0.3) / 0.2)), 0, () => text(c2, "ズバッ", 0, 0, 112, "#fffaf0", 26));
-    });
-    const Y = 730, R = 215, nx = G.find((q) => b <= end(q) && !q.a.ok), done = G.length ? b - end(G[G.length - 1]) : 9, leave = 1 - ease((done - 0.35) / 0.25), close = (q) => soon(t, q.a, Math.min(1, q === G[0] ? 1 : q.p.beat - G[G.indexOf(q) - 1].p.beat));
-    if (G.length && leave > 0) {
-      const d0 = b - G[0].p.cue, u = G.filter((q) => q.a.ok).pop(), lit = clamp((b - G[0].p.beat + 0.9) / 0.3) * (1 - clamp(done / 0.25)), near = nx ? close(nx) : 0, words = WORDS[G.length] ?? G.map(() => OSE);
-      if (near > 0) {
-        const q = R * (1.12 + 0.9 * (1 - near));
-        shape(c2, null, 22, () => c2.arc(450, Y, q, 0, 7));
-        shape(c2, null, 11, () => c2.arc(450, Y, q, 0, 7), "#ffe45c");
-      }
-      at(c2, 450, Y, (d0 < 0.12 ? lerp(2.2, 1, d0 / 0.12) : 1 + 0.07 * jolt((d0 - 0.12) * BEAT, 36, 10)) * (1 + 0.06 * near * near) * leave, 0, () => bigButton(c2, R, u ? dip(b - u.a.at, 0.3) : 0, lit, b));
-      if (u) impact(c2, 450, Y, (b - u.a.at) * BEAT, "#ffe45c", 320, 18);
-      G.forEach((q, i) => {
-        const d = b - q.p.cue, n = q === nx ? close(q) : 0, gone = q.a.ok ? (b - q.a.at) / 0.4 : 0, drop = q.a.ok ? 0 : clamp((b - q.a.dead) / 0.4);
-        if (d < 0 || gone >= 1 || drop >= 1) return;
-        for (const [w, x, y, size, tilt] of words[i]) {
-          const s = (d < 0.12 ? lerp(2.6, 1, d / 0.12) : 1 + 0.08 * jolt((d - 0.12) * BEAT, 36, 10)) * (1 + 0.14 * n * n + 0.7 * gone), g2 = out(gone);
-          c2.save();
-          c2.globalAlpha *= 1 - Math.max(gone, drop);
-          at(c2, x + (x - 450) * 0.9 * g2, y + (y - Y) * 0.9 * g2 + 160 * drop * drop, s, tilt * (1 + 3 * g2) + 0.5 * drop, () => {
-            text(c2, w, 0, 0, size, INK, size * 0.24);
-            text(c2, w, 0, 0, size, hex("#c9cde2", "#ff3b3b", drop > 0 ? 0 : lit), size * 0.09, hex("#5a6088", "#ffe45c", drop > 0 ? 0 : lit));
-          });
-          c2.restore();
-        }
-      });
     }
-    if (mono <= 0) number();
-    if (be < 1 && be < e) at(c2, 450, 290 + 60 * ease((be - 0.5) / 0.5), 0.6 * spring(be * BEAT, 22, 9) * (1 - ease((be - 0.7) / 0.3)), 0.14, () => plus(c2, 0, 0, 0, 180, b, true));
-    if (!intro) total(c2, t, v.y0 < -140 ? 10 : 84, 400);
+    shape(c2, "#2a2747", 10, () => c2.roundRect(LCD.x - 12, y0 - 12, LCD.w + 24, 966 - y0, 30));
+    c2.save();
+    c2.beginPath();
+    c2.roundRect(LCD.x, y0, LCD.w, LCD.bottom - y0, 22);
+    c2.clip();
+    screen(y0);
     c2.restore();
+    for (let k = 0; k < 3; k++) {
+      const x = 92 + k * 244, w = 228, y = 756, h = 178;
+      c2.save();
+      c2.beginPath();
+      c2.roundRect(x, y, w, h, 8);
+      c2.clip();
+      const g = c2.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, "#a9b0c8");
+      g.addColorStop(0.3, "#fffdf8");
+      g.addColorStop(0.7, "#fffdf8");
+      g.addColorStop(1, "#a9b0c8");
+      c2.fillStyle = g;
+      c2.fillRect(x, y, w, h);
+      const p = q.turns[k], f = Math.floor(p);
+      for (let m = -2; m <= 2; m++) {
+        const n = REEL[k];
+        at(c2, x + w / 2, y + h / 2 + (m + p - f) * 84, 0.66, 0, () => symbol(c2, n[((f - m) % 6 + 6) % 6]));
+      }
+      c2.restore();
+    }
+    shape(c2, "#fff1ea", 10, () => {
+      c2.moveTo(6, 966);
+      c2.lineTo(894, 966);
+      c2.lineTo(940, 1096);
+      c2.lineTo(-40, 1096);
+      c2.closePath();
+    });
+    shape(c2, "#ffd3cf", 0, () => {
+      c2.moveTo(286, 972);
+      c2.lineTo(614, 972);
+      c2.lineTo(660, 1090);
+      c2.lineTo(240, 1090);
+      c2.closePath();
+    });
+    oval(c2, 142, 1036, 84, 36, "#2a2747", 8);
+    oval(c2, 142, 1026, 68, 28, "#ef3b36", 7);
+    text(c2, "MAXBET", 142, 1028, 26, "#fffaf0", 7);
+    at(c2, 450, 1034, 1, 0, () => pushKey(c2, 128, q.dn, q.lit, b, false));
+    shape(c2, "#2a2747", 8, () => c2.roundRect(664, 998, 186, 66, 12));
+    text(c2, q.credit, 757, 1033, 46, "#5dff9c");
+    shape(c2, "#d3264f", 10, () => {
+      c2.moveTo(-40, 1096);
+      c2.lineTo(940, 1096);
+      c2.lineTo(900, 1300);
+      c2.lineTo(0, 1300);
+      c2.closePath();
+    });
+    [330, 450, 570].forEach((x, k) => {
+      const dn = q.stops?.[k] ?? 0;
+      oval(c2, x, 1156, 42, 40, "#c3cad8", 7);
+      oval(c2, x, 1156 + 5 * dn, 30 - 4 * dn, 28 - 4 * dn, dn > 0.2 ? "#ffe45c" : "#ef3b36", 6);
+    });
+    shape(c2, null, 26, () => {
+      c2.moveTo(120, 1140);
+      c2.lineTo(96, 1158);
+    });
+    oval(c2, 90, 1162, 40, 40, "#2b2946", 8);
+    oval(c2, 78, 1148, 10, 6, "#a9aacb", 0, -0.6);
+  }
+  function noseScene(c2, v, t) {
+    const b = t.b, t0 = b - t.lb, mine2 = t.s.chart.pushes.filter((p) => p.cue >= t0 - 0.1 && p.cue < t0 + 49).map((p) => ({ p, a: act(t, p.beat) })), won = mine2.filter((q) => q.a.ok), last = won[won.length - 1], e = last ? b - last.a.at : 9, k = won.length, bad = mine2.filter((q) => b > q.a.dead).pop(), be = bad ? b - bad.a.dead : 9, hot = clamp(1 - (e - 0.8) / 0.6);
+    const lc = mine2.filter((q) => b >= q.p.cue).pop(), g = lc ? mine2.findIndex((q) => q.p.beat > lc.p.cue) : -1, G = lc ? mine2.slice(g).filter((q) => q.p.cue < mine2[g].p.beat) : [], end = (q) => Math.min(q.a.at, q.a.dead), slash = !!G[0]?.p.slash, mono = slash ? clamp((b - G[0].p.cue) / 0.08) * (1 - clamp((b - end(G[0])) / 0.08)) : 0;
+    const X0 = LCD.x, W = LCD.w, lu = won.length ? dip(e, 0.3) : 0, first = G[0], over = G.length ? b - end(G[G.length - 1]) : 9, lit = first ? clamp((b - first.p.beat + 0.9) / 0.3) * (1 - clamp(over / 0.25)) : 0;
+    slot(c2, v, b, { dn: lu, lit, turns: [0, 1, 2].map(() => k ? k - 1 + out(e / 0.3) : 0), lamp: 1, credit: String(Math.min(50, 3 + k * 2)) }, (Y0) => {
+      const H = LCD.bottom - Y0;
+      const BG = [["#e8308a", "#ff6fb4"], ["#ff7a1e", "#ffb04a"], ["#1fa7a0", "#5fd8cc"], ["#6a3fd0", "#9a78f0"]][Math.floor(t.lb / 4) % 4];
+      fill(c2, v, hot > 0 ? BG[0] : "#33205f");
+      rays(c2, v, 450, 400, b * 0.12, hot > 0 ? BG[1] : "#402a75", 18);
+      const intro = !t.fast && t.lb < 3.8;
+      if (intro) for (const [i, s] of ["上乗せ", "チャンス！"].entries()) {
+        const d = t.lb - i * 1, x = 1 - ease((t.lb - 3.4) / 0.35);
+        if (d > 0) at(c2, 450, 290 + i * 190, (d < 0.12 ? lerp(2.4, 1, d / 0.12) : 1 + 0.06 * jolt((d - 0.12) * BEAT, 34, 9)) * x, -0.06, () => {
+          text(c2, s, 0, 0, 170 - i * 34, INK, 46);
+          text(c2, s, 0, 0, 170 - i * 34, i ? "#ffe45c" : "#ff6fb4", 20, "#fffaf0");
+        });
+      }
+      const number = () => {
+        const old = G.length && last && last.a.at < G[0].p.cue ? clamp((b - G[0].p.cue) / 0.15) : 0;
+        if (!last || e >= 6 || old >= 1) return;
+        const n = String(last.p.val).length, size = [0, 200, 200, 190, 165][n], fall2 = e < 0.12 ? lerp(2.4, 1, e / 0.12) : 1 + 0.1 * jolt((e - 0.12) * BEAT, 34, 9), shake = 14 * jolt(e * BEAT, 60, 7);
+        coins(c2, e, 450, 340, 22);
+        at(c2, 450 + shake, 196, fall2 * (1 - old), -0.05 + 0.02 * sway(b), () => plus(c2, last.p.val, 0, 0, size, b));
+        if (e < 0.5) impact(c2, 450, 200, e * BEAT, "#fffaf0", 300, 24);
+        for (let i = 0; i < 10; i++) {
+          const a = i * 0.63 + k, r = 330 + 90 * out(e / 0.5);
+          star(c2, 450 + Math.cos(a) * r * 1.1, 250 + Math.sin(a) * r * 0.7, 30 * hot * (0.7 + 0.3 * Math.sin(b * 9 + i)), i & 1 ? "#ffe45c" : "#fffaf0", b + i);
+        }
+      };
+      if (mono > 0) number();
+      if (mono > 0) {
+        c2.save();
+        c2.globalAlpha = mono;
+        c2.globalCompositeOperation = "saturation";
+        c2.fillStyle = "#000";
+        c2.fillRect(X0, Y0, W, H);
+        c2.globalCompositeOperation = "source-over";
+        c2.fillStyle = "rgba(20,16,30,.28)";
+        c2.fillRect(X0, Y0, W, H);
+        c2.restore();
+      }
+      const cuts = !slash ? [] : G.map((q, i) => ({ s: CUTS[i % 6], d: b - q.p.cue, gone: end(q) })).filter((x) => x.d >= 0 && b < x.gone + 0.14);
+      if (mono > 0) for (const { s, d, gone } of cuts.slice(-2)) slip(c2, s[0], s[1], s[2], 34 * out(d / 0.12) * (1 - clamp((b - gone) / 0.14)));
+      for (const { s, d, gone } of cuts) at(c2, s[0], s[1], 1, s[2], () => {
+        const w = (1 - clamp((b - gone) / 0.14)) * (7 + 34 * (1 - ease(d / 0.35))), L = 1500, x0 = lerp(-L, L, clamp(d / 0.1));
+        shape(c2, "#fffaf0", 0, () => {
+          c2.moveTo(-L, 0);
+          c2.lineTo(0, -w);
+          c2.lineTo(x0, 0);
+          c2.lineTo(0, w);
+          c2.closePath();
+        });
+        if (d < 0.5) at(c2, -150, -96, spring(d * BEAT, 30, 10) * (1 - ease((d - 0.3) / 0.2)), 0, () => text(c2, "ズバッ", 0, 0, 112, "#fffaf0", 26));
+      });
+      const Y = 455, R = 200, nx = G.find((q) => b <= end(q) && !q.a.ok), leave = 1 - ease((over - 0.35) / 0.25), close = (q) => soon(t, q.a, Math.min(1, q === G[0] ? 1 : q.p.beat - G[G.indexOf(q) - 1].p.beat));
+      if (G.length && leave > 0) {
+        const d0 = b - G[0].p.cue, u = G.filter((q) => q.a.ok).pop(), near = nx ? close(nx) : 0, words = WORDS[G.length] ?? G.map(() => OSE);
+        if (near > 0) at(c2, 450, Y, 1, 0, () => {
+          const q = 60 + 170 * (1 - near);
+          shape(c2, null, 22, () => slab(c2, R + q, R * 0.42 + q));
+          shape(c2, null, 11, () => slab(c2, R + q, R * 0.42 + q), "#ffe45c");
+        });
+        at(c2, 450, Y, (d0 < 0.12 ? lerp(2.2, 1, d0 / 0.12) : 1 + 0.07 * jolt((d0 - 0.12) * BEAT, 36, 10)) * (1 + 0.06 * near * near) * leave, 0, () => pushKey(c2, R, u ? dip(b - u.a.at, 0.3) : 0, lit, b));
+        if (u) impact(c2, 450, Y, (b - u.a.at) * BEAT, "#ffe45c", 320, 18);
+        G.forEach((q, i) => {
+          const d = b - q.p.cue, n = q === nx ? close(q) : 0, gone = q.a.ok ? (b - q.a.at) / 0.4 : 0, drop = q.a.ok ? 0 : clamp((b - q.a.dead) / 0.4);
+          if (d < 0 || gone >= 1 || drop >= 1) return;
+          for (const [w, x, y, size, tilt] of words[i]) {
+            const s = (d < 0.12 ? lerp(2.6, 1, d / 0.12) : 1 + 0.08 * jolt((d - 0.12) * BEAT, 36, 10)) * (1 + 0.14 * n * n + 0.7 * gone), g2 = out(gone);
+            c2.save();
+            c2.globalAlpha *= 1 - Math.max(gone, drop);
+            at(c2, x + (x - 450) * 0.9 * g2, y + (y - Y) * 0.9 * g2 + 160 * drop * drop, s, tilt * (1 + 3 * g2) + 0.5 * drop, () => {
+              text(c2, w, 0, 0, size, INK, size * 0.24);
+              text(c2, w, 0, 0, size, hex("#c9cde2", "#ff3b3b", drop > 0 ? 0 : lit), size * 0.09, hex("#5a6088", "#ffe45c", drop > 0 ? 0 : lit));
+            });
+            c2.restore();
+          }
+        });
+      }
+      if (mono <= 0) number();
+      if (be < 1 && be < e) at(c2, 450, 200 + 60 * ease((be - 0.5) / 0.5), 0.6 * spring(be * BEAT, 22, 9) * (1 - ease((be - 0.7) / 0.3)), 0.14, () => plus(c2, 0, 0, 0, 180, b, true));
+      if (!intro) at(c2, 450, Y0 + 50, 0.82, 0, () => total(c2, t, 0, 0));
+    });
   }
   function all3(c2, v, t) {
-    const b = t.b, { all, k, now, t0 } = waveOf(t), end = t0 + (k + 1) * 8, r = t.s.chart.rolls.find((q) => q.game === "all3"), bn = t.notes.find((n2) => n2.snd.startsWith("boss")), a = act(t, bn.tap), fin = b >= r.at - 0.4, e = a.ok ? b - a.at : -1, near = b >= r.at + r.gap * 2 ? soon(t, a, 1.9) : 0, dark = fin && !a.ok && b < a.dead + 0.4;
+    const b = t.b, { now, old, t0 } = waveOf(t), r = t.s.chart.rolls.find((q) => q.game === "all3"), bn = t.notes.find((n2) => n2.snd.startsWith("boss")), a = act(t, bn.tap), fin = b >= r.at - 0.4, e = a.ok ? b - a.at : -1, near = b >= r.at + r.gap * 2 ? soon(t, a, 1.9) : 0, dark = fin && !a.ok && b < a.dead + 0.4;
     const sl = t.acts.filter((q) => q >= t0).pop(), se = sl === void 0 ? 9 : b - sl, hot = clamp(1 - (se - 0.5) / 0.4), n = t.acts.length;
     fill(c2, v, dark ? "#2b1a50" : hot > 0 ? ["#ff5d8a", "#ff9d2e", "#2fb8ae"][n % 3] : "#7b46c9");
     rays(c2, v, 450, 520, b * 0.1, dark ? "#352262" : hot > 0 ? "#ffd84f" : "#8f5cdc", 18);
@@ -2823,57 +2927,89 @@
       }
       coins(c2, e, 450, 520, 26);
     }
-    const old = all.filter((f) => Math.floor((f.call - t0) / 8) === k - 1);
-    for (const f of [...old, ...now].sort((p, q) => SPOT[p.pos][1] - SPOT[q.pos][1])) foe(c2, t, f, old.includes(f) ? end - 8 : end);
+    for (const f of [...old, ...now].sort((p, q) => SPOT[p.pos][1] - SPOT[q.pos][1])) foe(c2, t, f);
     hitter(c2, t, false, 0, fin ? [] : now, 1060, { at: a.at, near });
-    if (a.ok) at(c2, 450, 330, e < 0.12 ? lerp(2.6, 1, e / 0.12) : 1 + 0.12 * jolt((e - 0.12) * BEAT, 30, 7), -0.05, () => plus(c2, 7777, 0, 0, 196, b));
+    if (a.ok) at(c2, 450, 330, e < 0.12 ? lerp(2.6, 1, e / 0.12) : 1 + 0.12 * jolt((e - 0.12) * BEAT, 30, 7), -0.05, () => plus(c2, sums(t).gain, 0, 0, 196, b));
     else if (se < 0.8 && !fin) at(c2, 450, 262 - 30 * out(se / 0.3), (se < 0.1 ? lerp(1.9, 1, se / 0.1) : 1) * (1 - ease((se - 0.6) / 0.2)), 0.04 * (n & 1 ? 1 : -1), () => plus(c2, 100, 0, 0, 210, b));
     total(c2, t, v.y0 < -140 ? -40 : 74, 400);
     yell(c2, t, 660, 960);
   }
-  function end3(c2, v, t) {
-    const b = t.b, n = t.s.chart.notes[t.s.chart.notes.length - 1], a = act(t, n.tap), e = a.ok ? b - a.at : -1, lost = b > a.dead, near = b > n.tap - 3 ? soon(t, a, 3) : 0, joy = a.ok ? Math.abs(sway(b)) : 0;
-    fill(c2, v, a.ok ? "#ffd84f" : "#c8552f");
-    rays(c2, v, 450, 640, b * 0.08, a.ok ? "#ffe98a" : "#d4663c", 18);
-    trellis(c2, v, b);
-    knight(c2, 165, 850 - 60 * joy, 0.86, "#4b7be0", joy > 0.05 ? b : 0.12 * sway(b), 0.15 + 0.5 * joy, joy, 1, 0);
-    at(c2, 750, 850 - 60 * joy, 1.45, 0, () => bboy(c2, b, joy > 0.4 ? 2 : 0, 0, joy));
-    fill2(c2, v, 860, "#8a5230");
-    shape(c2, "#a86a3e", 9, () => c2.rect(v.x0 - 20, 850, v.x1 - v.x0 + 40, 46));
-    oval(c2, 450, 960, 340, 74, "#fffaf0", 10);
-    oval(c2, 450, 950, 270, 52, "#dfe8f2", 0);
-    if (a.ok || lost) {
-      const s = a.ok ? spring(e * BEAT, 16, 6) : 1;
-      at(c2, 450, 940, s, 0, () => {
-        oval(c2, 0, -20, 220, 64, "#ffd55e", 8);
-        for (let i = 0; i < 13; i++) {
-          const x = -170 + i * 61 % 340, y = -30 - 70 * (1 - (x / 200) ** 2) * rnd(i + 8);
-          if (i % 3 === 0) shape(c2, "#fffaf0", 7, () => c2.roundRect(x - 34, y - 26, 68, 48, 9));
-          else if (i % 3 === 1) ring(c2, x, y, 44, i);
-          else oval(c2, x, y, 42, 24, "#ffe98a", 6, i);
-        }
-        at(c2, 20, -40, 0.62, 0.12, () => goya(c2, { tongue: lost ? 1 : 0, n: 1, arms: 0.6 }));
-      });
-      if (a.ok) for (const i of [0, 1, 2]) shape(c2, null, 13, () => {
-        for (let k = 0; k < 14; k++) c2.lineTo(330 + i * 120 + 18 * Math.sin(k * 0.7 + b * 3 + i), 690 - k * 15);
-      }, "rgba(255,255,255,.75)");
+  var plainText = (c2, s, x, y, size, col, w = 500, edge = 0) => {
+    c2.font = `${w} ${size}px "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif`;
+    c2.textAlign = "center";
+    c2.textBaseline = "middle";
+    if (edge) {
+      c2.lineJoin = "round";
+      c2.lineWidth = edge;
+      c2.strokeStyle = "#1a5a4a";
+      c2.strokeText(s, x, y);
     }
-    const up = a.ok ? out(e / 0.5) * 900 : lost ? 120 * Math.abs(Math.sin(Math.min(1, (b - a.dead) / 0.9) * Math.PI)) : 0, sh = 5 * near * Math.sin(b * 46);
-    if (up < 880) at(c2, 450 + sh + up * 0.4, 934 - up, 1, a.ok ? e * 1.6 : 0, () => {
-      shape(c2, "#cfd6e6", 10, () => {
-        c2.moveTo(-290, 0);
-        c2.bezierCurveTo(-280, -330, 280, -330, 290, 0);
-        c2.closePath();
-      });
-      shape(c2, "#fffaf0", 0, () => c2.ellipse(-150, -130, 26, 74, 0.6, 0, 7));
-      shape(c2, "#eef2fa", 9, () => c2.roundRect(-312, -20, 624, 38, 18));
-      oval(c2, 0, -262, 34, 34, "#ffc629", 9);
+    c2.fillStyle = col;
+    c2.fillText(s, x, y);
+  };
+  var sheets = (n) => n < 1e3 ? String(n).padStart(3, "0") : n.toLocaleString("en-US");
+  var LINE = [{ x: 450, y: 830, s: 1.75, reel: 1 }, { x: 715, y: 735, s: 1.2, reel: 2 }, { x: 185, y: 735, s: 1.2, reel: 0 }];
+  function end3(c2, v, t) {
+    const b = t.b, foes = t.s.chart.foes.filter((f) => f.game === "end3").map((f, i) => ({ f, a: act(t, f.hit), ...LINE[i] })), gone = (q) => Math.min(q.a.at, q.a.dead), last = foes[2], left = FULL - sumUp(t), over = b - gone(last) - (left ? 1 : 0.5), won = foes.filter((q) => q.a.ok).pop(), e = won ? b - won.a.at : 9;
+    const turns = [0, 1, 2].map((r) => {
+      const q = foes.find((o) => o.reel === r), z = Math.min(b, gone(q)) - t.s.chart.finale;
+      return Math.max(0, Math.ceil(z * 7) * (b > gone(q) ? 1 : 0) + (b > gone(q) ? -0.3 * jolt((b - gone(q)) * BEAT, 38, 14) : z * 7));
     });
-    if (a.ok) {
-      impact(c2, 450, 760, e * BEAT, "#fffaf0", 380, 24);
-      coins(c2, e, 450, 620, 28);
-      at(c2, 450, 420, spring(e * BEAT, 20, 7) * 1.25, -0.03, () => total(c2, t, 0, 0));
-    } else count(c2, t, 450, 420);
+    slot(c2, v, b, { dn: 0, lit: 0, turns, stops: [0, 1, 2].map((r) => {
+      const q = foes.find((o) => o.reel === r);
+      return q.a.ok ? dip(b - q.a.at, 0.4) : 0;
+    }), lamp: over < 0 ? 1 : 0, credit: "50" }, (y0) => {
+      if (over >= 0) {
+        const g = c2.createLinearGradient(0, y0, 0, LCD.bottom);
+        g.addColorStop(0, "#0d0b18");
+        g.addColorStop(0.65, "#10122c");
+        g.addColorStop(1, "#1f3f9a");
+        c2.fillStyle = g;
+        c2.fillRect(LCD.x, y0, LCD.w, LCD.bottom - y0);
+        plainText(c2, left ? "閉店のお時間です" : "コンプリートしました", 450, 170, 68, "#f4f4f8", 600);
+        plainText(c2, left ? "つづきは、またのご来店で。" : "本日のリズムは、ここまでです。", 450, 256, 38, "#d9dbe6");
+        plainText(c2, left ? `残り ${sheets(left)} 枚` : `${FULL.toLocaleString("en-US")} 枚`, 450, 440, 98, "#f4f4f8", 600);
+        plainText(c2, left ? "お忘れもののないよう、お帰りください。" : "手を止めて、水分をおとりください。", 450, 600, 32, "#a9b0cc");
+        return;
+      }
+      const hot = clamp(1 - (e - 0.4) / 0.4);
+      fill(c2, v, hot > 0 ? "#ff7a1e" : "#4b2a86");
+      rays(c2, v, 450, 420, b * 0.1, hot > 0 ? "#ffb04a" : "#5f3aa6", 18);
+      for (const { f, a, x, y, s } of [...foes].reverse()) {
+        const d = b - f.call;
+        if (d < -0.35) continue;
+        const side = x < 400 ? -1 : 1;
+        if (a.ok) {
+          const h = b - a.at, k = Math.max(0, h - 0.1), flat = h < 0.1 ? 1 : 1 - ease((h - 0.1) / 0.2);
+          if (h < 1.6) {
+            c2.save();
+            c2.translate(x + side * k * 900, y - 1500 * k + 500 * k * k);
+            c2.translate(0, -170 * s);
+            c2.rotate(side * k * 9);
+            c2.translate(0, 170 * s);
+            c2.scale(s * (1 + 0.4 * flat), s * (1 - 0.45 * flat));
+            goya(c2, { n: f.n, dizzy: true, arms: 1 });
+            c2.restore();
+          }
+          continue;
+        }
+        const near = soon(t, a, 0.5), lost = b > a.dead, fall2 = d < 0 ? -900 * (d / 0.35) ** 2 : 0, land = dip(d, 0.4);
+        c2.save();
+        c2.translate(x, y + fall2 - (lost ? 22 * Math.abs(Math.sin(b * TAU2)) : 6 * beatPulse(b)));
+        c2.scale(s * (1 + 0.2 * land), s * (1 - 0.25 * land));
+        if (near > 0) c2.rotate(0.05 * Math.sin(b * 34) * near);
+        goya(c2, { n: d >= 0 ? f.n : void 0, big: spring(d * BEAT, 26, 9) * (1 + 0.4 * near + 0.5 * dip(d, 0.35)), tongue: lost ? 1 : 0, arms: d < 0 ? 1 : lost ? 0.8 : 0.1 });
+        c2.restore();
+      }
+      if (won && e < 0.6) {
+        const [x, y] = [won.x, won.y - 200 * won.s], k = 1 - ease((e - 0.3) / 0.25);
+        at(c2, x + 60 + 500 * (1 - k), y + 230 + 400 * (1 - k), 1.5, -0.5 + 0.25 * dip(e, 0.3), () => zori(c2));
+        impact(c2, x, y, e * BEAT, "#fffaf0", 200, 16);
+        at(c2, clamp(x + 60, 240, 660), 300, clamp(e / 0.12) * k, -0.14, () => text(c2, "ペシッ", 0, 0, 130, "#fffaf0", 28));
+      }
+      plainText(c2, left <= 3 ? "もうすぐコンプリートです" : "コンプリートまで", 450, 84, 56, "#d8fff2", 700, 12);
+      plainText(c2, `残り${sheets(left)}枚`, 450, 158, 64 * (1 + 0.3 * dip(e, 0.3)), "#d8fff2", 700, 12);
+    });
   }
 
   // src/scenes.ts
@@ -3223,7 +3359,7 @@
           nut(c2, p[0], p[1] - 4 * k * (1 - k) * 330, lerp(46, 17, k), t.b * 9);
         }
       } else {
-        const k = clamp((t.b - T0) / 0.7), slot = stuck % 7, to = [430 + slot % 4 * 72 + (slot > 3 ? 36 : 0), 690 + slot % 4 * 15 - (slot > 3 ? 62 : 0)];
+        const k = clamp((t.b - T0) / 0.7), slot2 = stuck % 7, to = [430 + slot2 % 4 * 72 + (slot2 > 3 ? 36 : 0), 690 + slot2 % 4 * 15 - (slot2 > 3 ? 62 : 0)];
         stuck++;
         if (draw === "front") nut(c2, lerp(top2()[0], to[0], k), lerp(top2()[1], to[1], k) - Math.abs(Math.sin(k * 6.28)) * 40 * (1 - k), 42, k * 5);
       }
@@ -4317,7 +4453,7 @@
         c2.closePath();
       }));
     }
-    const dz = { coco: [318, 560], crown: [262, 560], phone: [340, 690], phoenix: [706, 800], all: [400, 800], end: [400, 800], lot: [670, 840], dragon: [480, 640], idol: [220, 780], meoshi: [450, 230], all2: [695, 720], end2: [450, 900], zako: [450, 900], nose: [450, 640], all3: [450, 960], end3: [690, 700] }[S.game], sl = s.strays[s.strays.length - 1] ?? -9, d = b - sl;
+    const dz = { coco: [318, 560], crown: [262, 560], phone: [340, 690], phoenix: [706, 800], all: [400, 800], end: [400, 800], lot: [670, 840], dragon: [480, 640], idol: [220, 780], meoshi: [450, 230], all2: [695, 720], end2: [450, 900], zako: [450, 900], nose: [450, 460], all3: [450, 960], end3: [690, 700] }[S.game], sl = s.strays[s.strays.length - 1] ?? -9, d = b - sl;
     if (d >= 0 && d < 0.9 && sl >= S.from - 0.2) {
       put();
       const k = spring(d * BEAT, 26, 10) * (1 - ease((d - 0.64) / 0.26));
@@ -4668,7 +4804,7 @@
     $("teach").textContent = `${TEACH[g][0]}は、${all}回のうち${n}回返せました。`;
     go("menu");
   }
-  var WORST = { coco: "シーサーの背中に、実がたまりました。", crown: "騎士の行列が、順に倒れました。", phone: "電話の相手が、まだ怒っています。", phoenix: "不死鳥が、違うものになりました。", all: "最後の合奏が、少し乱れました。", end: "最後の1個だけ、のがしました。", lot: "抽選の列が、つまってしまいました。", dragon: "龍に、何度も踏まれました。", idol: "照明が、間に合いませんでした。", meoshi: "筐体が、ずっと眠そうです。", all2: "最後の合奏が、少し乱れました。", end2: "記念写真を、撮りそこねました。", zako: "ゴーヤに、舌を出されました。", nose: "ボタンが、押されるのを待っています。", all3: "親分ゴーヤが、まだ笑っています。", end3: "ふたが、開きませんでした。" };
+  var WORST = { coco: "シーサーの背中に、実がたまりました。", crown: "騎士の行列が、順に倒れました。", phone: "電話の相手が、まだ怒っています。", phoenix: "不死鳥が、違うものになりました。", all: "最後の合奏が、少し乱れました。", end: "最後の1個だけ、のがしました。", lot: "抽選の列が、つまってしまいました。", dragon: "龍に、何度も踏まれました。", idol: "照明が、間に合いませんでした。", meoshi: "筐体が、ずっと眠そうです。", all2: "最後の合奏が、少し乱れました。", end2: "記念写真を、撮りそこねました。", zako: "ゴーヤに、舌を出されました。", nose: "ボタンが、押されるのを待っています。", all3: "親分ゴーヤが、まだ笑っています。", end3: "残り数枚で、閉店しました。" };
   function finish() {
     const ns = sim.chart.notes, n = (k) => sim.judge.filter((x) => x === k).length, good = n(1), ok = n(2), miss = n(3) - sim.whiff.size, r = score(sim);
     const bad = /* @__PURE__ */ new Map();
