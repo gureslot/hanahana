@@ -4,10 +4,15 @@
   var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
+  // <define:VERSION>
+  var define_VERSION_default = { remix: "50d17165", second: "de29da4c" };
+
   // src/chart.ts
-  var BPM = 128;
-  var BEAT = 60 / BPM;
   var BAR = 4;
+  var BEAT = 60 / 128;
+  var setTempo = (bpm) => {
+    BEAT = 60 / bpm;
+  };
   var LEAD = 2;
   var SWING = 2 / 3;
   var ch = (root, ...tones) => ({ root, tones });
@@ -35,7 +40,7 @@
     D7b: ch(38, 60, 66, 69, 72)
   };
   function remix() {
-    const c2 = { begin: -LEAD, notes: [], scenes: [], marks: [], rolls: [], phrases: [], end: 0, finale: 0, lesson: null };
+    const c2 = { bpm: 128, audio: "remix", draws: [], spins: [], swings: [], begin: -LEAD, notes: [], scenes: [], marks: [], rolls: [], phrases: [], end: 0, finale: 0, lesson: null };
     let at2 = 8;
     const scene = (game, bars, fast = false) => c2.scenes.push({ game, from: c2.scenes.length ? at2 : -99, to: at2 + bars * BAR, bar: 0, fast });
     const note = (game, cue, tap, snd2, hop = false) => c2.notes.push({ id: c2.notes.length, game, cue: at2 + cue, tap: at2 + tap, snd: snd2, hop });
@@ -143,10 +148,176 @@
     return c2;
   }
   var REMIX = remix();
-  var LESSONS = ["coco", "crown", "phone", "phoenix"];
+  function second() {
+    const c2 = { bpm: 140, audio: "second", draws: [], spins: [], swings: [], begin: -LEAD, notes: [], scenes: [], marks: [], rolls: [], phrases: [], end: 0, finale: 0, lesson: null };
+    let at2 = 8;
+    const scene = (game, bars, fast = false) => c2.scenes.push({ game, from: c2.scenes.length ? at2 : -99, to: at2 + bars * BAR, bar: 0, fast });
+    const note = (game, cue, tap, snd2) => c2.notes.push({ id: c2.notes.length, game, cue: at2 + cue, tap: at2 + tap, snd: snd2, hop: false });
+    const phrase = (game, len, calls = [], cheer = false) => {
+      const taps = c2.notes.filter((n) => n.tap >= at2 && n.tap < at2 + len).map((n) => n.tap), you = [];
+      for (const t of taps) {
+        const l = you[you.length - 1];
+        if (l && t - l[1] < 1.2) l[1] = t + 0.4;
+        else you.push([t - 0.6, t + 0.4]);
+      }
+      c2.phrases.push({ game, from: at2, to: at2 + len, calls: calls.map((q) => ({ b: at2 + q.b, m: q.m })), taps, you, cheer });
+    };
+    const jump = (r, top, own = true) => {
+      r.forEach((b, i) => {
+        c2.swings.push(at2 + b);
+        if (own) note("dragon", b - 1, b, `jump:${top[i]}`);
+      });
+      phrase("dragon", 4, own ? [] : r.map((b, i) => ({ b, m: top[i] })));
+      at2 += 4;
+    };
+    const gao = () => c2.marks.push({ game: "dragon", kind: "gao", beat: at2 - 1 });
+    const pose = (r, top) => {
+      r.forEach((b, i) => note("idol", b - 1, b, `pose:${top[i]}`));
+      phrase("idol", 4);
+      at2 += 4;
+    };
+    const triple = (top) => {
+      [0, 0.5, 1].forEach((b) => c2.marks.push({ game: "idol", kind: "pose", beat: at2 + b }));
+      [2, 2.5, 3].forEach((b, i) => note("idol", b - 2, b, `pose:${top[i]}`));
+      phrase("idol", 4, [0, 0.5, 1].map((b) => ({ b, m: 76 })));
+      at2 += 4;
+    };
+    const spin = (game, o, l, s, m, demo = false) => {
+      c2.spins.push({ bet: at2 + o, lever: at2 + l, slide: at2 + s, demo });
+      if (!demo) {
+        note(game, o - 1, o, `bet:${m}`);
+        note(game, o, l, `lever:${m + 5}`);
+        note(game, l, s, `slide:${m + 7}`);
+      }
+    };
+    const draw = (o, len, m, demo = false) => {
+      c2.draws.push({ press: at2 + o, take: at2 + o + len, demo });
+      c2.marks.push({ game: "lot", kind: "dozo", beat: at2 + o - (o % 4 ? 0.5 : 1) });
+      if (!demo) {
+        note("lot", o - 1, o, `push:${m}`);
+        note("lot", o, o + len, `take:${m + 7}`);
+      }
+    };
+    scene("lot", 8);
+    draw(0, 1.5, 72, true);
+    phrase("lot", 4, [{ b: 0, m: 72 }, { b: 1.5, m: 79 }]);
+    at2 += 4;
+    for (const [m, w] of [[72, 1], [74, 1], [72, 2], [77, 3], [74, 2], [76, 3], [72, 2]]) {
+      if (w === 3) draw(0, 3, m);
+      else {
+        draw(0, 1.5, m);
+        if (w === 2) draw(2, 1.5, m + 2);
+      }
+      phrase("lot", 4);
+      at2 += 4;
+    }
+    scene("dragon", 8);
+    jump([0, 2], [69, 72], false);
+    jump([0, 2], [69, 72]);
+    jump([0, 2], [67, 69]);
+    gao();
+    jump([0, 1, 2, 3], [69, 72, 74, 76]);
+    jump([0, 2], [72, 69]);
+    gao();
+    jump([0, 1, 2, 3], [69, 72, 74, 79]);
+    jump([0], [81]);
+    gao();
+    jump([0, 1, 2, 3], [76, 74, 72, 81]);
+    scene("idol", 8);
+    phrase("idol", 4);
+    at2 += 4;
+    pose([3], [79]);
+    pose([3], [76]);
+    pose([1, 3], [77, 81]);
+    pose([1, 3], [79, 84]);
+    triple([76, 79, 84]);
+    pose([1, 3], [77, 81]);
+    triple([79, 83, 86]);
+    scene("meoshi", 8);
+    spin("meoshi", 0, 1, 4, 64, true);
+    phrase("meoshi", 8, [{ b: 0, m: 64 }, { b: 1, m: 69 }, { b: 4, m: 71 }]);
+    at2 += 8;
+    spin("meoshi", 0, 1, 4, 64);
+    phrase("meoshi", 8);
+    at2 += 8;
+    for (const m of [64, 67]) {
+      spin("meoshi", 0, 1, 3, m);
+      phrase("meoshi", 4);
+      at2 += 4;
+    }
+    for (const m of [64, 69]) {
+      spin("meoshi", 0, 0.5, 1.5, m);
+      spin("meoshi", 2, 2.5, 3.5, m + 2);
+      phrase("meoshi", 4);
+      at2 += 4;
+    }
+    scene("lot", 2, true);
+    draw(0, 1.5, 72);
+    draw(2, 1.5, 74);
+    phrase("lot", 4);
+    at2 += 4;
+    draw(0, 3, 77);
+    phrase("lot", 4);
+    at2 += 4;
+    scene("dragon", 2, true);
+    jump([0, 2], [69, 72]);
+    gao();
+    jump([0, 1, 2, 3], [74, 76, 79, 81]);
+    scene("idol", 2, true);
+    pose([1, 3], [77, 81]);
+    triple([79, 83, 86]);
+    scene("meoshi", 2, true);
+    spin("meoshi", 0, 1, 3, 64);
+    phrase("meoshi", 4);
+    at2 += 4;
+    spin("meoshi", 0, 0.5, 1.5, 66);
+    spin("meoshi", 2, 2.5, 3.5, 69);
+    phrase("meoshi", 4);
+    at2 += 4;
+    scene("all2", 8);
+    const both = (top) => {
+      [0, 1, 2, 3].forEach((b, i) => {
+        if (i % 2) note("all2", b - 1, b, `pose:${top[i]}`);
+        else {
+          c2.swings.push(at2 + b);
+          note("all2", b - 1, b, `jump:${top[i]}`);
+        }
+      });
+      phrase("all2", 4);
+      at2 += 4;
+    };
+    both([74, 78, 74, 81]);
+    both([71, 79, 74, 83]);
+    for (const m of [66, 69]) {
+      spin("all2", 0, 1, 3, m);
+      phrase("all2", 4);
+      at2 += 4;
+    }
+    both([74, 78, 81, 86]);
+    spin("all2", 0, 0.5, 1.5, 66);
+    spin("all2", 2, 2.5, 3.5, 69);
+    phrase("all2", 4);
+    at2 += 4;
+    spin("all2", 0, 1, 5, 69);
+    c2.notes[c2.notes.length - 1].snd = "jack:74";
+    [2, 3, 4].forEach((b, i) => c2.marks.push({ game: "all2", kind: "count", beat: at2 + b, n: 3 - i }));
+    phrase("all2", 8, [2, 3, 4].map((b) => ({ b, m: 74 })));
+    at2 += 8;
+    c2.finale = at2;
+    c2.scenes.push({ game: "end2", from: at2, to: 9999, bar: 0, fast: false });
+    [5, 6, 7].forEach((b, i) => c2.marks.push({ game: "end2", kind: "count", beat: at2 + b, n: 3 - i }));
+    note("end2", 7, 8, "pose:86");
+    c2.end = at2 + 13;
+    c2.notes.sort((a, b) => a.tap - b.tap).forEach((n, i) => {
+      n.id = i;
+    });
+    return c2;
+  }
+  var SECOND = second();
+  var SETS = [{ chart: REMIX, lessons: ["coco", "crown", "phone", "phoenix"] }, { chart: SECOND, lessons: ["lot", "dragon", "idol", "meoshi"] }];
   function lesson(game) {
-    const s = REMIX.scenes.find((q) => q.game === game), from = Math.max(8, s.from), inn = (b) => b >= from && b < s.to;
-    return { begin: from - 4, notes: REMIX.notes.filter((n) => inn(n.tap)).map((n, id) => ({ ...n, id })), scenes: [{ ...s, from, to: 9999 }], marks: REMIX.marks.filter((m) => inn(m.beat)), rolls: REMIX.rolls.filter((q) => inn(q.at)), phrases: REMIX.phrases.filter((p) => inn(p.from)), end: s.to + 0.5, finale: Infinity, lesson: game };
+    const src = SETS.find((q) => q.lessons.includes(game)).chart, s = src.scenes.find((q) => q.game === game), from = Math.max(8, s.from), inn = (b) => b >= from && b < s.to;
+    return { ...src, begin: from - 4, notes: src.notes.filter((n) => inn(n.tap)).map((n, id) => ({ ...n, id })), scenes: [{ ...s, from, to: 9999 }], marks: src.marks.filter((m) => inn(m.beat)), rolls: src.rolls.filter((q) => inn(q.at)), draws: src.draws.filter((q) => inn(q.press)), spins: src.spins.filter((q) => inn(q.bet)), swings: src.swings.filter(inn), phrases: src.phrases.filter((p) => inn(p.from)), end: s.to + 0.5, finale: Infinity, lesson: game };
   }
 
   // src/synth.ts
@@ -191,6 +362,30 @@
       a += 0.45 * (r() * 2 - 1 - a);
       return a * Math.exp(-t * 55) * 0.8 + Math.sin(TAU * 190 * t) * Math.exp(-t * 40) * 0.3;
     });
+  }
+  function guitar(sr, midi, sec, seed = 1, bright = 0.5) {
+    const f = hz(midi), N = sr / f, n = Math.floor(N), fr = N - n, d = new Float32Array(n + 2), r = rng(seed + midi * 31);
+    let lp = 0;
+    for (let i = 0; i < d.length; i++) {
+      lp += bright * (r() * 2 - 1 - lp);
+      d[i] = lp;
+    }
+    let p = 0, prev = 0;
+    return make(sr, sec, (t) => {
+      const i1 = (p + 1) % d.length, x = d[p] * fr + d[i1] * (1 - fr);
+      const y = 0.5 * (x + prev) * 0.9965;
+      prev = x;
+      d[p] = y;
+      p = i1;
+      return y * Math.min(1, (sec - t) * 25) * 1.3;
+    });
+  }
+  function rim(sr) {
+    const r = rng(3);
+    return make(sr, 0.09, (t) => (Math.sin(TAU * 1720 * t) * 0.55 + Math.sin(TAU * 830 * t) * 0.6 + (r() * 2 - 1) * 0.4 * Math.exp(-t * 300)) * Math.exp(-t * 75) * 0.6);
+  }
+  function kick(sr) {
+    return make(sr, 0.24, (t) => Math.sin(TAU * (48 * t + 60 * (1 - Math.exp(-t * 34)) / 34)) * Math.exp(-t * 14) * Math.min(1, t * 600) * 0.95);
   }
   function clap(sr, seed = 2) {
     const r = rng(seed);
@@ -311,6 +506,10 @@
     for (const [b, g, o = 0] of bs) for (let i = 0; i < b.length; i++) out2[i + o] += b[i] * g;
     return out2;
   };
+  function marimba(sr, m) {
+    const f = hz(m);
+    return make(sr, 0.45, (t) => (Math.sin(TAU * f * t) * Math.exp(-t * 9) + 0.32 * Math.sin(TAU * f * 3.93 * t) * Math.exp(-t * 28) + 0.1 * Math.sin(TAU * f * 9.2 * t) * Math.exp(-t * 60)) * Math.min(1, t * 900) * 0.55);
+  }
   function clang(sr, m) {
     const f = hz(m), P = [[1, 1, 5], [1.51, 0.35, 8], [2.76, 0.6, 9], [4.1, 0.3, 14], [5.43, 0.32, 17], [8.9, 0.16, 30]];
     return make(sr, 0.7, (t) => P.reduce((s, [r, a, d]) => s + (f * r < sr / 2.2 ? a * Math.sin(TAU * f * r * t) * Math.exp(-t * d) : 0), 0) * Math.min(1, t * 2e3) * 0.34);
@@ -328,11 +527,59 @@
       return (Math.sin(ph) + 0.3 * Math.sin(1.59 * ph)) * Math.exp(-t * (big ? 5 : 13)) * 0.8 + l * Math.exp(-t * 70) * 0.9;
     });
   }
+  function wah(sr, m, sec) {
+    const f = hz(m);
+    let ph = 0, y1 = 0, y2 = 0;
+    return make(sr, sec, (t) => {
+      ph = (ph + f * (1 + 0.01 * Math.sin(TAU * 6 * t)) / sr) % 1;
+      const k = 2 * Math.sin(Math.PI * (450 + 1500 * Math.sin(Math.PI * Math.min(1, t / sec)) ** 2) / sr);
+      y1 += k * (2 * ph - 1 - y2 - 0.3 * y1);
+      y2 += k * y1;
+      return y1 * Math.min(1, t * 60) * Math.min(1, (sec - t) * 25) * 0.26;
+    });
+  }
   function gliss(sr, m) {
     return sum(...[0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24].map((x, i) => [pan(sr, m + x, 0.5), 0.2 + i * 0.012, Math.round(sr * i * 0.032)]));
   }
   function choir(sr, v, m, to, d, h = 1) {
     return sum(...[[0, 0.9], [0.12, 1], [-12, 0.82], [7, 1.08]].map(([x, z], i) => [voice(sr, [{ v, at: 0, d, m: m + x, to: to + x, h }], z), 0.4, i * 190]));
+  }
+  function chip(sr, m, sec, duty = 0.3) {
+    const f = hz(m);
+    let ph = 0, l = 0;
+    return make(sr, sec, (t) => {
+      ph = (ph + f / sr) % 1;
+      const w = Math.min(0.02, f / sr), x = ph < duty ? 1 : -duty / (1 - duty) * 1;
+      l += Math.min(1, 9e3 * TAU / sr) * 0.6 * (x - l);
+      void w;
+      return l * Math.min(1, t * 400) * Math.min(1, (sec - t) * 80) * Math.exp(-t * 3) * 0.24;
+    });
+  }
+  function gong(sr, m, sec) {
+    const f = hz(m), P = [1, 1.48, 1.94, 2.37, 2.91, 3.62, 4.4, 5.3];
+    return make(sr, sec, (t) => P.reduce((s, r, i) => s + Math.sin(TAU * f * r * t + i * 1.7) * Math.exp(-t * (1.6 + i * 0.5)) * (i > 3 ? Math.min(1, t * 9) : 1) / (1 + i * 0.5), 0) * Math.min(1, t * 700) * Math.min(1, (sec - t) * 12) * 0.26);
+  }
+  function sparkle(sr, m) {
+    return sum(...[0, 7, 12, 14, 19, 24].map((x, i) => [vibe(sr, m + 12 + x, 0.5), 0.42 - i * 0.04, Math.round(sr * i * 0.028)]));
+  }
+  function clunk(sr) {
+    const r = rng(55);
+    let l = 0;
+    return make(sr, 0.13, (t) => {
+      l += 0.3 * (r() * 2 - 1 - l);
+      const u = t > 0.035 ? t - 0.035 : 0;
+      return (Math.sin(TAU * 240 * t) * Math.exp(-t * 60) + l * Math.exp(-t * 130) * 1.3 + (t > 0.035 ? (Math.sin(TAU * 520 * u) * 0.6 + l) * Math.exp(-u * 90) : 0)) * 0.7;
+    });
+  }
+  function tear(sr) {
+    const r = rng(66);
+    let a = 0, b = 0;
+    return make(sr, 0.12, (t) => {
+      const k = 0.25 + 4 * t;
+      a += k * (r() * 2 - 1 - a);
+      b += 0.2 * (a - b);
+      return (a - b) * (0.6 + 0.4 * Math.sign(Math.sin(TAU * 190 * t))) * Math.min(1, t * 200) * Math.min(1, (0.12 - t) * 60) * 0.8;
+    });
   }
 
   // src/taps.ts
@@ -344,17 +591,31 @@
     if (k === "clang") return sum([clang(sr, m), 0.75], [timp(sr, m - 36), 0.65], [snare(sr), 0.5], [brass(sr, m - 12, 0.2), 0.45], [choir(sr, "o", 55, 50, 0.15), 0.42]);
     if (k === "hai") return sum([voice(sr, [{ v: "a", at: 0, d: 0.1, m: m - 12, h: 1 }, { v: "i", at: 0.1, d: 0.09, m: m - 12, to: m - 14 }], 1.12), 0.85], [vibe(sr, m + 12, 0.7), 0.6]);
     if (k === "fire") return soft(sum([whoosh(sr, 0.6), 0.85], [taiko(sr, true), 0.7], [cymbal(sr, 1), 0.4], [brass(sr, m, 0.5), 0.5], [brass(sr, m - 12, 0.5), 0.45], [brass(sr, m - 24, 0.45), 0.35], [gliss(sr, m), 0.75, Math.round(sr * 0.03)], [choir(sr, "a", m - 12, m - 12, 0.45, 0), 0.3]));
+    if (k === "push") return soft(sum([boing(sr, m), 0.55], [marimba(sr, m), 0.85], [marimba(sr, m + 12), 0.4], [kick(sr), 0.55]));
+    if (k === "take") return sum([tear(sr), 0.8], [vibe(sr, m, 0.9), 0.9], [vibe(sr, m + 7, 0.9), 0.7, Math.round(sr * 0.05)], [clap(sr, 5), 0.4]);
+    if (k === "jump") return soft(sum([gong(sr, m - 24, 0.7), 0.5], [taiko(sr, true), 0.65], [guitar(sr, m, 0.7, 3, 0.8), 1], [guitar(sr, m + 12, 0.6, 4, 0.9), 0.6], [boing(sr, m - 5), 0.35]));
+    if (k === "pose") return soft(sum([brass(sr, m - 12, 0.34), 0.6], [brass(sr, m - 5, 0.34), 0.5], [brass(sr, m, 0.34), 0.5], [snare(sr), 0.6], [kick(sr), 0.7], [sparkle(sr, m), 0.8], [clang(sr, m + 12), 0.2]));
+    if (k === "bet") return sum([kick(sr), 0.7], [chip(sr, m, 0.09), 0.8], [chip(sr, m + 7, 0.09), 0.8, Math.round(sr * 0.045)], [chip(sr, m + 12, 0.14), 0.8, Math.round(sr * 0.09)], [pop(sr, m), 0.6]);
+    if (k === "lever") return soft(sum([clunk(sr), 1], [snare(sr, 8), 0.45], [chip(sr, m, 0.1), 0.6], [whoosh(sr, 0.35), 0.35]));
+    if (k === "slide" || k === "jack") {
+      const up = k === "jack" ? [0, 4, 7] : [0, 5, 12], o = (i) => Math.round(sr * 0.05 * i), hits = [0, 1, 2].flatMap((i) => [[clunk(sr), 0.7, o(i)], [marimba(sr, m + up[i]), 0.8, o(i)], [chip(sr, m + up[i], i > 1 ? 0.3 : 0.07), 0.6, o(i)]]);
+      return soft(sum(...hits, [brass(sr, m - 5, 0.3), 0.5, o(2)], [cymbal(sr, k === "jack" ? 2 : 0.6), 0.5, o(2)], ...k === "jack" ? [[gliss(sr, m), 0.8, o(2)], [gong(sr, 45, 2), 0.6, o(2)], [choir(sr, "a", m - 12, m - 12, 0.9, 0), 0.6, o(2)]] : []));
+    }
     throw new Error(key);
   }
-  function missSound(game, sr) {
-    if (game === "crown") return sum([agogo(sr, false), 0.9], [agogo(sr, true), 0.6, Math.round(sr * 0.07)], [agogo(sr, false), 0.5, Math.round(sr * 0.15)]);
-    if (game === "phone") return voice(sr, [{ v: "n", at: 0, d: 0.1, m: 50 }, { v: "a", at: 0.1, d: 0.25, m: 52, to: 64 }], 0.95);
-    if (game === "phoenix") return sum([fall(sr, 98, 108, 0.07), 1], [fall(sr, 100, 106, 0.08), 1, Math.round(sr * 0.12)]);
+  function missSound(kind, sr) {
+    if (kind === "clang") return sum([agogo(sr, false), 0.9], [agogo(sr, true), 0.6, Math.round(sr * 0.07)], [agogo(sr, false), 0.5, Math.round(sr * 0.15)]);
+    if (kind === "hai") return voice(sr, [{ v: "n", at: 0, d: 0.1, m: 50 }, { v: "a", at: 0.1, d: 0.25, m: 52, to: 64 }], 0.95);
+    if (kind === "fire") return sum([fall(sr, 98, 108, 0.07), 1], [fall(sr, 100, 106, 0.08), 1, Math.round(sr * 0.12)]);
+    if (kind === "take" || kind === "push") return sum([fall(sr, 84, 70, 0.3), 1], [tear(sr), 0.5]);
+    if (kind === "jump") return sum([surdo(sr, true), 0.8], [boing(sr, 55), 0.7], [voice(sr, [{ v: "u", at: 0, d: 0.25, m: 52, to: 46 }], 0.9), 0.7, Math.round(sr * 0.04)]);
+    if (kind === "pose") return sum([voice(sr, [{ v: "o", at: 0, d: 0.12, m: 64 }, { v: "o", at: 0.16, d: 0.2, m: 62, to: 58 }], 1.4), 0.9], [rim(sr), 0.7]);
+    if (kind === "bet" || kind === "lever") return sum([chip(sr, 50, 0.12), 0.7], [chip(sr, 47, 0.2), 0.7, Math.round(sr * 0.12)]);
+    if (kind === "slide" || kind === "jack") return sum(...[62, 58, 53].map((m, i) => [wah(sr, m, 0.2), 1.2, Math.round(sr * 0.13 * i)]));
     return sum([surdo(sr, false), 0.6], [voice(sr, [{ v: "u", at: 0, d: 0.3, m: 45, to: 52 }], 0.8), 0.7, Math.round(sr * 0.06)]);
   }
 
   // src/audio.ts
-  var FILES = ["remix"];
   var MARK = 0.1;
   function silentAudio() {
     const sr = 8e3, n = sr, b = new Uint8Array(44 + n), d = new DataView(b.buffer), w = (o, t) => {
@@ -392,7 +653,8 @@
       __publicField(this, "keep", null);
       __publicField(this, "ctx", null);
       __publicField(this, "raw", /* @__PURE__ */ new Map());
-      __publicField(this, "clip", /* @__PURE__ */ new Map());
+      __publicField(this, "clip", null);
+      // 展開した曲は大きいので、今の1曲だけ持つ
       __publicField(this, "fx", /* @__PURE__ */ new Map());
       __publicField(this, "master");
       __publicField(this, "music", []);
@@ -401,15 +663,14 @@
       __publicField(this, "t0", 0);
     }
     // 拍0の時刻(AudioContextの秒)
-    async fetchAll() {
-      await Promise.all(FILES.map(async (f) => {
-        const r = await fetch(`audio/${f}.mp3?v=${"50d17165"}`);
-        if (!r.ok) throw new Error(`audio/${f}.mp3: ${r.status}`);
-        this.raw.set(f, await r.arrayBuffer());
-      }));
+    async load(f) {
+      if (this.raw.has(f)) return;
+      const r = await fetch(`audio/${f}.mp3?v=${define_VERSION_default[f]}`);
+      if (!r.ok) throw new Error(`audio/${f}.mp3: ${r.status}`);
+      this.raw.set(f, await r.arrayBuffer());
     }
     /** 必ず操作の中から呼ぶ */
-    async open() {
+    async open(ch2) {
       if (IOS) {
         this.keep ??= silentAudio();
         void this.keep.play().catch(() => {
@@ -432,19 +693,18 @@
       const ctx = this.ctx;
       void ctx.resume().catch(() => {
       });
-      if (!this.clip.size) {
-        await Promise.all([...this.raw].map(async ([k, v]) => {
-          const buf = await ctx.decodeAudioData(v);
-          this.clip.set(k, { buf, head: this.findHead(buf) });
-        }));
-        this.raw.clear();
+      if (this.clip?.name !== ch2.audio) {
+        this.clip = null;
+        const buf = await ctx.decodeAudioData(this.raw.get(ch2.audio).slice(0));
+        this.clip = { name: ch2.audio, clip: { buf, head: this.findHead(buf) } };
         const sr = ctx.sampleRate, put = (k, b) => {
           const a = ctx.createBuffer(1, b.length, sr);
           a.getChannelData(0).set(b);
           this.fx.set(k, a);
         };
-        for (const k of new Set([...REMIX.notes].map((n) => n.snd))) put(k, tapSound(k, sr));
-        for (const g of ["coco", "crown", "phone", "phoenix"]) put(`miss:${g}`, missSound(g, sr));
+        const keys = new Set(SETS.find((q) => q.chart.audio === ch2.audio).chart.notes.map((n) => n.snd));
+        for (const k of keys) if (!this.fx.has(k)) put(k, tapSound(k, sr));
+        for (const g of new Set([...keys].map((k) => k.split(":")[0]))) if (!this.fx.has(`miss:${g}`)) put(`miss:${g}`, missSound(g, sr));
         put("slap", slap(sr));
         put("clap", clap(sr));
         put("yay", sum([vibe(sr, 84, 0.7), 0.5], [vibe(sr, 91, 0.7), 0.45, Math.round(sr * 0.06)], [vibe(sr, 96, 0.8), 0.4, Math.round(sr * 0.12)]));
@@ -529,7 +789,7 @@
     /** 本番は頭から。練習は、その遊びの4拍前から数えて、曲の途中へ入る */
     start(ch2) {
       this.stop();
-      const c2 = this.ctx, at2 = c2.currentTime + 0.3, m = this.clip.get("remix");
+      const c2 = this.ctx, at2 = c2.currentTime + 0.3, m = this.clip.clip;
       this.t0 = at2 - ch2.begin * BEAT;
       if (!ch2.lesson) {
         this.music.push(this.src(m.buf, 0.7, at2, m.head));
@@ -566,11 +826,11 @@
     t = clamp(t);
     return `rgb(${[1, 3, 5].map((i) => Math.round(lerp(n(a, i), n(b, i), t))).join(",")})`;
   }
-  function shape(c2, fill, w, path, ink = INK) {
+  function shape(c2, fill3, w, path, ink = INK) {
     c2.beginPath();
     path();
-    if (fill) {
-      c2.fillStyle = fill;
+    if (fill3) {
+      c2.fillStyle = fill3;
       c2.fill();
     }
     if (w) {
@@ -581,14 +841,14 @@
       c2.stroke();
     }
   }
-  var oval = (c2, x, y, rx, ry, fill, w = 7, rot = 0) => shape(c2, fill, w, () => c2.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), rot, 0, 7));
+  var oval = (c2, x, y, rx, ry, fill3, w = 7, rot = 0) => shape(c2, fill3, w, () => c2.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), rot, 0, 7));
   function joint(a, b, l1, l2, side) {
     const dx = b[0] - a[0], dy = b[1] - a[1], d = clamp(Math.hypot(dx, dy), 1, l1 + l2 - 0.5);
     const k = (d * d + l1 * l1 - l2 * l2) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - k * k));
     const ux = dx / Math.hypot(dx, dy || 1e-6), uy = dy / Math.hypot(dx, dy || 1e-6);
     return [a[0] + ux * k - uy * h * side, a[1] + uy * k + ux * h * side];
   }
-  function limb(c2, a, j, b, w0, w1, fill, shade = fill) {
+  function limb(c2, a, j, b, w0, w1, fill3, shade = fill3) {
     const m = mix(a, b, 0.5), k = mix(m, j, 1.62), n = 26, pts = [];
     for (let i = 0; i <= n; i++) {
       const t = i / n, p = mix(mix(a, k, t), mix(k, b, t), t), dx = lerp(k[0] - a[0], b[0] - k[0], t), dy = lerp(k[1] - a[1], b[1] - k[1], t), l = Math.hypot(dx, dy) || 1;
@@ -606,7 +866,7 @@
     };
     pass(INK, 3.5, 0);
     pass(shade, -3.5, 0);
-    if (shade !== fill) pass(fill, -3, 0.2);
+    if (shade !== fill3) pass(fill3, -3, 0.2);
   }
   function elbow(a, b, l1, l2, d) {
     return mix(joint(a, b, l1, l2, -d), joint(a, b, l1, l2, d), ease((a[1] + 40 - b[1]) / 90));
@@ -639,10 +899,10 @@
     oval(c2, 6, 0, 20, 19, skin, 0);
     c2.restore();
   }
-  function petal(c2, L, W, ruffle, fill, vein, w = 7, curl = 0) {
+  function petal(c2, L, W, ruffle, fill3, vein, w = 7, curl = 0) {
     c2.save();
     if (curl) c2.transform(1, curl, 0, 1, 0, 0);
-    shape(c2, fill, w, () => {
+    shape(c2, fill3, w, () => {
       c2.moveTo(0, -W * 0.13);
       c2.bezierCurveTo(L * 0.22, -W * 0.3, L * 0.35, -W * 0.66, L * 0.7, -W * 0.56);
       const n = 5;
@@ -672,8 +932,8 @@
   }
 
   // src/sim.ts
-  var newSim = (chart) => ({ chart, judge: chart.notes.map(() => 0), at: chart.notes.map(() => Infinity), strays: [], whiff: /* @__PURE__ */ new Set(), last: -Infinity });
-  var MISS_AT = 0.32;
+  var newSim = (chart) => ({ chart, judge: chart.notes.map(() => 0), at: chart.notes.map(() => Infinity), strays: [], whiff: /* @__PURE__ */ new Map(), last: -Infinity });
+  var missAt = () => 0.15 / BEAT;
   function autoplay(s, beat) {
     for (const n of s.chart.notes) if (!s.judge[n.id] && beat >= n.tap) {
       s.judge[n.id] = 1;
@@ -699,11 +959,1315 @@
     if (s.chart.phrases.some((p) => p.cheer && p.calls.some((q) => Math.abs(q.b - b) * BEAT <= OKAY))) return { kind: "along" };
     const n = near(() => true);
     if (!n || Math.abs(gap(n)) > WHIFF || s.judge[n.id] === 1 || s.judge[n.id] === 2 || s.whiff.has(n.id)) return { kind: "none" };
-    s.whiff.add(n.id);
+    s.whiff.set(n.id, b);
     s.strays.push(b);
     return { kind: "whiff" };
   }
   var score = (s) => s.judge.reduce((k, j) => k + (j === 1 ? 1 : j === 2 ? 0.6 : 0), 0) / s.chart.notes.length;
+
+  // src/second.ts
+  var TAU2 = Math.PI * 2;
+  var FONT = 'HanaPop, "Hiragino Maru Gothic ProN", sans-serif';
+  var text = (c2, s, x, y, size, col = INK, edge = 0, ec = INK) => {
+    c2.font = `${size}px ${FONT}`;
+    c2.textAlign = "center";
+    c2.textBaseline = "middle";
+    if (edge) {
+      c2.lineJoin = "round";
+      c2.lineWidth = edge;
+      c2.strokeStyle = ec;
+      c2.strokeText(s, x, y);
+    }
+    c2.fillStyle = col;
+    c2.fillText(s, x, y);
+  };
+  var fill = (c2, v, col) => {
+    c2.fillStyle = col;
+    c2.fillRect(v.x0 - 5, v.y0 - 5, v.x1 - v.x0 + 10, v.y1 - v.y0 + 10);
+  };
+  var rays = (c2, v, x, y, rot, col, n = 16) => {
+    const R = Math.hypot(v.x1 - v.x0, v.y1 - v.y0);
+    c2.fillStyle = col;
+    c2.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a = rot + i / n * TAU2, d = Math.PI / n / 2;
+      c2.moveTo(x, y);
+      c2.lineTo(x + Math.cos(a - d) * R, y + Math.sin(a - d) * R);
+      c2.lineTo(x + Math.cos(a + d) * R, y + Math.sin(a + d) * R);
+    }
+    c2.fill();
+  };
+  var star = (c2, x, y, r, col, rot = 0, w = 6) => shape(c2, col, w, () => {
+    for (let j = 0; j < 10; j++) {
+      const q = rot + j * TAU2 / 10 - Math.PI / 2, m = j & 1 ? r * 0.45 : r;
+      c2.lineTo(x + Math.cos(q) * m, y + Math.sin(q) * m);
+    }
+    c2.closePath();
+  });
+  function act(t, tap, demo = false) {
+    const n = demo ? void 0 : t.s.chart.notes.find((q) => Math.abs(q.tap - tap) < 0.01);
+    if (!n) return t.b >= tap ? { tap, at: tap, ok: true, good: true, dead: Infinity } : { tap, at: Infinity, ok: false, good: false, dead: Infinity };
+    const h = hit(t.s, n) && t.s.at[n.id] <= t.b;
+    return { tap, n, at: h ? t.s.at[n.id] : Infinity, ok: h, good: t.s.judge[n.id] === 1, dead: h ? Infinity : Math.min(t.s.whiff.get(n.id) ?? Infinity, tap + missAt()) };
+  }
+  var soon = (t, a, w = 0.6) => a.ok || t.b > a.dead ? 0 : clamp(1 - (a.tap - t.b) / w);
+  var dip = (d, w = 0.45) => d < 0 || d > w ? 0 : out(d / 0.08) * (1 - ease((d - 0.12) / (w - 0.12)));
+  var JK = "#fffaf0";
+  var JKS = "#dcd6cf";
+  var PT = "#5f7f4c";
+  var PTS = "#48643a";
+  var GL = "#33507c";
+  function bboy(c2, b, pose, crouch, open, r = 0) {
+    const s2 = sway(b), h = crouch * 46, hip = [0, -118 + h], sh = [0, -236 + h * 1.2];
+    c2.save();
+    if (r) {
+      c2.translate(0, -170);
+      c2.rotate(r);
+      c2.translate(0, 170);
+    }
+    const FT = [[[-50, 0], [50, 0]], [[-46, -56], [46, -56]], [[-128, -22], [128, -22]], [[-132, -44], [112, -6]]], [fa, fb] = FT[pose];
+    for (const [d, f] of [[-1, fa], [1, fb]]) {
+      const a = [hip[0] + d * 28, hip[1]];
+      limb(c2, a, joint(a, f, 72, 72, -d), [f[0], f[1] - 22], 66, 56, PT, PTS);
+      at(c2, f[0], f[1], 1, pose > 1 ? d * -0.4 : 0, () => {
+        shape(c2, "#fffaf0", 8, () => {
+          c2.moveTo(-34 * d, 8);
+          c2.quadraticCurveTo(-40 * d, -38, 0, -40);
+          c2.quadraticCurveTo(54 * d, -34, 52 * d, 8);
+          c2.closePath();
+        });
+        shape(c2, null, 7, () => {
+          c2.moveTo(-34 * d, 2);
+          c2.lineTo(50 * d, 2);
+        }, "#d99a5b");
+      });
+    }
+    shape(c2, JK, 9, () => {
+      c2.moveTo(-66, hip[1] + 14);
+      c2.quadraticCurveTo(-84, sh[1] + 40, -52, sh[1] - 4);
+      c2.lineTo(52, sh[1] - 4);
+      c2.quadraticCurveTo(84, sh[1] + 40, 66, hip[1] + 14);
+      c2.closePath();
+    });
+    shape(c2, "#e8a13c", 6, () => poly(c2, [[-18, sh[1]], [18, sh[1]], [24, hip[1] + 12], [-24, hip[1] + 12]]));
+    shape(c2, "#fff", 0, () => poly(c2, [[-12, sh[1]], [12, sh[1]], [17, hip[1] + 9], [-17, hip[1] + 9]]));
+    oval(c2, -44, sh[1] + 44, 11, 11, "#ef3b36", 4);
+    const HD = [[[-104, -160 + 12 * s2], [104, -160 - 12 * s2]], [[-84, -110], [84, -110]], [[-154, -290], [154, -290]], [[-150, -176], [138, -300]]];
+    for (const [d, p0] of [[-1, HD[pose][0]], [1, HD[pose][1]]]) {
+      const a = [d * 56, sh[1] + 16], p = [p0[0], p0[1] + h];
+      limb(c2, a, elbow(a, p, 70, 70, d), p, 52, 40, JK, JKS);
+      hand(c2, p, d < 0 ? Math.PI + (pose > 1 ? 0.6 : -0.5) : pose > 1 ? -0.6 : 0.5, pose > 1 ? 1 : 0.2, d, GL, 0.85);
+    }
+    at(c2, 0, sh[1] - 86, 0.62, 0.07 * s2, () => flowerHead(c2, 1, b, open));
+    c2.restore();
+  }
+  var GOLD = "#f6b92c";
+  var GOLDS = "#e08f1c";
+  var BELLY = "#ffe9a0";
+  var MANE = "#ef5a2c";
+  function dragonBody(c2, pts, w, b, legs = [0.3, 0.72]) {
+    const n = pts.length - 1, nor = pts.map((p2, i) => {
+      const a2 = pts[Math.max(0, i - 1)], q2 = pts[Math.min(n, i + 1)], l = Math.hypot(q2[0] - a2[0], q2[1] - a2[1]) || 1;
+      return [(q2[1] - a2[1]) / l, -(q2[0] - a2[0]) / l];
+    });
+    const line = (col, k, d) => {
+      c2.strokeStyle = col;
+      c2.lineCap = "round";
+      c2.lineJoin = "round";
+      for (let i = 0; i < n; i++) {
+        const r = w(i / n);
+        c2.lineWidth = Math.max(1, r * k);
+        c2.beginPath();
+        c2.moveTo(pts[i][0] + nor[i][0] * r * d, pts[i][1] + nor[i][1] * r * d);
+        c2.lineTo(pts[i + 1][0] + nor[i + 1][0] * r * d, pts[i + 1][1] + nor[i + 1][1] * r * d);
+        c2.stroke();
+      }
+    };
+    for (const u of legs) {
+      const i = Math.round(u * n), p2 = pts[i], q2 = nor[i], r = w(u);
+      for (const d of [-0.5, 0.6]) {
+        const k = Math.sin(b * 6 + u * 9 + d * 5) * 14, a2 = [p2[0] - q2[0] * r * 0.3 + q2[1] * r * d, p2[1] - q2[1] * r * 0.3 - q2[0] * r * d], e = [a2[0] - q2[0] * r * 0.95 + k, a2[1] - q2[1] * r * 0.95 + 8];
+        shape(c2, null, r * 0.42 + 9, () => {
+          c2.moveTo(...a2);
+          c2.lineTo(...e);
+        });
+        shape(c2, null, r * 0.42 - 8, () => {
+          c2.moveTo(...a2);
+          c2.lineTo(...e);
+        }, GOLDS);
+        for (const m of [-1, 0, 1]) oval(c2, e[0] + m * r * 0.17, e[1] + r * 0.14, r * 0.1, r * 0.16, "#fffaf0", 4);
+      }
+    }
+    shape(c2, MANE, 6, () => {
+      for (let i = 2; i < n - 1; i += 2) {
+        const p2 = pts[i], q2 = nor[i], r = w(i / n), z = pts[i + 2] ?? pts[n], a2 = pts[i - 2] ?? pts[0];
+        c2.moveTo(p2[0] + q2[0] * r * 0.3 + (a2[0] - p2[0]) * 0.55, p2[1] + q2[1] * r * 0.3 + (a2[1] - p2[1]) * 0.55);
+        c2.lineTo(p2[0] + q2[0] * r * 0.95 + (a2[0] - p2[0]) * 0.4, p2[1] + q2[1] * r * 0.95 + (a2[1] - p2[1]) * 0.4);
+        c2.lineTo(p2[0] + q2[0] * r * 0.3 + (z[0] - p2[0]) * 0.55, p2[1] + q2[1] * r * 0.3 + (z[1] - p2[1]) * 0.55);
+      }
+    });
+    c2.save();
+    c2.strokeStyle = INK;
+    c2.lineCap = "round";
+    for (let i = 0; i < n; i++) {
+      c2.lineWidth = w(i / n) + 17;
+      c2.beginPath();
+      c2.moveTo(...pts[i]);
+      c2.lineTo(...pts[i + 1]);
+      c2.stroke();
+    }
+    c2.restore();
+    line(GOLDS, 1, 0);
+    line(GOLD, 0.82, 0.08);
+    line(BELLY, 0.34, -0.3);
+    c2.strokeStyle = GOLDS;
+    c2.lineWidth = 5;
+    for (let i = 2; i < n - 1; i++) {
+      const p2 = pts[i], q2 = nor[i], r = w(i / n), a2 = Math.atan2(-q2[0], q2[1]);
+      c2.beginPath();
+      c2.arc(p2[0] + q2[0] * r * (i & 1 ? 0.3 : 0.1), p2[1] + q2[1] * r * (i & 1 ? 0.3 : 0.1), r * 0.15, a2 - 1.3, a2 + 1.3);
+      c2.stroke();
+      c2.beginPath();
+      c2.moveTo(p2[0] - q2[0] * r * 0.18, p2[1] - q2[1] * r * 0.18);
+      c2.lineTo(p2[0] - q2[0] * r * 0.45, p2[1] - q2[1] * r * 0.45);
+      c2.stroke();
+    }
+    const p = pts[0], q = pts[2], a = Math.atan2(p[1] - q[1], p[0] - q[0]);
+    at(c2, p[0], p[1], w(0) / 40, a + 0.15 * Math.sin(b * 5), () => shape(c2, MANE, 8, () => {
+      c2.moveTo(-14, -20);
+      c2.bezierCurveTo(30, -56, 70, -50, 120, -66);
+      c2.bezierCurveTo(96, -34, 110, -22, 140, -10);
+      c2.bezierCurveTo(108, -2, 104, 14, 118, 40);
+      c2.bezierCurveTo(70, 26, 30, 48, -14, 20);
+      c2.closePath();
+    }));
+  }
+  function dragonHead(c2, b, jaw, dizzy = 0, shut = 0) {
+    for (let i = 0; i < 11; i++) {
+      const a = -Math.PI * 1.08 + i * Math.PI * 1.16 / 10 + 0.05 * sway(b + i);
+      at(c2, Math.cos(a) * 62, Math.sin(a) * 56 + 6, 1, a, () => shape(c2, i & 1 ? MANE : "#ff7b3a", 7, () => {
+        c2.moveTo(0, -30);
+        c2.quadraticCurveTo(54, -22, 84, 6 * sway(b + i));
+        c2.quadraticCurveTo(44, 22, 0, 30);
+        c2.closePath();
+      }));
+    }
+    for (const d of [-1, 1]) {
+      shape(c2, null, 30, () => {
+        c2.moveTo(d * 34, -70);
+        c2.quadraticCurveTo(d * 50, -130, d * 104, -158);
+        c2.moveTo(d * 54, -120);
+        c2.lineTo(d * 48, -166);
+      });
+      shape(c2, null, 16, () => {
+        c2.moveTo(d * 34, -70);
+        c2.quadraticCurveTo(d * 50, -130, d * 104, -158);
+        c2.moveTo(d * 54, -120);
+        c2.lineTo(d * 48, -166);
+      }, "#fff0bd");
+    }
+    const j = jaw * 34;
+    shape(c2, "#8d2338", 8, () => {
+      c2.moveTo(-48, 50);
+      c2.quadraticCurveTo(-46, 98 + j, 0, 104 + j);
+      c2.quadraticCurveTo(46, 98 + j, 48, 50);
+      c2.closePath();
+    });
+    if (jaw > 0.1) oval(c2, 0, 84 + j * 0.7, 26, 12 + j * 0.2, "#ff8a80", 0);
+    shape(c2, MANE, 7, () => {
+      c2.moveTo(-26, 98 + j);
+      c2.lineTo(0, 142 + j);
+      c2.lineTo(26, 98 + j);
+      c2.quadraticCurveTo(0, 108 + j, -26, 98 + j);
+    });
+    shape(c2, GOLD, 9, () => {
+      c2.moveTo(-74, -34);
+      c2.bezierCurveTo(-72, -96, 72, -96, 74, -34);
+      c2.bezierCurveTo(78, 0, 60, 14, 66, 38);
+      c2.bezierCurveTo(70, 74, 30, 70, 0, 66);
+      c2.bezierCurveTo(-30, 70, -70, 74, -66, 38);
+      c2.bezierCurveTo(-60, 14, -78, 0, -74, -34);
+    });
+    for (const d of [-1, 1]) {
+      shape(c2, "#fffaf0", 5, () => poly(c2, [[d * 44, 60], [d * 24, 64], [d * 35, 84]]));
+      oval(c2, d * 21, 30, 17, 14, "#ffd45e", 6);
+      oval(c2, d * 20, 31, 6, 5, INK, 0);
+      if (shut > 0.5) shape(c2, null, 8, () => {
+        c2.moveTo(d * 16, -26);
+        c2.quadraticCurveTo(d * 36, -12, d * 56, -28);
+      });
+      else {
+        oval(c2, d * 36, -26, 22, 24, "#fffaf0", 7);
+        if (dizzy > 0.5) shape(c2, null, 5, () => {
+          for (let i = 0; i < 16; i++) {
+            const g = i * 0.7 + b * 5, r = 2 + i;
+            c2.lineTo(d * 36 + Math.cos(g) * r, -26 + Math.sin(g) * r);
+          }
+        });
+        else oval(c2, d * 30, -24, 8, 10, INK, 0);
+      }
+      shape(c2, MANE, 6, () => {
+        c2.moveTo(d * 10, -48);
+        c2.quadraticCurveTo(d * 40, -78, d * 74, -56);
+        c2.quadraticCurveTo(d * 42, -58, d * 14, -36);
+        c2.closePath();
+      });
+      shape(c2, null, 14, () => {
+        c2.moveTo(d * 52, 40);
+        c2.bezierCurveTo(d * 100, 30, d * 116, 70, d * 150, 44 + 16 * sway(b));
+      });
+      shape(c2, null, 6, () => {
+        c2.moveTo(d * 52, 40);
+        c2.bezierCurveTo(d * 100, 30, d * 116, 70, d * 150, 44 + 16 * sway(b));
+      }, "#ffd45e");
+    }
+  }
+  function arm(c2, bend, w0, w1, col, shade) {
+    const side = (d, k) => [[d * w1 / 2 * k, 40], [bend + d * w0 / 2 * k, 1200]], path = (k, off = 0) => {
+      const [a, b] = side(-1, k), [e, f] = side(1, k);
+      c2.moveTo(a[0] + off, a[1]);
+      c2.quadraticCurveTo(a[0] + off - 4, 500, b[0] + off, b[1]);
+      c2.lineTo(f[0] + off, f[1]);
+      c2.quadraticCurveTo(e[0] + off + 4, 500, e[0] + off, e[1]);
+      c2.closePath();
+    };
+    shape(c2, col, 9, () => path(1));
+    shape(c2, shade, 0, () => path(0.24, -w1 * 0.3));
+  }
+  function visitor(c2, i, grab) {
+    const k = i % 4;
+    if (k === 1) {
+      arm(c2, 0, 104, 70, "#cfd6e6", "#9aa3ba");
+      shape(c2, "#e4e9f3", 8, () => c2.roundRect(-52, 20, 104, 40, 14));
+      hand(c2, [0, 0], -Math.PI / 2, 1 - grab, 1, "#dfe5f0", 1.9);
+      return;
+    }
+    if (k === 2) {
+      shape(c2, null, 58, () => {
+        c2.moveTo(0, 1100);
+        c2.lineTo(0, 40);
+      });
+      shape(c2, null, 42, () => {
+        c2.moveTo(0, 1100);
+        c2.lineTo(0, 40);
+      }, "#f0465a");
+      at(c2, 0, -18, 2.3, -Math.PI / 2, () => shape(c2, "#f0465a", 4.5, () => {
+        const o = 0.5 * (1 - grab);
+        c2.arc(0, 0, 32, 0.12 + o, -0.12 - o + TAU2);
+        c2.lineTo(0, 0);
+        c2.closePath();
+      }));
+      return;
+    }
+    if (k === 3) {
+      shape(c2, "#b8c0d6", 9, () => {
+        c2.moveTo(-56, 1100);
+        c2.bezierCurveTo(-80, 200, -76, 60, -40, -40);
+        c2.quadraticCurveTo(-28, -72, -14, -40);
+        c2.quadraticCurveTo(0, -90 + grab * 30, 14, -40);
+        c2.quadraticCurveTo(30, -70, 42, -30);
+        c2.bezierCurveTo(78, 60, 80, 200, 56, 1100);
+        c2.closePath();
+      });
+      shape(c2, "#56607f", 9, () => c2.rect(-70, 210, 140, 900));
+      return;
+    }
+    arm(c2, 0, 150, 92, JK, JKS);
+    shape(c2, JK, 8, () => c2.roundRect(-54, 40, 108, 44, 16));
+    hand(c2, [0, 0], -Math.PI / 2, 1 - grab, 1, GL, 1.9);
+  }
+  var NUMS = ["001", "007", "077", "002", "777", "003", "010", "111"];
+  var BAD = ["998", "864", "999", "731"];
+  function lot(c2, v, t) {
+    const b = t.b, ds = t.s.chart.draws.filter((q) => q.press >= b - t.lb - 0.1 && q.press < b - t.lb + 33), i0 = Math.max(0, ds.findIndex((q, i) => b < (ds[i + 1]?.press ?? Infinity) - 0.42)), d = ds[i0], pr = act(t, d.press, d.demo), tk = act(t, d.take, d.demo);
+    const g = c2.createLinearGradient(0, v.y0, 0, 760);
+    g.addColorStop(0, "#8fd8f2");
+    g.addColorStop(1, "#fff1c9");
+    c2.fillStyle = g;
+    c2.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    rays(c2, v, 450, 430, b * 0.05, "rgba(255,255,255,.35)", 14);
+    for (let x = Math.floor(v.x0 / 300) * 300 - 150; x < v.x1; x += 300) {
+      shape(c2, "#d8ecee", 8, () => c2.rect(x + 20, 120, 260, 620));
+      shape(c2, null, 12, () => {
+        c2.moveTo(x + 60, 330);
+        c2.lineTo(x + 130, 200);
+        c2.moveTo(x + 90, 380);
+        c2.lineTo(x + 180, 220);
+      }, "#fff");
+    }
+    shape(c2, "#ef3b36", 9, () => c2.rect(v.x0 - 20, 40, v.x1 - v.x0 + 40, 96));
+    for (let x = Math.floor(v.x0 / 90) * 90, i = 0; x < v.x1; x += 90, i++) shape(c2, i & 1 ? "#fffaf0" : "#ef3b36", 8, () => {
+      c2.moveTo(x, 130);
+      c2.lineTo(x + 90, 130);
+      c2.lineTo(x + 90, 172);
+      c2.arc(x + 45, 172, 45, 0, Math.PI);
+      c2.closePath();
+    });
+    c2.fillStyle = "#e8c79a";
+    c2.fillRect(v.x0, 740, v.x1 - v.x0, v.y1 - 740);
+    c2.strokeStyle = "#d6ae7c";
+    c2.lineWidth = 6;
+    for (let y = 800; y < v.y1; y += 90) {
+      c2.beginPath();
+      c2.moveTo(v.x0, y);
+      c2.lineTo(v.x1, y);
+      c2.stroke();
+    }
+    for (let x = -14; x < 24; x++) {
+      c2.beginPath();
+      c2.moveTo(450 + (x * 150 - 450) * 0.7, 740);
+      c2.lineTo(450 + (x * 150 - 450) * 1.5, v.y1);
+      c2.stroke();
+    }
+    shape(c2, null, 9, () => {
+      c2.moveTo(v.x0, 742);
+      c2.lineTo(v.x1, 742);
+    });
+    for (const [x, i] of [[-330, 0], [-210, 1], [-90, 2], [1010, 2], [1130, 0], [1250, 1], [1370, 2]]) if (x > v.x0 - 80 && x < v.x1 + 80) clerk(c2, x, 960, 1.05, i, t, x < 450 ? 1 : -1);
+    const zo = t.s.chart.marks.filter((m) => m.kind === "dozo" && m.beat <= b).pop(), zd = zo ? b - zo.beat : 9, z = zd < 0.9 ? out(zd / 0.16) * (1 - ease((zd - 0.5) / 0.3)) : 0, joy = tk.ok ? dip(b - tk.at, 0.9) : 0;
+    at(c2, 520, 700 - 5 * beatPulse(b) - joy * 26, 1.5, 0, () => {
+      shape(c2, "#e23d3d", 8, () => {
+        c2.moveTo(-92, 40);
+        c2.bezierCurveTo(-104, -90, -70, -146, 0, -146);
+        c2.bezierCurveTo(70, -146, 104, -90, 92, 40);
+        c2.closePath();
+      });
+      shape(c2, "#fffaf0", 6, () => poly(c2, [[-26, -140], [26, -140], [0, -84]]));
+      for (const y of [-60, -20]) oval(c2, 0, y, 8, 8, "#ffd84f", 4);
+      at(c2, 0, -200, 1, 0.1 * Math.sin(b * Math.PI / 2) - z * 0.12, () => {
+        oval(c2, 0, 0, 62, 62, "#cfd6e6", 8);
+        shape(c2, "#e23d3d", 7, () => {
+          c2.arc(0, -14, 62, Math.PI, 0);
+          c2.quadraticCurveTo(0, -34, -62, -14);
+        });
+        shape(c2, "#b92c2c", 7, () => {
+          c2.moveTo(-62, -14);
+          c2.quadraticCurveTo(-110, -14, -104, 6);
+          c2.quadraticCurveTo(-60, -10, 0, -26);
+          c2.closePath();
+        });
+        const e = joy > 0.2 || z > 0.4;
+        for (const q of [-1, 1]) if (e) shape(c2, null, 7, () => {
+          c2.moveTo(q * 24 - 13, 6);
+          c2.quadraticCurveTo(q * 24, -10, q * 24 + 13, 6);
+        });
+        else {
+          oval(c2, q * 24, 2, 14, 15, "#fff", 5);
+          oval(c2, q * 24 - 5, 5, 6, 8, INK, 0);
+        }
+        shape(c2, "#f6ad4a", 6, () => poly(c2, [[-15, 20], [15, 20], [0, 42]]));
+        if (z > 0.2) shape(c2, "#8d2338", 5, () => c2.ellipse(0, 47, 11, 11 * z, 0, 0, 7));
+      });
+      const p2 = [lerp(-84, -188, z), lerp(-10, -46, z)];
+      limb(c2, [-78, -100], elbow([-78, -100], p2, 80, 80, -1), p2, 54, 44, "#e23d3d", "#b92c2c");
+      hand(c2, p2, Math.PI + 0.35 * z - 0.2, z, -1, "#cfd6e6", 1);
+      limb(c2, [78, -100], [120, -40], [92, 10], 54, 44, "#e23d3d", "#b92c2c");
+    });
+    if (zd < 0.9) bubble(c2, 200, 330, "どうぞ", spring(zd * BEAT, 26, 9) * (1 - ease((zd - 0.6) / 0.3)), -0.06, [80, 76]);
+    for (const x of [130, 790]) {
+      shape(c2, null, 40, () => {
+        c2.moveTo(x, 760);
+        c2.lineTo(x, 1240);
+      });
+      shape(c2, null, 24, () => {
+        c2.moveTo(x, 760);
+        c2.lineTo(x, 1240);
+      }, "#c3cad8");
+    }
+    shape(c2, "#4a4d66", 9, () => c2.roundRect(90, 1130, 740, 46, 18));
+    shape(c2, "#4a4d66", 9, () => c2.roundRect(70, 880, 780, 70, 24));
+    shape(c2, "#5d6180", 9, () => {
+      c2.moveTo(130, 730);
+      c2.lineTo(790, 730);
+      c2.lineTo(850, 890);
+      c2.lineTo(70, 890);
+      c2.closePath();
+    });
+    const spinning = b >= pr.at && b < tk.at && b < tk.dead, digits = tk.ok ? tk.good ? NUMS[i0 % 8] : "108" : b > tk.dead ? BAD[i0 % 4] : pr.ok ? "" : "", shown = b - (tk.ok ? tk.at : tk.dead);
+    shape(c2, "#2f3350", 10, () => c2.roundRect(430, 520, 380, 270, 26));
+    shape(c2, tk.ok ? "#ffc629" : "#3f8cf0", 7, () => c2.roundRect(454, 544, 332, 222, 14));
+    if (tk.ok) {
+      c2.save();
+      c2.beginPath();
+      c2.roundRect(454, 544, 332, 222, 14);
+      c2.clip();
+      c2.fillStyle = "#ffe98a";
+      for (let i = 0; i < 12; i++) {
+        const a = i * TAU2 / 12 + b * 0.5;
+        c2.beginPath();
+        c2.moveTo(620, 655);
+        c2.arc(620, 655, 300, a, a + 0.26);
+        c2.fill();
+      }
+      c2.restore();
+    }
+    for (let k = 0; k < 3; k++) {
+      const x = 474 + k * 100, hop = tk.ok ? -26 * dip(shown - k * 0.08, 0.5) : 0;
+      shape(c2, "#fffaf0", 7, () => c2.roundRect(x, 586 + hop, 92, 136, 12));
+      c2.save();
+      c2.beginPath();
+      c2.roundRect(x + 4, 590 + hop, 84, 128, 10);
+      c2.clip();
+      if (digits) text(c2, digits[k], x + 46, 660 + hop, 104, tk.ok ? "#ef3b36" : "#5b6e9c");
+      else if (spinning || pr.ok) {
+        const q = (b * 9 + k * 3.3) % 10;
+        for (const j of [-1, 0, 1]) text(c2, String((Math.floor(q) + j + 20) % 10), x + 46, 660 + (q % 1 - j) * -120, 104, "#7d86a8");
+      } else text(c2, "−", x + 46, 660, 90, "#b9bfd2");
+      c2.restore();
+    }
+    const len = d.take - d.press, run = pr.at < 99999 ? clamp((b - pr.at) / Math.max(0.2, d.take - pr.at)) : 0, step = Math.floor(run * len * 2 + 0.02), tick2 = pr.ok && run < 1 ? 1 - (b - d.press) * 2 % 1 : 0, gone = tk.ok;
+    const paper = (x, y, h, r, s = 1) => at(c2, x, y, s, r, () => {
+      shape(c2, "#fffdf6", 7, () => {
+        c2.moveTo(-66, 0);
+        c2.lineTo(-66, -h);
+        for (let i = 0; i < 6; i++) c2.lineTo(-66 + (i + 0.5) * 22, -h - (i & 1 ? 0 : 9));
+        c2.lineTo(66, -h);
+        c2.lineTo(66, 0);
+        c2.closePath();
+      });
+    });
+    if (pr.ok && !gone) {
+      const h = Math.min(230, (step + tick2 * 0 + 1) / (len * 2) * 210) * (b > tk.dead ? 1 : 1), droop = b > tk.dead ? ease((b - tk.dead) / 0.4) : 0;
+      paper(240, 610 + jolt(tick2 * 0.2, 30, 3) * 4, h, droop * 1.2 + 0.03 * Math.sin(b * 25) * (run < 1 ? 1 : 0));
+      if (run > 0.75 && !droop) impact(c2, 240, 610 - h, (run - 0.75) * 0.4, "#ffe45c", 60, 8);
+    }
+    const sh = pr.ok && run < 1 ? 4 * Math.sin(b * 60) : 0;
+    shape(c2, "#fffaf0", 10, () => c2.roundRect(130 + sh, 604, 220, 190, 20));
+    shape(c2, INK, 0, () => c2.roundRect(152 + sh, 616, 176, 26, 13));
+    for (let i = 0; i < 6; i++) oval(c2, 172 + i * 27 + sh, 629, 8, 8, pr.ok && !gone && i / 6 < run ? "#4fd0ff" : "#3a4a78", 0);
+    at(c2, 240 + sh, 716, 0.5, 0.06 * sway(b), () => flowerHead(c2, 1, b, joy));
+    shape(c2, null, 8, () => {
+      c2.moveTo(196, 794);
+      c2.bezierCurveTo(196, 830, 330, 800, 330, 850);
+    });
+    const push = pr.ok ? dip(b - pr.at, 0.4) : 0, s0 = soon(t, pr, 0.9);
+    shape(c2, "#3a3d56", 9, () => c2.roundRect(246, 838, 168, 72, 16));
+    oval(c2, 330, 842, 62, 24, "#22253c", 8);
+    shape(c2, hex("#2f7bff", "#8fd8ff", s0 * beatPulse(b * 2)), 8, () => {
+      const h = 40 + 16 * s0 - 36 * push;
+      c2.moveTo(278, 842);
+      c2.lineTo(278, 842 - h);
+      c2.quadraticCurveTo(330, 804 - h, 382, 842 - h);
+      c2.lineTo(382, 842);
+      c2.quadraticCurveTo(330, 866, 278, 842);
+    });
+    if (pr.ok) impact(c2, 330, 800, (b - pr.at) * BEAT, "#fffaf0", 100, 10);
+    const nx = ds[i0 + 1], come = i0 ? ease((b - d.press + 0.42) / 0.3) : ease((b - d.press + 1.4) / 0.6), home2 = [330, 1e3 + 330 * (1 - come)], rdy = soon(t, pr, 0.5);
+    let p = [home2[0], home2[1] - 46 * rdy * 0.2], gr = 0.15;
+    if (pr.ok) {
+      const e = b - pr.at;
+      p = e < 0.22 ? [330, 880 + 40 * ease(e / 0.22)] : mix([330, 920], [250, 700], ease((e - 0.22) / 0.4));
+    } else if (b > pr.dead) p = [330 + 20 * Math.sin(b * 30) * (1 - ease((b - pr.dead) / 0.5)), 980];
+    if (tk.ok) {
+      const e = b - tk.at;
+      gr = 1;
+      p = mix([250, 520], [270, 400], out(e / 0.3));
+      if (nx) p[1] += 900 * ease((b - (nx.press - 0.95)) / 0.5);
+      else p[1] += 900 * ease((e - 1.6) / 0.6);
+      const s = spring(e * BEAT, 20, 7);
+      paper(p[0], p[1] - 40, 190, 0.2 * (1 - s));
+      text(c2, `${Number(digits)}`, p[0], p[1] - 130, digits[0] === "0" ? 100 : 70, tk.good ? "#ef3b36" : "#5b6e9c");
+      impact(c2, p[0], p[1] - 130, e * BEAT, "#fffaf0", 150, 14);
+    } else if (pr.ok && b > tk.dead) {
+      p = [250, 700 + 260 * ease((b - tk.dead) / 0.5)];
+    }
+    at(c2, p[0], p[1] + 60, 1, lerp(-0.12, 0.06, clamp((p[1] - 700) / 300)), () => visitor(c2, i0, gr));
+  }
+  function swing(t) {
+    const s = t.s.chart.swings.filter((q) => q >= t.b - t.lb - 0.1), i = s.findIndex((q) => q > t.b);
+    const next = i < 0 ? (s[s.length - 1] ?? t.b) + 2 : s[i], prev = i < 0 ? s[s.length - 1] ?? t.b : i ? s[i - 1] : next - 2;
+    return { k: clamp((t.b - prev) / Math.min(4, next - prev)), prev, next };
+  }
+  function dragon(c2, v, t) {
+    const b = t.b, { k, next } = swing(t), a = (k - 0.04) * TAU2, side = -Math.sin(a);
+    fill(c2, v, "#35b0ab");
+    rays(c2, v, 450, 420, b * 0.04, "#46c0b8", 18);
+    oval(c2, 450, 420, 210, 210, "#ff6a4d", 9);
+    for (const [x, y, s] of [[60, 230, 1], [820, 150, 0.8], [1180, 300, 1.1], [-320, 180, 0.9], [330, -160, 0.9], [760, -260, 1]]) at(c2, x + 14 * sway(b / 4 + x), y, s, 0, () => {
+      shape(c2, "#fffaf0", 8, () => {
+        c2.moveTo(-120, 40);
+        c2.bezierCurveTo(-170, 40, -160, -30, -100, -24);
+        c2.bezierCurveTo(-90, -86, 10, -86, 20, -34);
+        c2.bezierCurveTo(80, -70, 140, -10, 110, 40);
+        c2.closePath();
+      });
+      for (const q of [-60, 40]) shape(c2, null, 7, () => {
+        for (let i = 0; i < 14; i++) {
+          const g = i * 0.5, r = 3 + i * 1.7;
+          c2.lineTo(q + Math.cos(g) * r, 2 + Math.sin(g) * r * 0.8);
+        }
+      }, "#9ad9d2");
+    });
+    shape(c2, "#c9463c", 9, () => c2.rect(v.x0 - 20, 850, v.x1 - v.x0 + 40, v.y1 - 830));
+    c2.strokeStyle = "#a83229";
+    c2.lineWidth = 7;
+    for (let i = -9; i < 20; i++) {
+      c2.beginPath();
+      c2.moveTo(i * 110, 856);
+      c2.lineTo(450 + (i * 110 - 450) * 1.9, v.y1);
+      c2.stroke();
+    }
+    for (const y of [920, 1030, 1200, 1400]) {
+      c2.beginPath();
+      c2.moveTo(v.x0, y);
+      c2.lineTo(v.x1, y);
+      c2.stroke();
+    }
+    for (let x = Math.floor(v.x0 / 260) * 260 + 60; x < v.x1; x += 260) {
+      shape(c2, "#ffc629", 7, () => c2.rect(x - 6, v.y0 - 20, 12, 60 - v.y0));
+      at(c2, x, 74 + 6 * sway(b + x), 1, 0.06 * sway(b / 2 + x), () => {
+        oval(c2, 0, 0, 56, 46, "#ef3b36", 8);
+        shape(c2, null, 5, () => {
+          c2.ellipse(0, 0, 26, 45, 0, 0, 7);
+        }, "#b92c2c");
+        shape(c2, "#ffc629", 6, () => {
+          c2.rect(-26, -54, 52, 14);
+          c2.rect(-26, 40, 52, 14);
+        });
+      });
+    }
+    const HL = [150, 770 + 46 * Math.cos(a)], HR = [750, 770 + 46 * Math.cos(a)], A = [HL[0] - 10, HL[1]], B = [HR[0], HR[1]], midY = 640 + 392 * Math.cos(a), pts = [];
+    for (let i = 0; i <= 26; i++) {
+      const u = i / 26, w = Math.sin(Math.PI * u) ** 0.72;
+      pts.push([lerp(A[0], B[0], u) + 10 * Math.sin(u * 14 + b * 5) * (1 - w), lerp(A[1], B[1], u) + (midY - HL[1]) * w]);
+    }
+    const gao = t.s.chart.marks.filter((m) => m.kind === "gao" && m.beat <= b && m.beat > b - 1.6).pop(), gd = gao ? b - gao.beat : 9;
+    const rope = () => {
+      dragonBody(c2, pts, (u) => (40 + 26 * Math.sin(Math.PI * clamp(u * 0.9 + 0.12))) * (1 + 0.24 * side * Math.sin(Math.PI * u)), b);
+    };
+    const player2 = () => {
+      const ns = t.notes, last = ns.filter((n) => t.s.judge[n.id] && t.s.at[n.id] <= b).pop(), e = last ? b - t.s.at[last.id] : 99, ok = last ? hit(t.s, last) : false, fast = next - (last?.tap ?? -9) < 1.2, len = fast ? 0.72 : 1, up = ok && e < len ? 4 * (e / len) * (1 - e / len) : 0, s0 = t.acts.some((q) => q > b - 0.6 && !ns.some((n) => t.s.at[n.id] === q)), load = ns.reduce((m, n) => {
+        const d = n.tap - b;
+        return !t.s.judge[n.id] && d > 0 && d < 0.45 ? Math.max(m, 1 - d / 0.45) : m;
+      }, 0);
+      const walk = t.lb < 3.6 && !ns.some((n) => n.tap < b - t.lb + 3.9), x = walk ? lerp(v.x0 - 160, 450, ease((t.lb - 1.6) / 1.8)) : 450;
+      oval(c2, x, 1012, 120 - 50 * up, 20 - 8 * up, "rgba(70,10,20,.35)", 0);
+      if (last && !ok && e < 1.05) {
+        const f = ease((e - 0.7) / 0.3);
+        at(c2, x, 1010, 1, 0, () => {
+          c2.scale(1 + 0.75 * (1 - f), 0.24 + 0.76 * f);
+          bboy(c2, b, 0, 0, 0);
+        });
+        for (let i = 0; i < 3; i++) star(c2, x + Math.cos(b * 5 + i * 2.1) * 130, 860 + Math.sin(b * 5 + i * 2.1) * 26, 24, "#ffe45c", b);
+        return;
+      }
+      at(c2, x, 1006 - 214 * up, 1.12, 0, () => bboy(c2, b, up > 0.12 ? 1 + (last?.id ?? 0) % 3 : 0, Math.max(load, s0 ? 0.6 : 0, ok ? dip(e - len, 0.3) * 0.7 : 0) + (walk ? 0.12 * Math.abs(Math.sin(b * 6)) : 0), up));
+      if (ok) impact(c2, x, 1010, e * BEAT, "#fffaf0", 130, 12);
+    };
+    if (side < 0) rope();
+    player2();
+    if (side >= 0) rope();
+    for (const [p, d, i] of [[HL, -1, 0], [HR, 1, 2]]) {
+      clerk(c2, p[0] + d * 66, 1030, 1.15, i, t, -d, 0.12 * Math.abs(Math.sin(a / 2)));
+      limb(c2, [p[0] + d * 62, 880], [p[0] + d * 54, 820], [p[0] + d * 14, p[1] + 10], 46, 36, "#56607f");
+    }
+    const shout = gd < 1 ? Math.sin(Math.PI * clamp(gd / 1)) : 0;
+    at(c2, HR[0] - 8, HR[1] - 62, 0.98 + shout * 0.36, 0.16 * Math.sin(a) - shout * 0.1, () => dragonHead(c2, b, Math.max(shout, 0.25 + 0.2 * Math.cos(a)), next - b > 2.2 ? 0 : next - swing(t).prev < 1.2 && t.lb > 4 ? 1 : 0, next - b > 2 && k > 0.2 ? 1 : 0));
+    if (gd < 1.2) bubble(c2, 560, 470, "はやく！", spring(gd * BEAT, 24, 9) * (1 - ease((gd - 0.9) / 0.25)), 0.05, [120, 96], "#ffe45c");
+  }
+  var POSES = [
+    { hl: [-150, -230], hr: [112, -470], fl: [-74, 0], fr: [70, 0], tilt: 0.14, lean: 0.05, up: 0 },
+    { hl: [-118, -320], hr: [70, -214], fl: [-46, 0], fr: [56, 0], tilt: -0.12, lean: -0.04, up: 0 },
+    { hl: [-176, -300], hr: [176, -300], fl: [-70, 0], fr: [70, 0], tilt: 0, lean: 0, up: 0 },
+    { hl: [-128, -474], hr: [116, -300], fl: [-58, -46], fr: [64, -70], tilt: 0.1, lean: 0, up: 46 },
+    { hl: [-178, -396], hr: [150, -206], fl: [-104, 0], fr: [54, -4], tilt: -0.16, lean: -0.1, up: 0, point: true },
+    { hl: [-120, -186], hr: [170, -420], fl: [-30, 0], fr: [84, -64], tilt: 0.16, lean: 0.1, up: 0, point: true }
+  ];
+  function idolFig(c2, b, q, turn, lit, flat = "#3a2f7a") {
+    const g = c2.createLinearGradient(0, -480, 0, 0);
+    g.addColorStop(0, "#120616");
+    g.addColorStop(0.36, "#4a0a4a");
+    g.addColorStop(0.62, "#e0189a");
+    g.addColorStop(1, "#ff9ed6");
+    const col = lit > 0.02 ? g : flat, sx = Math.cos(turn), fl = Math.abs(Math.sin(turn));
+    c2.save();
+    c2.translate(0, -q.up);
+    c2.rotate(q.lean);
+    c2.fillStyle = col;
+    c2.strokeStyle = col;
+    c2.lineCap = c2.lineJoin = "round";
+    const X = (p) => [p[0] * (Math.abs(sx) < 0.25 ? 0.25 : sx), p[1]];
+    const stroke = (w2, ...p) => {
+      c2.lineWidth = w2;
+      c2.beginPath();
+      c2.moveTo(...p[0]);
+      if (p.length === 3) c2.quadraticCurveTo(...p[1], ...p[2]);
+      else c2.lineTo(...p[1]);
+      c2.stroke();
+    };
+    for (const [d, f0] of [[-1, q.fl], [1, q.fr]]) {
+      const f = X(f0), h = X([d * 22, -186]), kn = joint(h, [f[0], f[1] - 22], 90, 84, -d);
+      stroke(32, h, kn);
+      stroke(26, kn, [f[0], f[1] - 26]);
+      c2.beginPath();
+      c2.ellipse(f[0] + d * 8 * sx, f[1] - 12, 34, 20, 0, 0, 7);
+      c2.fill();
+      c2.beginPath();
+      c2.roundRect(f[0] - 19, f[1] - 50, 38, 34, 10);
+      c2.fill();
+    }
+    const W = 104 + 26 * fl + 4 * sway(b * 2), Y = -148 - 18 * fl;
+    c2.beginPath();
+    c2.moveTo(-32, -262);
+    c2.bezierCurveTo(-60, -240, -W, -210, -W, Y);
+    for (let i = 0; i < 6; i++) {
+      const x0 = -W + i * W / 3, x1 = x0 + W / 3;
+      c2.quadraticCurveTo((x0 + x1) / 2, Y + 32, x1, Y + (i === 5 ? 0 : 6));
+    }
+    c2.bezierCurveTo(W, -210, 60, -240, 32, -262);
+    c2.closePath();
+    c2.fill();
+    c2.beginPath();
+    c2.moveTo(-36, -254);
+    c2.quadraticCurveTo(-50, -330, -30, -342);
+    c2.lineTo(30, -342);
+    c2.quadraticCurveTo(50, -330, 36, -254);
+    c2.closePath();
+    c2.fill();
+    for (const [d, p0] of [[-1, q.hl], [1, q.hr]]) {
+      const s = X([d * 40, -322]), p = X(p0), e = elbow(s, p, 74, 72, d);
+      c2.beginPath();
+      c2.arc(s[0], s[1] + 2, 25, 0, 7);
+      c2.fill();
+      stroke(23, s, e);
+      stroke(19, e, p);
+      c2.beginPath();
+      c2.arc(p[0], p[1], 15, 0, 7);
+      c2.fill();
+      const a = Math.atan2(p[1] - e[1], p[0] - e[0]);
+      for (const k of q.point && p0[1] < -380 ? [0] : [-0.6, -0.2, 0.2, 0.6]) stroke(9, p, [p[0] + Math.cos(a + k) * 32, p[1] + Math.sin(a + k) * 32]);
+    }
+    c2.save();
+    if (lit > 0.02) c2.fillStyle = "#1d0822";
+    c2.translate(0, -396);
+    c2.rotate(q.tilt);
+    const w = 12 * sway(b) + 30 * fl;
+    c2.beginPath();
+    c2.ellipse(0, 0, 50, 52, 0, 0, 7);
+    c2.fill();
+    c2.beginPath();
+    c2.ellipse(0, -14, 57, 48, 0, 0, 7);
+    c2.fill();
+    for (const d of [-1, 1]) {
+      c2.beginPath();
+      c2.moveTo(d * 34, -20);
+      c2.quadraticCurveTo(d * 72, 10, d * 58, 52);
+      c2.quadraticCurveTo(d * 46, 40, d * 28, 34);
+      c2.closePath();
+      c2.fill();
+    }
+    c2.beginPath();
+    c2.arc(30, -56, 27, 0, 7);
+    c2.fill();
+    c2.beginPath();
+    c2.moveTo(22, -78);
+    c2.bezierCurveTo(96, -92, 118 + w, -40, 98 + w, 4);
+    c2.bezierCurveTo(120 + w, 10, 132 + w, -4, 130 + w, -18);
+    c2.bezierCurveTo(152 + w, 26, 116 + w, 58, 80 + w, 44);
+    c2.bezierCurveTo(92 + w, 34, 92, 24, 88, 16);
+    c2.bezierCurveTo(74, 20, 60, 8, 64, -6);
+    c2.bezierCurveTo(70, -26, 58, -36, 36, -34);
+    c2.closePath();
+    c2.fill();
+    c2.restore();
+    c2.restore();
+  }
+  function lamp(c2, b, lit, load, aim = 0.7) {
+    const h = load * 40 - lit * 24;
+    oval(c2, 0, 4, 96, 16, "rgba(0,0,0,.3)", 0);
+    for (const d of [-1, 1]) {
+      const f = [d * (40 + lit * 26), 0], a = [d * 22, -120 + h];
+      limb(c2, a, joint(a, f, 66, 66, -d), [f[0], f[1] - 12], 50, 40, "#34324a", "#24223a");
+      oval(c2, f[0] + d * 10, f[1] - 8, 36, 17, "#24223a", 7);
+    }
+    shape(c2, "#34324a", 8, () => {
+      c2.moveTo(-56, -106 + h);
+      c2.quadraticCurveTo(-66, -210 + h, -40, -238 + h);
+      c2.lineTo(40, -238 + h);
+      c2.quadraticCurveTo(66, -210 + h, 56, -106 + h);
+      c2.lineTo(76 + lit * 16, -46 + h);
+      c2.lineTo(8, -84 + h);
+      c2.lineTo(-76 - lit * 16, -46 + h);
+      c2.closePath();
+    });
+    shape(c2, "#fffaf0", 5, () => poly(c2, [[-16, -238 + h], [16, -238 + h], [0, -176 + h]]));
+    for (const d of [-1, 1]) {
+      const a = [d * 44, -220 + h], p = [d * lerp(84, 140, lit), lerp(-140, -290, lit) + h - load * -12];
+      limb(c2, a, elbow(a, p, 64, 62, d), p, 44, 34, "#34324a", "#24223a");
+      hand(c2, p, d < 0 ? Math.PI + lit * 0.8 : -lit * 0.8, lit, d, "#24223a", 0.75);
+    }
+    at(c2, 0, -244 + h, 1 + lit * 0.12, 0.05 * sway(b) + aim * 0.16 * lit, () => {
+      if (lit > 0.02) {
+        oval(c2, 0, -86, 150 * lit, 150 * lit, "rgba(255,240,140,.4)", 0);
+        oval(c2, 0, -86, 96 * lit, 96 * lit, "rgba(255,250,210,.7)", 0);
+      }
+      const col = hex("#e8862a", "#fff3a8", Math.max(lit, load * 0.5)), br = (w, k) => {
+        shape(c2, null, w, () => {
+          c2.moveTo(0, 6);
+          c2.lineTo(0, -92);
+          for (const q of [-2, -1, 1, 2]) {
+            c2.moveTo(0, -34 - 14 * (2 - Math.abs(q)));
+            c2.quadraticCurveTo(q * 24, -44, q * 26, -78 - (2 - Math.abs(q)) * 14);
+          }
+        }, k);
+      };
+      br(26, INK);
+      br(12, col);
+      for (const [x, y] of [[0, -100], [-52, -84], [52, -84], [-26, -98], [26, -98]]) oval(c2, x, y, 13 + load * 4 * Math.abs(Math.sin(b * 30)), 13 + load * 4 * Math.abs(Math.sin(b * 30)), hex("#ffb62e", "#fffbe0", Math.max(lit, load * 0.7)), 5);
+      for (const d of [-1, 1]) oval(c2, d * 11, -8, 5, 8, INK, 0);
+    });
+  }
+  function idolState(t, ns) {
+    const past = ns.filter((n) => n.tap <= t.b), nx = ns.find((n) => n.tap > t.b), pv = past[past.length - 1], gap = nx ? nx.tap - (pv?.tap ?? -99) : 9, w = Math.min(1, gap * 0.8), d = nx ? nx.tap - t.b : 9, k = nx && d < w ? 1 - d / w : 0;
+    return { pose: POSES[(k > 0.5 ? nx.id : pv?.id ?? 1) % 6], turn: k > 0 ? ease(k) * TAU2 * (gap > 0.8 ? 1 : 0.5) + (gap > 0.8 ? 0 : k > 0.5 ? Math.PI : 0) : 0, k, pv };
+  }
+  var flash = (t, ns) => {
+    const n = ns.filter((q) => hit(t.s, q) && t.s.at[q.id] <= t.b).pop(), e = n ? t.b - t.s.at[n.id] : 99;
+    return { n, e, lit: e < 0.86 ? 1 - ease((e - 0.6) / 0.24) : 0 };
+  };
+  function idol(c2, v, t) {
+    const b = t.b, ns = t.notes, { pose, turn, k, pv } = idolState(t, ns), { n, e, lit } = flash(t, ns), bad = ns.filter((q) => t.s.judge[q.id] === 3 && t.s.at[q.id] <= b).pop(), be = bad ? b - t.s.at[bad.id] : 99, wrong2 = be < 1 && be < e ? 1 - ease((be - 0.75) / 0.2) : 0, L = [220, 1080], ID = [570, 850];
+    const COL = [["#ffd23f", "#ffe98a"], ["#38c5e8", "#8fe6f5"], ["#ff8a5c", "#ffc29a"], ["#7be3a4", "#c4f5d4"], ["#b48cff", "#dcc8ff"]][(n?.id ?? 0) % 5];
+    fill(c2, v, lit > 0.3 ? COL[0] : "#1e1846");
+    if (lit > 0.3) rays(c2, v, ID[0], 620, b * 0.3, COL[1], 18);
+    else {
+      c2.fillStyle = "#2a2258";
+      for (let x = Math.floor(v.x0 / 120) * 120; x < v.x1; x += 120) c2.fillRect(x, v.y0, 60, 900 - v.y0);
+    }
+    for (const [x, d] of [[v.x0, 1], [v.x1, -1]]) shape(c2, lit > 0.3 ? "#e8346a" : "#4c1c50", 9, () => {
+      c2.moveTo(x - d * 20, v.y0 - 20);
+      c2.lineTo(x + d * (110 + (v.x1 - v.x0) * 0.04), v.y0 - 20);
+      c2.bezierCurveTo(x + d * 130, 200, x + d * 96, 420, x + d * 34, 560);
+      c2.quadraticCurveTo(x + d * 70, 720, x + d * 62, 890);
+      c2.lineTo(x - d * 20, 890);
+      c2.closePath();
+    });
+    shape(c2, lit > 0.3 ? "#fff0c4" : "#3a2f6a", 9, () => c2.rect(v.x0 - 20, 850, v.x1 - v.x0 + 40, 70));
+    fill2(c2, v, 912, lit > 0.3 ? "#a8408a" : "#17122f");
+    if (lit > 0) {
+      c2.save();
+      c2.globalAlpha = 0.75 * lit;
+      c2.fillStyle = "#fffbe0";
+      c2.beginPath();
+      c2.arc(ID[0], 610, 280, 0, 7);
+      c2.moveTo(L[0], L[1] - 370);
+      c2.lineTo(ID[0] - 130, 362);
+      c2.lineTo(ID[0] - 30, 888);
+      c2.lineTo(L[0], L[1] - 330);
+      c2.fill();
+      c2.restore();
+      oval(c2, ID[0] + 10, 860, 220, 30, "#fffbe0", 0);
+    }
+    if (wrong2 > 0) {
+      c2.save();
+      c2.globalAlpha = 0.8 * wrong2;
+      c2.fillStyle = "#fff3b0";
+      c2.beginPath();
+      c2.moveTo(L[0] - 10, L[1] - 350);
+      c2.lineTo(700, 560);
+      c2.lineTo(900, 860);
+      c2.lineTo(700, 870);
+      c2.lineTo(L[0] + 26, L[1] - 320);
+      c2.fill();
+      c2.restore();
+      at(c2, 806, 866, 1, 0, () => clerk(c2, 0, 0, 1.15, 1, t, -1, 0.1));
+      bubble(c2, 790, 480, "！", spring(be * BEAT, 26, 9) * wrong2, 0.1, [10, 80]);
+    } else at(c2, 806 + 170 * clamp(1), 866, 1, 0, () => {
+    });
+    const cl = t.s.chart.marks.filter((m) => m.kind === "pose" && m.beat <= b && m.beat > b - 0.45).pop(), ce = cl ? b - cl.beat : 9;
+    const step = Math.abs(Math.sin(b * Math.PI)) * 12 * (k > 0 || lit > 0 ? 0 : 1), P0 = cl ? { ...POSES[1], hl: [-26, -486], hr: [26, -486] } : lit > 0 || k > 0.5 || pv && b - pv.tap < 0.7 ? pose : { ...POSES[1], hl: [-84, -250 + step], hr: [84, -250 - step], fl: [-34, -step], fr: [34, step - 12] };
+    at(c2, ID[0], ID[1] + 8 - step, 1.14 * (1 + 0.1 * (lit ? Math.exp(-e * 9) : 0)), 0, () => idolFig(c2, b, P0, turn, lit, wrong2 > 0 ? "#4a3c8a" : "#4b3d96"));
+    if (cl) impact(c2, ID[0], 290, ce * BEAT, "#ff9ed6", 90, 10);
+    if (lit > 0) {
+      impact(c2, ID[0], 600, e * BEAT, "#fffaf0", 260, 18);
+      for (let i = 0; i < 9; i++) star(c2, ID[0] + Math.cos(i * 0.7 + (n?.id ?? 0)) * (170 + 230 * out(e / 0.6)), 600 + Math.sin(i * 0.7 + (n?.id ?? 0)) * (180 + 200 * out(e / 0.6)), 24 * (1 - clamp(e / 0.85)), "#fffaf0", b);
+    }
+    if (k > 0 && k < 1) for (let i = 0; i < 4; i++) {
+      const a = turn + i * 1.57;
+      star(c2, ID[0] + Math.cos(a) * 170, 650 + Math.sin(a) * 40, 13, "#ff9ed6", a, 0);
+    }
+    for (let x = Math.floor(v.x0 / 110) * 110 + 30, i = 0; x < v.x1 + 60; x += 110, i++) {
+      const y = Math.max(1130, v.y1 - 200) + 26 * rnd(i) - (lit > 0 ? 22 * Math.sin(Math.PI * clamp(e / 0.5)) : 5 * beatPulse(b)), a = 0.4 * sway(b + (i & 1)) * (lit ? 0.3 : 1);
+      const front = Math.abs(x - L[0]) < 100;
+      if (!front) at(c2, x + 30, y - 20, 1, a, () => shape(c2, ["#ff6fb0", "#5fe0ff", "#ffe45c"][i % 3], 6, () => c2.roundRect(-9, -124, 18, 104, 9)));
+      c2.fillStyle = "#0f0b22";
+      if (!front) {
+        c2.beginPath();
+        c2.arc(x, y, 42, 0, 7);
+        c2.fill();
+      }
+      c2.fillRect(x - 56, y + 30, 112, 400);
+    }
+    const load = ns.reduce((m, q) => Math.max(m, t.s.judge[q.id] || t.s.whiff.has(q.id) ? 0 : clamp(1 - (q.tap - b) / 0.8) * (q.tap > b ? 1 : 0)), 0);
+    at(c2, L[0], L[1] + 20, 1.36, 0, () => lamp(c2, b, Math.max(lit, wrong2 * 0.6), load));
+  }
+  var fill2 = (c2, v, y, col) => {
+    c2.fillStyle = col;
+    c2.fillRect(v.x0 - 5, y, v.x1 - v.x0 + 10, v.y1 - y + 5);
+  };
+  var SIGN = "ハナハナ";
+  function symbol(c2, i, s = 1) {
+    c2.save();
+    c2.scale(s, s);
+    if (i === 0) shape(c2, "#f0287a", 9, () => {
+      c2.moveTo(-62, -50);
+      c2.lineTo(66, -50);
+      c2.lineTo(66, -24);
+      c2.quadraticCurveTo(16, 6, 10, 52);
+      c2.lineTo(-34, 52);
+      c2.quadraticCurveTo(-26, 6, 14, -16);
+      c2.lineTo(-30, -16);
+      c2.lineTo(-36, 0);
+      c2.lineTo(-66, 0);
+      c2.closePath();
+    });
+    if (i === 1) {
+      shape(c2, "#ffc629", 7, () => {
+        c2.moveTo(-46, 24);
+        c2.quadraticCurveTo(-30, 14, -28, -10);
+        c2.bezierCurveTo(-26, -50, 26, -50, 28, -10);
+        c2.quadraticCurveTo(30, 14, 46, 24);
+        c2.closePath();
+      });
+      oval(c2, 0, 30, 13, 11, "#e08f1c", 6);
+      shape(c2, "#3f6fd8", 5, () => {
+        c2.moveTo(0, -40);
+        c2.lineTo(-26, -54);
+        c2.lineTo(-22, -30);
+        c2.closePath();
+        c2.moveTo(0, -40);
+        c2.lineTo(26, -54);
+        c2.lineTo(22, -30);
+        c2.closePath();
+      });
+    }
+    if (i === 2) {
+      oval(c2, 0, 4, 42, 36, "#ff9d2e", 7);
+      oval(c2, -14, -8, 11, 6, "#ffd08a", 0, -0.5);
+      shape(c2, "#3c9e4b", 5, () => {
+        c2.moveTo(0, -30);
+        c2.quadraticCurveTo(24, -52, 40, -34);
+        c2.quadraticCurveTo(20, -24, 0, -30);
+      });
+    }
+    if (i === 3) {
+      shape(c2, "#2f2b45", 7, () => c2.roundRect(-66, -30, 132, 60, 10));
+      text(c2, "バー", 0, 3, 40, "#ff8fb8");
+    }
+    if (i === 4) {
+      shape(c2, null, 7, () => {
+        c2.moveTo(-20, 10);
+        c2.quadraticCurveTo(-10, -34, 20, -44);
+        c2.moveTo(22, 12);
+        c2.quadraticCurveTo(24, -20, 20, -44);
+      }, "#3c9e4b");
+      oval(c2, -22, 20, 22, 21, "#ef3b36", 7);
+      oval(c2, 24, 22, 22, 21, "#ef3b36", 7);
+    }
+    c2.restore();
+  }
+  function pachi(t) {
+    const all = t.s.chart.spins.filter((s) => s.bet >= t.b - t.lb - 0.1 && s.bet < t.b - t.lb + 33).map((s) => ({ s, a: [act(t, s.bet, s.demo), act(t, s.lever, s.demo), act(t, s.slide, s.demo)] })), go2 = (q) => Math.min(q.at, q.tap + missAt());
+    let i = all.findIndex((q, j2) => t.b < (all[j2 + 1] ? go2(all[j2 + 1].a[1]) : Infinity));
+    if (i < 0) i = 0;
+    const cur = all[i], pos = [], stops = [], sl = cur.a[2], st = sl.ok ? sl.at : sl.dead, lv = go2(cur.a[1]), BADP = [[2, 1, 3], [4, 2, 1], [1, 4, 2]];
+    for (let k = 0; k < 3; k++) {
+      const lag = k * 0.05 / BEAT, stop = st + lag;
+      stops.push(stop);
+      const roll = (x) => (x - cur.s.slide - lag) * 5;
+      const prevGood = i ? 0 : [2, 1, 3][k];
+      if (t.b < lv) pos.push(prevGood);
+      else if (t.b < stop) {
+        const q = clamp((t.b - lv) / 0.25);
+        pos.push(q < 1 ? roll(lv + 0.25 * q * q) + 0 : roll(t.b));
+      } else {
+        const tgt = sl.ok ? sl.good || k < 2 ? 0 : 3 : BADP[(cur.a[2].n?.id ?? 0) % 3][k];
+        pos.push(tgt - 0.35 * jolt((t.b - stop) * BEAT, 38, 14));
+      }
+    }
+    let j = all.findIndex((q) => !q.a[2].ok && t.b < q.a[2].dead);
+    if (j < 0) j = all.length - 1;
+    const res = t.b >= stops[2] ? sl.ok ? sl.good ? 1 : 2 : 3 : 0;
+    return { stops, acts: all.flatMap((q) => q.a), spin: i, res, resAt: st, pos, now: all[j]?.a ?? cur.a };
+  }
+  var BETP = [232, 664];
+  var LEVP = [136, 818];
+  var STOPS = [[372, 818], [520, 818], [668, 818]];
+  function cabinet(c2, t, q, near = 1) {
+    const b = t.b, [be, le, sl] = q.now, w = q.res === 1 ? clamp(1 - (b - q.resAt - 1.2) / 0.3) * clamp((b - q.resAt - 0.2) / 0.1) : 0, bounce = beatPulse(b) * 6, sad = q.res === 3 ? 1 : 0, bk = w > 0 ? Math.floor(b * 4) & 1 : 0;
+    for (const x of [230, 670]) shape(c2, "#3a3d5c", 10, () => c2.roundRect(x - 60, 1120, 120, 60, 26));
+    c2.save();
+    c2.translate(450, 1150);
+    c2.scale(1 + bounce * 12e-4, 1 - bounce * 16e-4);
+    c2.translate(-450, -1150);
+    for (const [x, r] of [[176, -0.3], [724, 0.3]]) at(c2, x, 116, 0.78 + w * 0.14, r + 0.08 * sway(b), () => {
+      if (w > 0) oval(c2, 0, 0, 210, 210, bk ? "rgba(255,240,120,.75)" : "rgba(255,150,190,.5)", 0);
+      flowerHead(c2, 1, b, w);
+    });
+    shape(c2, "#ff4f8f", 12, () => {
+      c2.moveTo(110, 1130);
+      c2.bezierCurveTo(70, 800, 70, 420, 130, 220);
+      c2.bezierCurveTo(170, 60, 730, 60, 770, 220);
+      c2.bezierCurveTo(830, 420, 830, 800, 790, 1130);
+      c2.quadraticCurveTo(450, 1170, 110, 1130);
+    });
+    shape(c2, "#ff86b2", 0, () => {
+      c2.moveTo(142, 420);
+      c2.quadraticCurveTo(140, 240, 190, 180);
+      c2.quadraticCurveTo(168, 280, 172, 430);
+      c2.closePath();
+    });
+    const load = Math.max(soon(t, sl, 0.7), 0), wide = q.res === 0 && b > Math.min(le.at, le.tap + 0.3) ? 1 : 0;
+    for (const d of [-1, 1]) {
+      const x = 450 + d * 118;
+      if (w > 0) star(c2, x, 196, 50 + 8 * bk, "#ffe45c", b * 0.6 * d, 8);
+      else if (sad) shape(c2, null, 11, () => {
+        c2.moveTo(x - 30, 184);
+        c2.lineTo(x + 26, 196);
+        c2.lineTo(x - 30, 210);
+      });
+      else {
+        oval(c2, x, 196, 44, 44, "#fffaf0", 9);
+        const lid = wide ? 0 : 0.45;
+        oval(c2, x + (near ? -10 : 0) * (1 - wide), 200 + 4 * wide, 17, 19 - 5 * load, INK, 0);
+        if (lid) {
+          c2.save();
+          c2.beginPath();
+          c2.arc(x, 196, 44, 0, 7);
+          c2.clip();
+          shape(c2, "#ff4f8f", 8, () => c2.rect(x - 60, 130, 120, 62));
+          c2.restore();
+        }
+      }
+      oval(c2, x + d * 86, 236, 28, 17, "#ff9dc0", 0);
+    }
+    shape(c2, w > 0 ? "#8d2338" : null, 9, () => {
+      if (w > 0) {
+        c2.moveTo(416, 212);
+        c2.quadraticCurveTo(450, 268, 484, 212);
+        c2.closePath();
+      } else if (sad) {
+        c2.moveTo(424, 236);
+        c2.quadraticCurveTo(450, 212, 476, 236);
+      } else {
+        c2.moveTo(428, 220);
+        c2.quadraticCurveTo(450, 236, 472, 220);
+      }
+    });
+    shape(c2, w > 0 && bk ? "#fff3a8" : "#ffc629", 11, () => c2.roundRect(136, 268, 628, 330, 36));
+    shape(c2, "#2a2747", 8, () => c2.roundRect(164, 294, 572, 278, 18));
+    for (let k = 0; k < 3; k++) {
+      const x = 174 + k * 186, cx = x + 90, mv = b < q.stops[k] && b >= Math.min(9e9, le.at) || b < q.stops[k] && q.pos[k] % 1 !== 0;
+      c2.save();
+      c2.beginPath();
+      c2.roundRect(x, 302, 180, 262, 10);
+      c2.clip();
+      const g = c2.createLinearGradient(0, 302, 0, 564);
+      g.addColorStop(0, "#b9bfd2");
+      g.addColorStop(0.25, "#fffdf8");
+      g.addColorStop(0.75, "#fffdf8");
+      g.addColorStop(1, "#b9bfd2");
+      c2.fillStyle = g;
+      c2.fillRect(x, 302, 180, 262);
+      const p = q.pos[k], f = Math.floor(p);
+      for (let m = -2; m <= 2; m++) {
+        const id = ((-m - f) % 5 + 5) % 5, y = 433 + (m + (p - f)) * 118;
+        void id;
+        const sy = ((f - m) % 5 + 5) % 5;
+        if (sy === 0) {
+          c2.fillStyle = "rgba(255,214,60,.55)";
+          c2.fillRect(x, y - 58, 180, 116);
+        }
+        if (mv && sy) c2.globalAlpha = 0.45;
+        at(c2, cx, y, 1, 0, () => {
+          if (mv) c2.scale(1, 1.12);
+          symbol(c2, sy, sy ? 0.92 : 1.12);
+        });
+        c2.globalAlpha = 1;
+      }
+      c2.restore();
+    }
+    if (w > 0) {
+      shape(c2, null, 12, () => {
+        c2.moveTo(150, 433);
+        c2.lineTo(750, 433);
+      }, bk ? "#ff4f8f" : "#ffe45c");
+    }
+    shape(c2, "#5a5f86", 11, () => {
+      c2.moveTo(120, 636);
+      c2.lineTo(780, 636);
+      c2.quadraticCurveTo(846, 690, 846, 744);
+      c2.lineTo(54, 744);
+      c2.quadraticCurveTo(54, 690, 120, 636);
+    });
+    shape(c2, "#3a3d5c", 11, () => {
+      c2.moveTo(54, 740);
+      c2.lineTo(846, 740);
+      c2.lineTo(818, 890);
+      c2.quadraticCurveTo(450, 920, 82, 890);
+      c2.closePath();
+    });
+    shape(c2, "#24263f", 8, () => c2.roundRect(292, 764, 456, 108, 50));
+    const sb = soon(t, be, 0.6), pb = be.ok ? dip(b - be.at, 0.4) : 0;
+    oval(c2, BETP[0], BETP[1] + 22, 84, 26, "#24263f", 8);
+    shape(c2, hex("#ef3b36", "#ffd84f", sb), 9, () => {
+      const h = 26 + 18 * sb - 24 * pb;
+      c2.moveTo(164, 684);
+      c2.lineTo(164, 684 - h);
+      c2.quadraticCurveTo(232, 636 - h, 300, 684 - h);
+      c2.lineTo(300, 684);
+      c2.quadraticCurveTo(232, 712, 164, 684);
+    });
+    text(c2, "BET", 392, 694, 40, "#fffaf0");
+    for (let i = 0; i < 3; i++) oval(c2, 500 + i * 62, 694, 20, 20, be.ok && b > be.at + i * 0.08 ? "#ffe45c" : "#3a3d5c", 7);
+    const sv = soon(t, le, 0.6), pv = le.ok ? dip(b - le.at, 0.5) : 0, bx = LEVP[0] - 4 + 8 * Math.sin(b * 28) * sv, by = LEVP[1] - 22 * sv + 52 * pv;
+    oval(c2, 142, 836, 38, 38, "#24263f", 8);
+    shape(c2, null, 30, () => {
+      c2.moveTo(142, 836);
+      c2.lineTo(bx, by);
+    });
+    shape(c2, null, 14, () => {
+      c2.moveTo(142, 836);
+      c2.lineTo(bx, by);
+    }, "#c3cad8");
+    oval(c2, bx, by, 42 + 6 * sv, 42 + 6 * sv, hex("#2b2946", "#ffd84f", sv * 0.8), 9);
+    oval(c2, bx - 13, by - 15, 11, 7, "#8f90b5", 0, -0.6);
+    STOPS.forEach((p, k) => {
+      const s = soon(t, sl, 0.7), dn = sl.ok ? dip(b - sl.at - k * 0.05 / BEAT, 0.45) : 0, on = b > Math.min(le.at, le.tap + 0.3) && b < q.stops[k];
+      oval(c2, p[0], p[1] + 8, 48, 42, "#0f1024", 6);
+      oval(c2, p[0], p[1] - 8 - 12 * s + 14 * dn, 42 + 5 * s, 38 + 5 * s, on ? hex("#4fb4ff", "#ffe45c", s) : ["#ef3b36", "#ff9d2e", "#ef3b36"][k], 8);
+      oval(c2, p[0] - 12, p[1] - 22 - 12 * s + 14 * dn, 12, 6, "#fff", 0, -0.4);
+    });
+    shape(c2, "#ffe45c", 10, () => {
+      c2.moveTo(130, 926);
+      c2.quadraticCurveTo(450, 950, 770, 926);
+      c2.lineTo(756, 1094);
+      c2.quadraticCurveTo(450, 1124, 144, 1094);
+      c2.closePath();
+    });
+    [...SIGN].forEach((ch2, i) => {
+      const n = SIGN.length, x = 450 + (i - (n - 1) / 2) * 560 / n;
+      at(c2, x, 1018 + (i & 1 ? 10 : -8) - 14 * Math.max(0, Math.sin((b - i * 0.25) * Math.PI)) * (w > 0 ? 1.6 : 0.4), 1, [-0.12, 0.08, -0.05, 0.13][i % 4], () => text(c2, ch2, 0, 0, 128, ["#ef3b36", "#ff7a2e"][i & 1], 22, "#fffaf0"));
+    });
+    c2.restore();
+  }
+  function player(c2, t, q) {
+    const b = t.b, spot = (i2) => i2 % 3 === 0 ? [BETP[0] + 6, BETP[1] + 60] : i2 % 3 === 1 ? [LEVP[0] + 16, LEVP[1] + 66] : [STOPS[0][0] - 30, STOPS[0][1] + 76], A = q.acts;
+    let i = A.findIndex((a) => b < Math.min(a.at, a.dead));
+    const e = i < 0 ? A.length : i, last = A[e - 1], nx = A[i < 0 ? A.length - 1 : i];
+    let p, rot = 0, open = 1;
+    const swipe = last && (e - 1) % 3 === 2, t0 = last ? Math.min(last.at, last.dead) : -99, d = b - t0, room = Math.max(0.12, Math.min(0.5, (nx.tap - t0) * 0.5)), from = last ? swipe ? [STOPS[2][0] + 90, STOPS[2][1] + 60] : spot(e - 1) : [450, 1400], to = spot(i < 0 ? 0 : i), go2 = last ? ease((d - (swipe ? 0.3 : 0.1)) / room) : ease((t.lb + (t.fast ? 1 : 0)) / 0.8);
+    p = mix(from, i < 0 ? [450, 1420] : to, go2);
+    p[1] += 34 * Math.sin(Math.PI * clamp(go2));
+    const s = i < 0 ? 0 : soon(t, nx, 0.45);
+    p[1] += -16 * Math.sin(Math.PI * s);
+    if (i >= 0 && nx.tap - b > 1.2 && d > 0.5) p[1] += 1700 * ease(Math.min((nx.tap - b - 1.2) / 0.7, (d - 0.5) / 0.7));
+    if (last?.ok && swipe && d < 0.32) {
+      const k = clamp(d * BEAT / 0.12);
+      p = [lerp(STOPS[0][0] - 30, STOPS[2][0] + 90, out(k)), STOPS[0][1] + 50];
+      rot = 0.5;
+    } else if (last?.ok && !swipe) p[1] -= 34 * dip(d, 0.3);
+    if (i % 3 === 2) rot = 0.5 * go2;
+    if (i % 3 === 1) open = 1 - 0.9 * go2;
+    if ((e - 1) % 3 === 1 && d < 0.3) open = 0.1;
+    if (last && !last.ok && d < 0.5) p[0] += 16 * Math.sin(b * 40) * (1 - d / 0.5);
+    if (last?.ok && swipe && d < 0.5) for (const k of [0, 1, 2]) shape(c2, null, 12 * (1 - d / 0.5), () => {
+      c2.moveTo(STOPS[0][0] - 60, STOPS[0][1] + 10 + k * 34);
+      c2.lineTo(p[0] - 70, STOPS[0][1] + 10 + k * 34);
+    }, "#fffaf0");
+    at(c2, p[0], p[1], 1, 0, () => {
+      c2.rotate(rot * 0.5);
+      arm(c2, 90, 190, 104, JK, JKS);
+      shape(c2, JK, 9, () => c2.roundRect(-56, 44, 120, 52, 20));
+      hand(c2, [0, 0], -Math.PI / 2 + rot * 1.1, 0.15 + open * 0.85, rot > 0.2 ? -1 : 1, GL, 2.2);
+    });
+  }
+  function meoshi(c2, v, t) {
+    const b = t.b, q = pachi(t), w = q.res === 1 ? clamp(1 - (b - q.resAt - 1.2) / 0.3) : 0;
+    fill(c2, v, "#4b2a86");
+    rays(c2, v, 450, 430, b * 0.1, "#5c37a0", 18);
+    if (w > 0) {
+      c2.save();
+      c2.globalAlpha = w;
+      rays(c2, v, 450, 430, -b * 0.5, "#ffd84f", 16);
+      c2.restore();
+    }
+    for (const x of [-520, 1420]) if (x > v.x0 - 500 && x < v.x1 + 500) at(c2, x - 330, 330, 0.72, 0, () => {
+      shape(c2, "#8a4fb8", 14, () => {
+        c2.moveTo(110, 1130);
+        c2.bezierCurveTo(70, 800, 70, 420, 130, 220);
+        c2.bezierCurveTo(170, 60, 730, 60, 770, 220);
+        c2.bezierCurveTo(830, 420, 830, 800, 790, 1130);
+        c2.closePath();
+      });
+      shape(c2, "#d8c4ee", 11, () => c2.roundRect(150, 290, 600, 290, 30));
+      for (let k = 0; k < 3; k++) {
+        c2.save();
+        c2.globalAlpha = 0.6;
+        at(c2, 260 + k * 190, 435, 1, 0, () => symbol(c2, [1, 2, 4][(k + Math.floor(b / 2)) % 3], 1));
+        c2.restore();
+      }
+      for (const d of [-1, 1]) shape(c2, null, 12, () => {
+        c2.moveTo(450 + d * 118 - 34, 200);
+        c2.quadraticCurveTo(450 + d * 118, 222, 450 + d * 118 + 34, 200);
+      });
+    });
+    c2.fillStyle = "#35205f";
+    c2.fillRect(v.x0, 1160, v.x1 - v.x0, v.y1 - 1155);
+    const sh = q.res === 1 ? jolt((b - q.resAt) * BEAT, 50, 10) * 14 : 0;
+    at(c2, 0, sh, 1, 0, () => {
+      cabinet(c2, t, q);
+      player(c2, t, q);
+    });
+    if (q.res === 1) {
+      impact(c2, 450, 433, (b - q.resAt) * BEAT, "#fffaf0", 330, 20);
+      coins(c2, b - q.resAt, 450, 430);
+    }
+    if (q.res === 3 && b - q.resAt < 1.6) bubble(c2, 690, 90, "あら", spring((b - q.resAt) * BEAT, 22, 8) * (1 - ease((b - q.resAt - 1.2) / 0.3)), 0.08, [-60, 84]);
+  }
+  function coins(c2, e, x, y, n = 16) {
+    if (e < 0 || e > 2) return;
+    for (let i = 0; i < n; i++) {
+      const a = rnd(i) * TAU2, r = (260 + 260 * rnd(i + 9)) * out(e / 1.1), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.9 + 240 * e * e, s = 1 - ease((e - 1.2) / 0.7);
+      if (i & 1) star(c2, px, py, 26 * s, "#ffe45c", e * 4 + i, 6);
+      else at(c2, px, py, s, e * 5 + i, () => shape(c2, "#ff5d73", 6, () => c2.ellipse(0, 0, 24, 14, 0, 0, 7)));
+    }
+  }
+  function all2(c2, v, t) {
+    const b = t.b, q = pachi(t), poses = t.notes.filter((n2) => n2.snd.startsWith("pose")), { pose, turn, k } = idolState(t, poses), { e, lit, n } = flash(t, poses), w = q.res === 1 ? clamp(1 - (b - q.resAt - 1.6) / 0.4) : 0, big = w > 0 && b - (b - t.lb) > 28;
+    fill(c2, v, "#ff8fb0");
+    rays(c2, v, 450, 560, b * 0.12, lit > 0.2 ? "#ffe98a" : "#ffa9c2", 18);
+    if (w > 0) {
+      c2.save();
+      c2.globalAlpha = w;
+      rays(c2, v, 450, 560, -b * 0.6, "#ffe45c", 16);
+      c2.restore();
+    }
+    c2.fillStyle = "#6a3aa8";
+    c2.fillRect(v.x0, 1050, v.x1 - v.x0, v.y1 - 1045);
+    shape(c2, null, 9, () => {
+      c2.moveTo(v.x0, 1050);
+      c2.lineTo(v.x1, 1050);
+    });
+    const { k: sk } = swing(t), jumps = t.notes.filter((x) => x.snd.startsWith("jump")), sw = jumps.some((x) => Math.abs(x.tap - b) < 2.2) ? Math.cos(sk * TAU2) : 0, pts = [];
+    for (let i = 0; i <= 34; i++) {
+      const u = i / 34, a = lerp(2.75, -2.05, u), x = 470 + Math.cos(a) * (330 + 22 * Math.sin(u * 11 + b * 3)), y = 590 - 60 * u + Math.sin(a) * 340 + 16 * Math.sin(u * 14 + b * 3);
+      pts.push([x - (1 - clamp(u * 6)) * 40, y + (1 - clamp(u * 5)) * (170 + 60 * sw)]);
+    }
+    dragonBody(c2, pts, (u) => 34 + 34 * Math.sin(Math.PI * clamp(u * 0.86 + 0.14)), b, [0.42, 0.74]);
+    const hd = pts[34];
+    at(c2, hd[0] - 26, hd[1] + 10, 0.86, -0.1 + 0.08 * sway(b), () => dragonHead(c2, b, 0.3 + w * 0.8, 0, 0));
+    at(c2, 470, 394, 0.66 * (1 + 0.08 * (lit ? Math.exp(-e * 9) : 0)), 0, () => {
+      if (lit > 0) {
+        c2.save();
+        c2.globalAlpha = 0.8 * lit;
+        oval(c2, 0, -230, 290, 290, "#fffbe0", 0);
+        c2.restore();
+      }
+      idolFig(c2, b, w > 0 ? POSES[2 + (Math.floor(b) & 1)] : poses.some((x) => Math.abs(x.tap - b) < 1.2) ? pose : { ...POSES[1], hl: [-84, -250], hr: [84, -250] }, turn, lit || w > 0 ? 1 : 0, "#7a2a86");
+      void k;
+    });
+    at(c2, 200, 330, 0.6, 0, () => {
+      cabinet(c2, t, q);
+      player(c2, t, q);
+    });
+    const last = jumps.filter((x) => t.s.judge[x.id] && t.s.at[x.id] <= b).pop(), je = last ? b - t.s.at[last.id] : 99, ok = last ? hit(t.s, last) : false, up = ok && je < 0.9 ? 4 * (je / 0.9) * (1 - je / 0.9) : w > 0 ? 0.5 * Math.abs(sway(b)) : 0, load = jumps.reduce((m, x) => {
+      const d = x.tap - b;
+      return !t.s.judge[x.id] && d > 0 && d < 0.45 ? Math.max(m, 1 - d / 0.45) : m;
+    }, 0), PL = poses.reduce((m, x) => {
+      const d = x.tap - b;
+      return !t.s.judge[x.id] && d > 0 && d < 0.7 ? Math.max(m, 1 - d / 0.7) : m;
+    }, 0);
+    oval(c2, 130, 1140, 90 - 30 * up, 15, "rgba(40,10,70,.4)", 0);
+    at(c2, 130, 1136 - 190 * up, 0.92, 0, () => {
+      if (last && !ok && je < 0.9) c2.scale(1.5, 0.35);
+      bboy(c2, b, up > 0.12 ? 1 + (last?.id ?? 0) % 3 : 0, load, up);
+    });
+    if (ok) impact(c2, 130, 1130, je * BEAT, "#fffaf0", 110, 10);
+    at(c2, 800, 1140, 0.98, 0, () => lamp(c2, b, Math.max(lit, w), PL, -0.7));
+    if (lit) impact(c2, 470, 230, e * BEAT, "#fffaf0", 200, 16);
+    void n;
+    void big;
+    for (const [x, i] of [[-140, 0], [-270, 1], [-400, 2], [1050, 1], [1180, 2], [1310, 0]]) if (x > v.x0 - 80 && x < v.x1 + 80) clerk(c2, x, 1140, 1.05, i, t, x < 450 ? 1 : -1, w > 0 ? Math.abs(sway(b + i * 0.3)) : 0);
+    count(c2, t, 700, 470);
+    if (q.res === 1) {
+      impact(c2, 470, 590, (b - q.resAt) * BEAT, "#fffaf0", 260, 18);
+      coins(c2, b - q.resAt, 470, 560, 28);
+    }
+  }
+  function count(c2, t, x, y) {
+    const m = t.s.chart.marks.filter((q) => q.kind === "count" && q.beat <= t.b && q.beat > t.b - 0.95).pop();
+    if (!m) return;
+    const d = t.b - m.beat;
+    at(c2, x, y, spring(d * BEAT, 26, 9) * (1 - ease((d - 0.8) / 0.15)), 0.08, () => {
+      oval(c2, 0, 0, 104, 104, ["#ef3b36", "#ff9d2e", "#28b5ae"][(m.n ?? 1) - 1], 10);
+      text(c2, String(m.n), 0, 6, 140, "#fffaf0");
+    });
+  }
+  function end2(c2, v, t) {
+    const f = t.lb, b = t.b, n = t.s.chart.notes[t.s.chart.notes.length - 1], h = hit(t.s, n) && t.s.at[n.id] <= b, a = t.s.at[n.id], e = h ? b - a : -1, dead = !h && t.s.judge[n.id] === 3, snap = h ? 1 : 0, bb = h ? a : b;
+    const pic = () => {
+      fill(c2, v, h ? "#ffe98a" : "#5b3a9c");
+      rays(c2, v, 450, 600, h ? 0.2 : b * 0.08, h ? "#fff6c8" : "#6a48b0", 18);
+      fill2(c2, v, 1e3, h ? "#ffb65c" : "#402674");
+      const pts = [];
+      for (let i = 0; i <= 30; i++) {
+        const u = i / 30;
+        pts.push([lerp(-60, 720, u) + 30 * Math.sin(u * 9), 420 - 170 * Math.sin(u * Math.PI) + 60 * Math.sin(u * 12 + bb)]);
+      }
+      dragonBody(c2, pts, (u) => 36 + 36 * Math.sin(Math.PI * clamp(u * 0.86 + 0.14)), bb);
+      at(c2, 740, 330, 1.05, 0.1, () => dragonHead(c2, bb, h ? 0.7 : 0.2, 0, snap));
+      at(c2, 250, 380, 0.52, 0.03, () => {
+        const st = { stops: [0, 0, 0], acts: [], spin: 0, res: h ? 1 : 0, resAt: bb - 0.7, pos: [0, 0, 0], now: [act(t, -9, true), act(t, -9, true), act(t, -9, true)] };
+        cabinet(c2, { ...t, b: bb }, st, 0);
+      });
+      clerk(c2, 50, 1040, 1.1, 0, t, h ? 0 : 1, h ? 0.5 : 0);
+      clerk(c2, 850, 1040, 1.1, 1, t, h ? 0 : -1);
+      at(c2, 700, 1080, 1, 0, () => idolFig(c2, bb, POSES[h ? 0 : 1], 0, h ? 1 : 0, "#36256e"));
+      at(c2, 230, 1100, 1, 0, () => bboy(c2, bb, h ? 2 : 0, 0, snap));
+    };
+    if (h && e > 0.3) {
+      fill(c2, v, "#2a2140");
+      const s = lerp(1, 0.8, spring((e - 0.3) * BEAT, 14, 7));
+      at(c2, 450, 560, s, -0.05 * spring((e - 0.3) * BEAT, 14, 7), () => {
+        c2.translate(-450, -560);
+        shape(c2, "#fffdf6", 10, () => c2.rect(-20, 40, 940, 1130));
+        c2.save();
+        c2.beginPath();
+        c2.rect(20, 80, 860, 960);
+        c2.clip();
+        pic();
+        c2.restore();
+        shape(c2, null, 8, () => c2.rect(20, 80, 860, 960));
+        text(c2, "みんなそろった日", 450, 1106, 70);
+      });
+    } else pic();
+    if (!h) {
+      const load = clamp(1 - (n.tap - b) / 1.2) * (dead ? 0 : 1);
+      at(c2, 450, Math.min(v.y1, 1290) + 40, 1.3, 0, () => lamp(c2, b, 0, f > 3 ? load : 0));
+    }
+    if (dead) bubble(c2, 450, 640, "…あれ？", spring((b - a) * BEAT, 20, 8), 0, [0, 90]);
+    if (f > 3) count(c2, t, 450, 250);
+    if (h && e < 0.5) {
+      c2.save();
+      c2.globalAlpha = 1 - ease(e / 0.5);
+      fill(c2, v, "#fffdf0");
+      c2.restore();
+    }
+    const R = Math.hypot(v.x1 - v.x0, v.y1 - v.y0) * 0.62, r = f < 1.7 ? lerp(R, 0, ease(f / 1.5)) : f < 3 ? 0 : lerp(0, R, ease((f - 3) / 0.9));
+    if (r < R) {
+      c2.fillStyle = "#17122a";
+      c2.beginPath();
+      c2.rect(v.x0 - 5, v.y0 - 5, v.x1 - v.x0 + 10, v.y1 - v.y0 + 10);
+      if (r > 1) {
+        c2.closePath();
+        c2.moveTo(450 + r, 600);
+        c2.arc(450, 600, r, 0, TAU2, true);
+      }
+      c2.fill("evenodd");
+      if (r > 1) shape(c2, null, 14, () => c2.arc(450, 600, r, 0, 7), "#ffe45c");
+    }
+  }
 
   // src/scenes.ts
   function makeView(w, h) {
@@ -740,18 +2304,18 @@
       c2.stroke();
     }
   }
-  function bubble(c2, x, y, txt, s, rot = 0, tail = [-40, 90], fill = "#fff") {
+  function bubble(c2, x, y, txt, s, rot = 0, tail = [-40, 90], fill3 = "#fff") {
     if (s <= 0.02) return;
     at(c2, x, y, s, rot, () => {
       c2.font = '66px HanaPop, "Hiragino Maru Gothic ProN", sans-serif';
       const w = c2.measureText(txt).width / 2 + 38;
-      shape(c2, fill, 7, () => {
+      shape(c2, fill3, 7, () => {
         c2.moveTo(-14, 40);
         c2.lineTo(...tail);
         c2.lineTo(28, 40);
       });
-      shape(c2, fill, 7, () => c2.ellipse(0, 0, w, 58, 0, 0, 7));
-      c2.fillStyle = fill;
+      shape(c2, fill3, 7, () => c2.ellipse(0, 0, w, 58, 0, 0, 7));
+      c2.fillStyle = fill3;
       c2.beginPath();
       c2.ellipse(4, 36, 20, 16, 0, 0, 7);
       c2.fill();
@@ -1615,7 +3179,7 @@
       c2.lineTo(v.x1 + 20, 400 + dy);
     });
     const edge = (x) => lerp(484, 390, (x - v.x0) / (v.x1 - v.x0)) + dy, A = [440 - 214 * ts, ty + 40 * ts], B = [128, edge(128) - 58], D = [214, 760 + hop];
-    const live = t.notes.filter((n) => t.b >= n.cue && t.b < Math.min(t.s.at[n.id], n.tap + MISS_AT));
+    const live = t.notes.filter((n) => t.b >= n.cue && t.b < Math.min(t.s.at[n.id], n.tap + missAt()));
     if (ringing) for (const d of [-1, 1]) for (const k of [0, 1]) shape(c2, null, 9, () => c2.arc(222, 745, 92 + k * 34 + 5 * Math.sin(t.b * 60), d > 0 ? -0.5 : 2.64, d > 0 ? 0.5 : 3.64), "#ff5d73");
     for (const n of t.notes) impact(c2, B[0], B[1] + 44, (t.b - n.cue - 1) * BEAT, "#fffaf0", 60, 7);
     for (const n of live) {
@@ -1991,7 +3555,7 @@
     }
     c2.restore();
     const rs = t.s.chart.rolls.filter((q) => q.game === "all"), own = t.notes.filter((n) => !n.hop && hit(t.s, n)).map((n) => t.s.at[n.id]), w = wob(t, 22, 7);
-    const act = (i) => [...rs.map((q) => q.at + i * q.gap), ...own].reduce((k, a) => t.b >= a && t.b - a < 0.6 ? Math.max(k, 1 - ease((t.b - a - 0.2) / 0.35)) : k, 0), pushed = act(0), dr = 0.9 * (1 - pushed), pb = act(2);
+    const act2 = (i) => [...rs.map((q) => q.at + i * q.gap), ...own].reduce((k, a) => t.b >= a && t.b - a < 0.6 ? Math.max(k, 1 - ease((t.b - a - 0.2) / 0.35)) : k, 0), pushed = act2(0), dr = 0.9 * (1 - pushed), pb = act2(2);
     at(c2, 470, 560 + 7 * sway(t.b / 2), 1, 0.02 * sway(t.b / 2), () => {
       for (let i = 0; i < 4; i++) knight(c2, -210 + i * 150, -30, 0.56, ["#ef3b36", "#4b7be0", "#9a62d8", "#f07ab0"][i], t.b + (i & 1), dr, pushed, 1.7, 0);
       shape(c2, "#e8433f", 9, () => {
@@ -2013,7 +3577,7 @@
       at(c2, 0, -50 * pb, 1, 0, () => phoenixBird(c2, t.b, pb));
       if (pb > 0.75) flame(c2, 0, 10, 1.1 * pb, t.b);
     });
-    const nod = act(1);
+    const nod = act2(1);
     at(c2, 790, 742 - Math.abs(w) * 30, 0.82, nod * 0.16, () => {
       limb(c2, [-20, -50], [-22, -20], [-24, 10], 40, 32, "#fff0d2");
       limb(c2, [24, -50], [24, -20], [26, 10], 40, 32, "#fff0d2");
@@ -2075,7 +3639,7 @@
       if (r > 1) shape(c2, null, 14, () => c2.arc(lerp(cx, 450, clamp((r - 520) / big)), lerp(cy, 600, clamp((r - 520) / big)), r, 0, 7), "#ffe45c");
     }
   }
-  var DRAW = { coco, crown, phone, phoenix, all: together, end: ending };
+  var DRAW = { coco, crown, phone, phoenix, all: together, end: ending, lot, dragon, idol, meoshi, all2, end2 };
   function info(s, sc, b) {
     const from = sc.from < 0 ? 0 : sc.from, notes = s.chart.notes.filter((n) => n.tap >= from && n.tap < sc.to), acts = notes.filter((n) => hit(s, n) && s.at[n.id] <= b).map((n) => s.at[n.id]).concat(s.strays.filter((a) => a >= from - 0.2 && a < sc.to && a <= b)).sort((p, q) => p - q);
     return { b, lb: b - from, notes, acts, s, bar: sc.bar, fast: sc.fast, party: sc.game === "all" };
@@ -2132,7 +3696,7 @@
       }
       if (S.game === "coco" && S.fast && e < 0.35) for (let k = -3; k < 8; k++) flame(c2, k * 190, v.y1 + 40 + H * 1.4 * ease(e / 0.35), 6.4, b + k, 2);
     }
-    const me = { coco: [318, 470], crown: [262, 420], phone: [340, 540], phoenix: [706, 640], all: [], end: [] }[S.game], from = Math.max(8, S.from), show = S.fast ? 1.8 : 4;
+    const me = { coco: [318, 470], crown: [262, 420], phone: [340, 540], phoenix: [706, 640], lot: [330, 560], dragon: [450, 520], idol: [220, 640], meoshi: [], all: [], end: [], all2: [], end2: [] }[S.game], from = Math.max(8, S.from), show = S.fast ? 1.8 : 4;
     if (me.length && b > from + 0.3 && b < from + show) {
       put();
       at(c2, me[0], me[1] - 26 * Math.abs(sway(b)), clamp((b - from - 0.3) / 0.2) * clamp((from + show - b) / 0.2), 0, () => shape(c2, "#ef3b36", 9, () => {
@@ -2146,7 +3710,7 @@
         c2.closePath();
       }));
     }
-    const dz = { coco: [318, 560], crown: [262, 560], phone: [340, 690], phoenix: [706, 800], all: [400, 800], end: [400, 800] }[S.game], sl = s.strays[s.strays.length - 1] ?? -9, d = b - sl;
+    const dz = { coco: [318, 560], crown: [262, 560], phone: [340, 690], phoenix: [706, 800], all: [400, 800], end: [400, 800], lot: [330, 700], dragon: [450, 640], idol: [220, 780], meoshi: [450, 230], all2: [450, 420], end2: [220, 780] }[S.game], sl = s.strays[s.strays.length - 1] ?? -9, d = b - sl;
     if (d >= 0 && d < 0.9 && sl >= S.from - 0.2) {
       put();
       const k = spring(d * BEAT, 26, 10) * (1 - ease((d - 0.64) / 0.26));
@@ -2166,7 +3730,7 @@
       hud(c2, v, s, b);
     }
   }
-  var NAME = { coco: "カニのお手本", crown: "前の騎士を見る", phone: "言葉が届くまで待つ", phoenix: "1、2、3を聞く", all: "", end: "" };
+  var NAME = { coco: "カニのお手本", crown: "前の騎士を見る", phone: "言葉が届くまで待つ", phoenix: "1、2、3を聞く", all: "", end: "", lot: "紙が出きるまで待つ", dragon: "龍が足元に来たら跳ぶ", idol: "回って、止まった所を照らす", meoshi: "ベット、レバー、スライド", all2: "", end2: "" };
   function hud(c2, v, s, b) {
     const ps = s.chart.phrases, p = ps.find((q) => b >= q.from - 0.02 && b < q.to);
     if (!p) return;
@@ -2268,8 +3832,9 @@
   var snd = new Sound();
   var AUTO = new URLSearchParams(location.search).has("auto");
   var CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var set = 0;
   var state = "title";
-  var sim = newSim(REMIX);
+  var sim = newSim(SETS[0].chart);
   var errs = [];
   var offset = 0;
   var busy = false;
@@ -2313,7 +3878,9 @@
       }
     }
     if (state === "title" || state === "calib" || state === "menu") {
-      const b2 = 8 + t / 1e3 / BEAT % 15.4, s = newSim(REMIX);
+      const ch3 = SETS[set].chart;
+      setTempo(ch3.bpm);
+      const b2 = 8 + t / 1e3 / BEAT % (set ? 31.4 : 15.4), s = newSim(ch3);
       autoplay(s, b2);
       if (state === "calib") calibTick();
       frame(c, view, s, b2, { calm: CALM, guide: false });
@@ -2327,10 +3894,10 @@
           sim.at[n.id] = n.tap;
           snd.hit(n.snd, 0.62);
           praise(b);
-        } else if (b > n.tap + MISS_AT) {
+        } else if (b > n.tap + missAt()) {
           sim.judge[n.id] = 3;
-          sim.at[n.id] = n.tap + MISS_AT;
-          snd.hit(`miss:${n.game === "all" || n.game === "end" ? "coco" : n.game}`, 0.26);
+          sim.at[n.id] = n.tap + missAt();
+          snd.hit(`miss:${n.snd.split(":")[0]}`, 0.26);
         }
       }
       if (b > ch2.end) {
@@ -2381,6 +3948,7 @@
   for (const t of ["contextmenu", "dblclick", "selectstart"]) document.addEventListener(t, (e) => e.preventDefault());
   var unfocus = () => document.activeElement?.blur();
   function startChart(ch2) {
+    setTempo(ch2.bpm);
     sim = newSim(ch2);
     errs = [];
     snd.start(ch2);
@@ -2391,7 +3959,7 @@
     if (busy) return;
     busy = true;
     try {
-      await snd.open();
+      await snd.open(ch2);
       startChart(ch2);
     } catch (e) {
       console.error(e);
@@ -2417,36 +3985,42 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause();
   });
-  var TEACH = { coco: ["ココナッツ", "カニが打ち上げた実が、同じリズムで落ちてきます。お尻で返します。"], crown: ["王冠", "王冠が目まで落ちたら、隊のみんなと一緒に押し上げます。"], phone: ["電話", "飛んできた「ネ」が受話器に届いた瞬間に、返事をします。"], phoenix: ["点呼", "1、2、3と同じ間隔で、4番目に名乗ります。"] };
+  var TEACH = { coco: ["ココナッツ", "カニが打ち上げた実が、同じリズムで落ちてきます。お尻で返します。"], crown: ["王冠", "王冠が目まで落ちたら、隊のみんなと一緒に押し上げます。"], phone: ["電話", "飛んできた「ネ」が受話器に届いた瞬間に、返事をします。"], phoenix: ["点呼", "1、2、3と同じ間隔で、4番目に名乗ります。"], lot: ["抽選", "ボタンを押し、紙が出きった所で取ります。"], dragon: ["大縄", "龍が足元に来た瞬間に跳びます。"], idol: ["照明", "1拍回って、ポーズが決まった瞬間に照らします。"], meoshi: ["目押し", "ベット、レバー、7が来たらスライド打ち。3つとも1回ずつ押します。"] };
+  var lessons = () => SETS[set].lessons;
   function pick(g) {
-    for (const q of LESSONS) $(`l-${q}`).setAttribute("aria-pressed", String(q === g));
+    lessons().forEach((q, i) => {
+      const e = $(`l${i}`);
+      e.textContent = TEACH[q][0];
+      e.setAttribute("aria-pressed", String(q === g));
+    });
     $("teach").textContent = TEACH[g][1];
   }
-  for (const g of LESSONS) $(`l-${g}`).onclick = () => {
+  for (const i of [0, 1, 2, 3]) $(`l${i}`).onclick = () => {
+    const g = lessons()[i];
     pick(g);
     void play(lesson(g));
   };
   $("toMenu").onclick = () => {
-    pick("coco");
+    pick(lessons()[0]);
     go("menu");
   };
   $("menuBack").onclick = () => go("title");
-  $("menuGo").onclick = () => play(REMIX);
+  $("menuGo").onclick = () => play(SETS[set].chart);
   function finishLesson(g) {
-    const n = sim.judge.filter((x) => x === 1 || x === 2).length, all = sim.judge.length, i = LESSONS.indexOf(g);
+    const n = sim.judge.filter((x) => x === 1 || x === 2).length, all = sim.judge.length, i = lessons().indexOf(g);
     snd.stop();
-    pick(LESSONS[Math.min(3, i + 1)]);
+    pick(lessons()[Math.min(3, i + 1)]);
     $("teach").textContent = `${TEACH[g][0]}は、${all}回のうち${n}回返せました。`;
     go("menu");
   }
-  var WORST = { coco: "シーサーの背中に、実がたまりました。", crown: "騎士の行列が、順に倒れました。", phone: "電話の相手が、まだ怒っています。", phoenix: "不死鳥が、違うものになりました。", all: "最後の合奏が、少し乱れました。", end: "最後の1個だけ、のがしました。" };
+  var WORST = { coco: "シーサーの背中に、実がたまりました。", crown: "騎士の行列が、順に倒れました。", phone: "電話の相手が、まだ怒っています。", phoenix: "不死鳥が、違うものになりました。", all: "最後の合奏が、少し乱れました。", end: "最後の1個だけ、のがしました。", lot: "抽選の紙が、床に散らばりました。", dragon: "龍に、何度も踏まれました。", idol: "照明が、鳩ばかり照らしました。", meoshi: "筐体が、ずっと眠そうです。", all2: "最後の合奏が、少し乱れました。", end2: "記念写真を、撮りそこねました。" };
   function finish() {
     const ns = sim.chart.notes, n = (k) => sim.judge.filter((x) => x === k).length, good = n(1), ok = n(2), miss = n(3) - sim.whiff.size, r = score(sim);
     const bad = /* @__PURE__ */ new Map();
     for (const x of ns) if (sim.judge[x.id] === 3) bad.set(x.game, (bad.get(x.game) || 0) + 1);
     const w = [...bad].sort((a, b) => b[1] - a[1])[0];
     $("rank").textContent = r >= 0.92 ? "お見事" : r >= 0.65 ? "いい調子" : "もう一声";
-    $("line").textContent = sim.whiff.size > 25 ? "合図とずれて、みんな目を回しました。よく聞いて、1回ずつ。" : w ? WORST[w[0]] : "シーサーを、起こしてしまいました。";
+    $("line").textContent = sim.whiff.size > 25 ? "合図とずれて、みんな目を回しました。よく聞いて、1回ずつ。" : w ? WORST[w[0]] : set ? "いい写真が撮れました。龍の目以外は。" : "シーサーを、起こしてしまいました。";
     for (const [k, v] of [["rGood", good], ["rOk", ok], ["rMiss", miss], ["rStray", sim.whiff.size]]) $(k).textContent = String(v);
     const s = [...errs].sort((a, b) => a - b), med = Math.round((s[s.length >> 1] || 0) * 1e3), fix = $("fix");
     fix.hidden = errs.length < 15 || errs.length < sim.whiff.size || Math.abs(med) < 28;
@@ -2481,7 +4055,7 @@
     if (busy) return;
     busy = true;
     try {
-      await snd.open();
+      await snd.open(SETS[set].chart);
       snd.stop();
       calNext = snd.ctx.currentTime + 0.5;
       calTimes = [];
@@ -2520,20 +4094,32 @@
   $("minus").onclick = () => setOffset(offset - 5);
   $("plus").onclick = () => setOffset(offset + 5);
   $("calDone").onclick = () => go("title");
-  $("start").onclick = () => play(REMIX);
-  $("again").onclick = () => play(REMIX);
+  $("start").onclick = () => play(SETS[set].chart);
+  $("again").onclick = () => play(SETS[set].chart);
   $("home").onclick = home;
   $("quit").onclick = home;
   $("resume").onclick = resume;
   $("pauseBtn").onclick = pause;
-  snd.fetchAll().then(() => {
-    const b = $("start");
-    b.disabled = false;
-    b.textContent = "はじめる";
-  }, (e) => {
-    console.error(e);
-    $("start").textContent = "音を読めませんでした";
-  });
+  async function choose(i) {
+    set = i;
+    for (const k of [0, 1]) $(`set${k}`).setAttribute("aria-pressed", String(k === i));
+    $("about").textContent = ["シーサー、王冠、電話、点呼", "抽選、龍の大縄、照明係、高速目押し"][i];
+    const b = $("start"), use = (ok, txt) => {
+      if (set !== i) return;
+      for (const q of ["start", "toMenu", "toCalib"]) $(q).disabled = !ok;
+      b.textContent = txt;
+    };
+    use(false, "読み込み中");
+    try {
+      await snd.load(SETS[i].chart.audio);
+      use(true, "はじめる");
+    } catch (e) {
+      console.error(e);
+      use(false, "音を読めませんでした");
+    }
+  }
+  for (const k of [0, 1]) $(`set${k}`).onclick = () => void choose(k);
+  void choose(new URLSearchParams(location.search).get("set") === "2" ? 1 : 0);
   if (new URLSearchParams(location.search).has("debug")) Object.assign(window, { dbg: { snd, beat: beatAt, sim: () => sim, state: () => state, errs: () => errs } });
   requestAnimationFrame(tick);
 })();
