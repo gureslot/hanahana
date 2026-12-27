@@ -308,19 +308,19 @@
     };
     const pair = (r, vals, top2) => {
       r.forEach((b, i) => {
-        c2.pushes.push({ beat: at2 + b, val: 1, bird: true }, { beat: at2 + 2 + b, val: vals[i], bird: false });
+        c2.pushes.push({ beat: at2 + b, val: 1, mate: true }, { beat: at2 + 2 + b, val: vals[i], mate: false });
         note("nose", b, 2 + b, `nose:${top2[i]}`);
       });
       phrase("nose", 4, r.map((b, i) => ({ b, m: top2[i] })));
       at2 += 4;
     };
     const rush = (r, vals, top2) => {
-      for (const bird of [true, false]) {
+      for (const mate of [true, false]) {
         r.forEach((b, i) => {
-          c2.pushes.push({ beat: at2 + b, val: bird ? 1 : vals[i], bird });
-          if (!bird) note("nose", b - 4, b, `nose:${top2[i]}`);
+          c2.pushes.push({ beat: at2 + b, val: mate ? 1 : vals[i], mate });
+          if (!mate) note("nose", b - 4, b, `nose:${top2[i]}`);
         });
-        phrase("nose", 4, bird ? r.map((b, i) => ({ b, m: top2[i] })) : []);
+        phrase("nose", 4, mate ? r.map((b, i) => ({ b, m: top2[i] })) : []);
         at2 += 4;
       }
     };
@@ -331,7 +331,7 @@
     wave("zako", [0, 1, 1.5], [2, 0, 1], [81, 85, 88]);
     wave("zako", [0, 0.5, 1, 2, 2.5, 3], [0, 1, 2, 3, 4, 5], [74, 78, 81, 78, 81, 86]);
     scene("nose", 10);
-    c2.pushes.push({ beat: at2, val: 1, bird: true }, { beat: at2 + 2, val: 1, bird: true });
+    c2.pushes.push({ beat: at2, val: 1, mate: true }, { beat: at2 + 2, val: 1, mate: true });
     phrase("nose", 4, [{ b: 0, m: 74 }, { b: 2, m: 74 }]);
     at2 += 4;
     pair([0], [10], [78]);
@@ -1318,8 +1318,8 @@
     shape(c2, JK, 8, () => c2.roundRect(-54, 40, 108, 44, 16));
     hand(c2, [0, 0], -Math.PI / 2, 1 - grab, 1, GL, 1.9);
   }
-  function guest(c2, bird, x, y, s, i, p, a, sp, tilt, joy) {
-    const cloth = bird ? "#56607f" : JK, shade = bird ? "#434b66" : JKS, X = (q) => [x + q[0] * s, y + q[1] * s];
+  function guest(c2, bird, x, y, s, i, p, a, sp, tilt, joy, lampMan = false) {
+    const cloth = lampMan ? "#34324a" : bird ? "#56607f" : JK, shade = lampMan ? "#24223a" : bird ? "#434b66" : JKS, X = (q) => [x + q[0] * s, y + q[1] * s];
     at(c2, x, y, s, 0, () => {
       shape(c2, cloth, 10, () => {
         c2.moveTo(-62, 98);
@@ -1338,10 +1338,10 @@
         c2.quadraticCurveTo(192, 260, 196, 420);
       });
       shape(c2, null, 7, () => {
-        c2.moveTo(0, bird ? 420 : 130);
+        c2.moveTo(0, bird || lampMan ? 420 : 130);
         c2.lineTo(0, 1100);
       }, shade);
-      if (!bird) shape(c2, null, 9, () => {
+      if (!bird && !lampMan) shape(c2, null, 9, () => {
         c2.moveTo(-150, 330);
         c2.quadraticCurveTo(0, 356, 150, 330);
       }, "#e8a13c");
@@ -1362,8 +1362,8 @@
       shape(c2, cloth, 8, () => c2.roundRect(-48, 18, 96, 34, 12));
     });
     else {
-      at(c2, p[0], p[1], 1, a + Math.PI / 2, () => shape(c2, JK, 8, () => c2.roundRect(-46, 22, 92, 36, 14)));
-      hand(c2, p, a, sp, 1, GL, 1.8);
+      at(c2, p[0], p[1], 1, a + Math.PI / 2, () => shape(c2, lampMan ? "#fffaf0" : JK, 8, () => c2.roundRect(-46, 22, 92, 36, 14)));
+      hand(c2, p, a, sp, 1, lampMan ? "#6a6690" : GL, 1.8);
     }
     at(c2, x, y, s, tilt, () => {
       if (bird) {
@@ -1375,6 +1375,11 @@
           c2.moveTo(6, -108);
           c2.quadraticCurveTo(16, -134, 40, -134);
         });
+        return;
+      }
+      if (lampMan) {
+        shape(c2, "#fffaf0", 8, () => c2.roundRect(-58, 66, 116, 44, 18));
+        at(c2, 0, 82, 1.9, 0, () => stamen(c2, i * 0.37, 0.15 + 0.6 * joy, 0));
         return;
       }
       flowerHead(c2, 0.92, i * 0.37, joy * 0.7);
@@ -1795,6 +1800,21 @@
     c2.restore();
     c2.restore();
   }
+  function stamen(c2, b, lit, load) {
+    const col = hex("#e8862a", "#fff3a8", Math.max(lit, load * 0.5)), br = (w, k) => {
+      shape(c2, null, w, () => {
+        c2.moveTo(0, 6);
+        c2.lineTo(0, -92);
+        for (const q of [-2, -1, 1, 2]) {
+          c2.moveTo(0, -34 - 14 * (2 - Math.abs(q)));
+          c2.quadraticCurveTo(q * 24, -44, q * 26, -78 - (2 - Math.abs(q)) * 14);
+        }
+      }, k);
+    };
+    br(26, INK);
+    br(12, col);
+    for (const [x, y] of [[0, -100], [-52, -84], [52, -84], [-26, -98], [26, -98]]) oval(c2, x, y, 13 + load * 4 * Math.abs(Math.sin(b * 30)), 13 + load * 4 * Math.abs(Math.sin(b * 30)), hex("#ffb62e", "#fffbe0", Math.max(lit, load * 0.7)), 5);
+  }
   function lamp(c2, b, lit, load, aim = 0.7) {
     const h = load * 40 - lit * 24;
     oval(c2, 0, 4, 96, 16, "rgba(0,0,0,.3)", 0);
@@ -1824,19 +1844,7 @@
         oval(c2, 0, -86, 150 * lit, 150 * lit, "rgba(255,240,140,.4)", 0);
         oval(c2, 0, -86, 96 * lit, 96 * lit, "rgba(255,250,210,.7)", 0);
       }
-      const col = hex("#e8862a", "#fff3a8", Math.max(lit, load * 0.5)), br = (w, k) => {
-        shape(c2, null, w, () => {
-          c2.moveTo(0, 6);
-          c2.lineTo(0, -92);
-          for (const q of [-2, -1, 1, 2]) {
-            c2.moveTo(0, -34 - 14 * (2 - Math.abs(q)));
-            c2.quadraticCurveTo(q * 24, -44, q * 26, -78 - (2 - Math.abs(q)) * 14);
-          }
-        }, k);
-      };
-      br(26, INK);
-      br(12, col);
-      for (const [x, y] of [[0, -100], [-52, -84], [52, -84], [-26, -98], [26, -98]]) oval(c2, x, y, 13 + load * 4 * Math.abs(Math.sin(b * 30)), 13 + load * 4 * Math.abs(Math.sin(b * 30)), hex("#ffb62e", "#fffbe0", Math.max(lit, load * 0.7)), 5);
+      stamen(c2, b, lit, load);
       for (const d of [-1, 1]) oval(c2, d * 11, -8, 5, 8, INK, 0);
     });
   }
@@ -2558,9 +2566,9 @@
     goya(c2, { n: d >= 0 ? f.n : void 0, big: spring(d * BEAT, 26, 9) * (1 + 0.45 * near + 0.5 * dip(d, 0.35)), tongue: lost ? 1 : 0, step: lost ? b * 2 : 0, arms: d < 0 ? 1 : lost ? 0.8 : 0.1 });
     c2.restore();
   }
-  function hitter(c2, t, bird, ox, fs, y = 1050, boss2) {
-    const b = t.b, list = fs.filter((f) => f.demo === bird).map((f) => ({ f, a: act(t, f.hit, f.demo) })), sw = list.filter((q2) => q2.a.ok).map((q2) => ({ at: q2.a.at, p: [SPOT[q2.f.pos][0], SPOT[q2.f.pos][1] - 200 * SPOT[q2.f.pos][2]] })), rest = [215, 1085];
-    if (!bird) {
+  function hitter(c2, t, mate, ox, fs, y = 1050, boss2) {
+    const b = t.b, list = fs.filter((f) => f.demo === mate).map((f) => ({ f, a: act(t, f.hit, f.demo) })), sw = list.filter((q2) => q2.a.ok).map((q2) => ({ at: q2.a.at, p: [SPOT[q2.f.pos][0], SPOT[q2.f.pos][1] - 200 * SPOT[q2.f.pos][2]] })), rest = [215, 1085];
+    if (!mate) {
       for (const s of t.s.strays) if (s <= b && s > b - 1) sw.push({ at: s, p: [rest[0] + 130, 820] });
     }
     if (boss2 && b >= boss2.at) sw.push({ at: boss2.at, p: [450, 480] });
@@ -2569,7 +2577,7 @@
     const p = mix(last && e < 1 ? last.p : ready, ready, ease((e - 0.14) / 0.24)), a = lerp(-1.5, -1.95, ease((e - 0.14) / 0.2)), big = boss2 ? 1 + 0.9 * Math.max(boss2.near, b >= boss2.at ? 1 - ease((b - boss2.at - 0.5) / 0.4) : 0) : 1;
     const x = 450 + ox, q = [p[0] + ox, p[1]];
     at(c2, q[0], q[1], big, a + Math.PI / 2, () => zori(c2, 1.05));
-    guest(c2, bird, x, y - 6 * beatPulse(b), 0.86, 1, q, a, 0, 0.03 * sway(b), e < 0.5 ? dip(e, 0.5) : 0);
+    guest(c2, false, x, y - 6 * beatPulse(b), 0.86, 1, q, a, 0, 0.03 * sway(b), e < 0.5 ? dip(e, 0.5) : 0, mate);
     if (last && e < 0.7) {
       impact(c2, last.p[0], last.p[1], e * BEAT, "#fffaf0", 150, 14);
       const k = clamp(e / 0.12) * (1 - ease((e - 0.42) / 0.2));
@@ -2657,7 +2665,7 @@
   function sumUp(t) {
     let n = 0;
     const s = t.s, ch2 = s.chart;
-    for (const q of ch2.notes) if (hit(s, q) && s.at[q.id] <= t.b) n += q.game === "nose" ? ch2.pushes.find((p) => !p.bird && p.beat === q.tap)?.val ?? 0 : q.game === "end3" ? 0 : q.snd.startsWith("boss") ? 7777 : 100;
+    for (const q of ch2.notes) if (hit(s, q) && s.at[q.id] <= t.b) n += q.game === "nose" ? ch2.pushes.find((p) => !p.mate && p.beat === q.tap)?.val ?? 0 : q.game === "end3" ? 0 : q.snd.startsWith("boss") ? 7777 : 100;
     return n;
   }
   function total(c2, t, y, x = 450) {
@@ -2671,7 +2679,7 @@
   }
   var nose = (c2, v, t) => lifted(c2, v, t, noseScene);
   function noseScene(c2, v, t) {
-    const b = t.b, t0 = b - t.lb, ps = t.s.chart.pushes.filter((p) => p.beat >= t0 - 0.1 && p.beat < t0 + 41), mine2 = ps.filter((p) => !p.bird).map((p) => ({ p, a: act(t, p.beat) })), birds = ps.filter((p) => p.bird), won = mine2.filter((q) => q.a.ok), last = won[won.length - 1], e = last ? b - last.a.at : 9, k = won.length, bad = mine2.filter((q) => b > q.a.dead).pop(), be = bad ? b - bad.a.dead : 9, hot = clamp(1 - (e - 0.8) / 0.6);
+    const b = t.b, t0 = b - t.lb, ps = t.s.chart.pushes.filter((p) => p.beat >= t0 - 0.1 && p.beat < t0 + 41), mine2 = ps.filter((p) => !p.mate).map((p) => ({ p, a: act(t, p.beat) })), mates = ps.filter((p) => p.mate), won = mine2.filter((q) => q.a.ok), last = won[won.length - 1], e = last ? b - last.a.at : 9, k = won.length, bad = mine2.filter((q) => b > q.a.dead).pop(), be = bad ? b - bad.a.dead : 9, hot = clamp(1 - (e - 0.8) / 0.6);
     const BG = [["#e8308a", "#ff6fb4"], ["#ff7a1e", "#ffb04a"], ["#1fa7a0", "#5fd8cc"], ["#6a3fd0", "#9a78f0"], ["#e23b3b", "#ff8468"]][k % 5];
     fill(c2, v, hot > 0 ? BG[0] : "#33205f");
     rays(c2, v, 450, 380, b * 0.12 + k, hot > 0 ? BG[1] : "#402a75", 18);
@@ -2719,10 +2727,11 @@
       if (label) text(c2, "PUSH", x, y + 4 - h * 0.32, label, "#fffaf0", label * 0.2);
       return y - h - r * 0.12;
     };
-    const bt = birds.map((p) => p.beat), bl = birds.filter((p) => b >= p.beat).pop(), bd = bl ? b - bl.beat : 9, by = dome(190, 1080, 104, "#3f8cf0", "#8fc4ff", dip(bd, 0.35), 0);
-    clerk(c2, 190, by + 6 - 100 * press2(bt), 1.02, 0, t, 1, 0.5 * press2(bt));
+    const bt = mates.map((p) => p.beat), bl = mates.filter((p) => b >= p.beat).pop(), bd = bl ? b - bl.beat : 9, by = dome(190, 1080, 104, "#3f8cf0", "#8fc4ff", dip(bd, 0.35), 0);
+    const mj = press2(bt);
+    knight(c2, 190, by + 4 - 100 * mj, 0.62, "#4b7be0", mj > 0.05 ? 0.5 : 0.12 * sway(b), 0.15 + dip(bd, 0.4), clamp(mj * 1.4), 1, 0);
     if (bd < 0.9) {
-      at(c2, 190, 660 - 40 * out(bd / 0.4), spring(bd * BEAT, 26, 9) * (1 - ease((bd - 0.6) / 0.3)), 0, () => text(c2, "+1", 0, 0, 100, "#fffaf0", 22));
+      at(c2, 190, 600 - 40 * out(bd / 0.4), spring(bd * BEAT, 26, 9) * (1 - ease((bd - 0.6) / 0.3)), 0, () => text(c2, "+1", 0, 0, 100, "#fffaf0", 22));
       impact(c2, 190, by, bd * BEAT, "#8fc4ff", 90, 9);
     }
     const nx = mine2.find((q) => !q.a.ok && b <= q.a.dead), near = nx ? soon(t, nx.a, 1.1) : 0, dn = dip(e, 0.35), y0 = dome(610, 1090, 190, hex("#ef2f45", "#ff8a5c", near * (0.5 + 0.5 * beatPulse(b * 2))), hex("#ff7a86", "#fff3a8", near), Math.max(dn, 0), 96), taps = mine2.filter((q) => !q.a.ok && b <= q.a.dead).map((q) => q.p.beat), lp = press2([last?.p.beat ?? -99, ...taps]), wait2 = nx && b > nx.p.beat ? 0.3 : lp, slip = be < 0.8 && be < e;
@@ -2774,7 +2783,7 @@
     fill(c2, v, a.ok ? "#ffd84f" : "#c8552f");
     rays(c2, v, 450, 640, b * 0.08, a.ok ? "#ffe98a" : "#d4663c", 18);
     trellis(c2, v, b);
-    at(c2, 150, 850 - 60 * joy, 1.35, 0, () => clerk(c2, 0, 0, 1, 0, t, 1, joy * 0.7));
+    knight(c2, 165, 850 - 60 * joy, 0.86, "#4b7be0", joy > 0.05 ? b : 0.12 * sway(b), 0.15 + 0.5 * joy, joy, 1, 0);
     at(c2, 750, 850 - 60 * joy, 1.45, 0, () => bboy(c2, b, joy > 0.4 ? 2 : 0, 0, joy));
     fill2(c2, v, 860, "#8a5230");
     shape(c2, "#a86a3e", 9, () => c2.rect(v.x0 - 20, 850, v.x1 - v.x0 + 40, 46));
@@ -4275,7 +4284,7 @@
       hud(c2, v, s, b);
     }
   }
-  var NAME = { coco: "カニのお手本", crown: "前の騎士を見る", phone: "言葉が届くまで待つ", phoenix: "1、2、3を聞く", all: "", end: "", lot: "前の人を見る", dragon: "鳩と一緒に跳ぶ", idol: "回って、止まった所を照らす", meoshi: "隣の台を見る", all2: "", end2: "", zako: "名乗った順に、たたく", nose: "鳩のあとに、同じ数だけ押す", all3: "", end3: "" };
+  var NAME = { coco: "カニのお手本", crown: "前の騎士を見る", phone: "言葉が届くまで待つ", phoenix: "1、2、3を聞く", all: "", end: "", lot: "前の人を見る", dragon: "鳩と一緒に跳ぶ", idol: "回って、止まった所を照らす", meoshi: "隣の台を見る", all2: "", end2: "", zako: "名乗った順に、たたく", nose: "剣士のあとに、同じ数だけ押す", all3: "", end3: "" };
   function hud(c2, v, s, b) {
     const ch2 = s.chart, wide = v.x1 - v.x0 > 1500, W = wide ? 1e3 : 860, x0 = wide ? clamp(v.x1 - 60 - W, 450 - W / 2, 1240) : 450 - W / 2, H = 88, gap = 12;
     const you = v.y1 - (wide ? 78 : Math.max(96, Math.min(180, (v.y1 - 1130) * 0.5))), demo = you - H - gap, line = x0 + 232, step = 92, x = (q) => line + (q - b) * step, seen = (q) => q > b - 1.6 && q < b + 9;
@@ -4577,7 +4586,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) pause();
   });
-  var TEACH = { coco: ["ココナッツ", "カニが打ち上げた実が、同じリズムで落ちてきます。お尻で返します。"], crown: ["王冠", "王冠が目まで落ちたら、隊のみんなと一緒に押し上げます。"], phone: ["電話", "飛んできた「ネ」が受話器に届いた瞬間に、返事をします。"], phoenix: ["点呼", "1、2、3と同じ間隔で、4番目に名乗ります。"], lot: ["抽選", "前の人と同じリズムで、ボタンを押し、出てきた紙を取ります。"], dragon: ["大縄", "隣の鳩と一緒に、龍の大縄を跳びます。"], idol: ["照明", "1拍回って、ポーズが決まった瞬間に照らします。"], meoshi: ["目押し", "隣の台と同じリズムで、MAXBET、レバー、スライド打ちの3回です。"], zako: ["ゴーヤ", "名乗って飛び降りたリズムで、1、2、3の順にたたきます。"], nose: ["上乗せ", "鳩が押したら、同じリズムで押し返します。数字がどんどん乗ります。"] };
+  var TEACH = { coco: ["ココナッツ", "カニが打ち上げた実が、同じリズムで落ちてきます。お尻で返します。"], crown: ["王冠", "王冠が目まで落ちたら、隊のみんなと一緒に押し上げます。"], phone: ["電話", "飛んできた「ネ」が受話器に届いた瞬間に、返事をします。"], phoenix: ["点呼", "1、2、3と同じ間隔で、4番目に名乗ります。"], lot: ["抽選", "前の人と同じリズムで、ボタンを押し、出てきた紙を取ります。"], dragon: ["大縄", "隣の鳩と一緒に、龍の大縄を跳びます。"], idol: ["照明", "1拍回って、ポーズが決まった瞬間に照らします。"], meoshi: ["目押し", "隣の台と同じリズムで、MAXBET、レバー、スライド打ちの3回です。"], zako: ["ゴーヤ", "名乗って飛び降りたリズムで、1、2、3の順にたたきます。"], nose: ["上乗せ", "剣士が押したら、同じリズムで押し返します。数字がどんどん乗ります。"] };
   var lessons = () => SETS[set].lessons;
   function pick(g) {
     for (const i of [0, 1, 2, 3]) $(`l${i}`).hidden = i >= lessons().length;
