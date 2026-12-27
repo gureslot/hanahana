@@ -672,7 +672,7 @@
   }
 
   // src/sim.ts
-  var newSim = (chart) => ({ chart, judge: chart.notes.map(() => 0), at: chart.notes.map(() => Infinity), strays: [], lock: -Infinity, last: -Infinity });
+  var newSim = (chart) => ({ chart, judge: chart.notes.map(() => 0), at: chart.notes.map(() => Infinity), strays: [], whiff: /* @__PURE__ */ new Set(), last: -Infinity });
   var MISS_AT = 0.32;
   function autoplay(s, beat) {
     for (const n of s.chart.notes) if (!s.judge[n.id] && beat >= n.tap) {
@@ -683,31 +683,27 @@
   var hit = (s, n) => s.judge[n.id] === 1 || s.judge[n.id] === 2;
   var GOOD = 0.085;
   var OKAY = 0.15;
-  var LOCK = 0.3;
+  var WHIFF = 0.3;
   var BOUNCE = 0.08;
   function tapAt(s, b) {
-    let note, err = Infinity;
-    for (const n of s.chart.notes) if (!s.judge[n.id]) {
-      const e = (b - n.tap) * BEAT;
-      if (Math.abs(e) < Math.abs(err)) {
-        note = n;
-        err = e;
-      }
-    }
-    const locked = b < s.lock;
-    if (note && !locked && Math.abs(err) <= OKAY) {
-      s.judge[note.id] = Math.abs(err) <= GOOD ? 1 : 2;
-      s.at[note.id] = b;
+    const near = (ok) => s.chart.notes.filter(ok).reduce((m, n2) => !m || Math.abs(b - n2.tap) < Math.abs(b - m.tap) ? n2 : m, void 0);
+    const gap = (n2) => (b - n2.tap) * BEAT, bounce = (b - s.last) * BEAT < BOUNCE;
+    const open = near((n2) => !s.judge[n2.id] && !s.whiff.has(n2.id));
+    if (open && !bounce && Math.abs(gap(open)) <= OKAY) {
+      const err = gap(open);
+      s.judge[open.id] = Math.abs(err) <= GOOD ? 1 : 2;
+      s.at[open.id] = b;
       s.last = b;
-      return { kind: "hit", note, err };
+      return { kind: "hit", note: open, err };
     }
-    if (!locked && (b - s.last) * BEAT < BOUNCE) return { kind: "bounce" };
-    if (!locked && s.chart.phrases.some((p) => p.cheer && p.calls.some((q) => Math.abs(q.b - b) * BEAT <= OKAY))) return { kind: "along" };
-    s.lock = b + LOCK / BEAT;
+    if (s.chart.phrases.some((p) => p.cheer && p.calls.some((q) => Math.abs(q.b - b) * BEAT <= OKAY))) return { kind: "along" };
+    const n = near(() => true);
+    if (!n || Math.abs(gap(n)) > WHIFF || s.judge[n.id] === 1 || s.judge[n.id] === 2 || s.whiff.has(n.id)) return { kind: "none" };
+    s.whiff.add(n.id);
     s.strays.push(b);
-    return { kind: "stray" };
+    return { kind: "whiff" };
   }
-  var score = (s) => s.judge.reduce((k, j) => k + (j === 1 ? 1 : j === 2 ? 0.6 : 0), 0) / s.chart.notes.length - Math.max(0, s.strays.length - 3) * 0.015;
+  var score = (s) => s.judge.reduce((k, j) => k + (j === 1 ? 1 : j === 2 ? 0.6 : 0), 0) / s.chart.notes.length;
 
   // src/scenes.ts
   function makeView(w, h) {
@@ -2358,7 +2354,7 @@
       snd.hit(q.note.snd, sim.judge[q.note.id] === 1 ? 0.62 : 0.52);
       praise(b);
     } else if (q.kind === "along") snd.hit("clap", 0.2);
-    else if (q.kind === "stray") snd.hit("slap", 0.35);
+    else if (q.kind === "whiff") snd.hit("slap", 0.35);
   }
   function praise(b) {
     const p = sim.chart.phrases.find((q) => b >= q.from && b < q.to);
@@ -2445,15 +2441,15 @@
   }
   var WORST = { coco: "シーサーの背中に、実がたまりました。", crown: "騎士の行列が、順に倒れました。", phone: "電話の相手が、まだ怒っています。", phoenix: "不死鳥が、違うものになりました。", all: "最後の合奏が、少し乱れました。", end: "最後の1個だけ、のがしました。" };
   function finish() {
-    const ns = sim.chart.notes, n = (k) => sim.judge.filter((x) => x === k).length, good = n(1), ok = n(2), miss = n(3), r = score(sim);
+    const ns = sim.chart.notes, n = (k) => sim.judge.filter((x) => x === k).length, good = n(1), ok = n(2), miss = n(3) - sim.whiff.size, r = score(sim);
     const bad = /* @__PURE__ */ new Map();
     for (const x of ns) if (sim.judge[x.id] === 3) bad.set(x.game, (bad.get(x.game) || 0) + 1);
     const w = [...bad].sort((a, b) => b[1] - a[1])[0];
     $("rank").textContent = r >= 0.92 ? "お見事" : r >= 0.65 ? "いい調子" : "もう一声";
-    $("line").textContent = sim.strays.length > 25 ? "押しすぎて、みんな目を回しました。合図に合わせて1回ずつ。" : w ? WORST[w[0]] : "シーサーを、起こしてしまいました。";
-    for (const [k, v] of [["rGood", good], ["rOk", ok], ["rMiss", miss], ["rStray", sim.strays.length]]) $(k).textContent = String(v);
+    $("line").textContent = sim.whiff.size > 25 ? "合図とずれて、みんな目を回しました。よく聞いて、1回ずつ。" : w ? WORST[w[0]] : "シーサーを、起こしてしまいました。";
+    for (const [k, v] of [["rGood", good], ["rOk", ok], ["rMiss", miss], ["rStray", sim.whiff.size]]) $(k).textContent = String(v);
     const s = [...errs].sort((a, b) => a - b), med = Math.round((s[s.length >> 1] || 0) * 1e3), fix = $("fix");
-    fix.hidden = errs.length < 15 || Math.abs(med) < 28;
+    fix.hidden = errs.length < 15 || errs.length < sim.whiff.size || Math.abs(med) < 28;
     fix.textContent = `音とのずれを直す（${med > 0 ? "+" : ""}${med}ミリ秒）`;
     fix.onclick = () => {
       setOffset(offset + med);
