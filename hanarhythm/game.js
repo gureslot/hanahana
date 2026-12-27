@@ -5,7 +5,7 @@
   var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
   // <define:VERSION>
-  var define_VERSION_default = { remix: "50d17165", second: "3dde678a", third: "da34dafc" };
+  var define_VERSION_default = { remix: "50d17165", second: "3dde678a", third: "8183b720" };
 
   // src/chart.ts
   var BAR = 4;
@@ -297,77 +297,60 @@
       }
       c2.phrases.push({ game, from: at2, to: at2 + len, calls: calls.map((q) => ({ b: at2 + q.b, m: q.m })), taps, you, cheer });
     };
-    const wave = (game, r, pos, top2, gap = 4, demo = false) => {
-      const last = r[r.length - 1], to = at2 + gap * 2;
+    const THREE = [0, 1, 2], CLAP = [0, 1, 2, 2.5, 3], PAIR = [0, 0.5, 1, 2, 2.5, 3], SEVEN = [0, 0.5, 1, 1.5, 2, 2.5, 3];
+    const LINEUP = { 3: [0, 1, 2], 5: [6, 0, 1, 2, 7], 6: [8, 6, 0, 2, 7, 9], 7: [8, 6, 0, 1, 2, 7, 9] };
+    const hai2 = (game) => c2.marks.push({ game, kind: "hai", beat: at2 + 3.5 });
+    const wave = (game, r, top2, pos = LINEUP[r.length], demo = false) => {
       r.forEach((b, i) => {
-        c2.foes.push({ game, from: at2, to, call: at2 + b, hit: at2 + (gap + b), pos: pos[i], n: i + 1, demo });
-        if (!demo) note(game, b, gap + b, `pesi:${top2[i]}`);
+        c2.foes.push({ game, from: at2, to: at2 + 8, call: at2 + b, hit: at2 + 4 + b, pos: pos[i], n: i + 1, demo });
+        if (!demo) note(game, b, 4 + b, `pesi:${top2[i]}`);
       });
-      if (!demo && gap === 4) c2.marks.push({ game, kind: "hai", beat: at2 + (last > 2 ? 3.5 : 3) });
-      phrase(game, gap * 2, r.map((b, i) => ({ b: demo ? gap + b : b, m: top2[i] })), !demo && gap === 4 && game !== "end3");
-      at2 = to;
+      if (!demo) hai2(game);
+      phrase(game, 8, r.map((b, i) => ({ b: demo ? 4 + b : b, m: top2[i] })), !demo && game !== "end3");
+      at2 += 8;
     };
-    const push = (r, gap, vals, top2, slash) => r.forEach((b, i) => {
-      c2.pushes.push({ cue: at2 + b, beat: at2 + (gap + b), val: vals[i], slash });
-      note("nose", b, gap + b, `nose:${top2[i]}`);
-    });
-    const pair = (r, vals, top2, slash = false) => {
-      push(r, 2, vals, top2, slash);
-      phrase("nose", 4, r.map((b, i) => ({ b, m: top2[i] })));
-      at2 += 4;
+    const push = (r, vals, top2) => {
+      r.forEach((b, i) => {
+        c2.pushes.push({ cue: at2 + b, beat: at2 + 4 + b, val: vals[i], slash: r === SEVEN });
+        note("nose", b, 4 + b, `nose:${top2[i]}`);
+      });
+      hai2("nose");
+      phrase("nose", 8, r.map((b, i) => ({ b, m: top2[i] })));
+      at2 += 8;
     };
-    const rush = (r, vals, top2) => {
-      push(r, 4, vals, top2, true);
-      phrase("nose", 4, r.map((b, i) => ({ b, m: top2[i] })));
-      at2 += 4;
-      phrase("nose", 4);
-      at2 += 4;
-    };
-    const T1 = 2 / 3, T2 = 4 / 3;
     scene("zako", 12);
-    wave("zako", [0, 1, 2], [0, 1, 2], [76, 79, 83], 4, true);
-    wave("zako", [0, 1, 2], [0, 1, 2], [76, 79, 83]);
-    wave("zako", [0, 0.5, 1], [1, 2, 0], [79, 83, 86]);
-    wave("zako", [0.5, 1.5, 2.5], [2, 1, 0], [81, 85, 88]);
-    wave("zako", [0, 0.75, 1.5, 2.5, 3], [0, 1, 2, 4, 3], [79, 79, 84, 79, 88]);
-    wave("zako", [0, T1, T2, 2, 2.5, 3], [0, 1, 2, 5, 4, 3], [74, 78, 81, 78, 81, 86]);
+    wave("zako", THREE, [76, 79, 83], void 0, true);
+    wave("zako", THREE, [76, 79, 83]);
+    wave("zako", CLAP, [83, 83, 81, 83, 86]);
+    wave("zako", CLAP, [83, 83, 81, 83, 88]);
+    wave("zako", PAIR, [76, 79, 81, 79, 81, 83]);
+    wave("zako", SEVEN, [76, 79, 81, 83, 81, 83, 88]);
     scene("nose", 12);
-    at2 += 4;
-    pair([0], [10], [78]);
-    pair([0], [30], [81]);
-    pair([0, 0.5, 1], [30, 50, 100], [78, 81, 86]);
-    pair([0.5, 1], [50, 100], [79, 83]);
-    pair([0, T1, T2], [50, 100, 200], [79, 83, 86]);
-    pair([0.5, 1.5], [100, 200], [81, 85]);
-    pair([0, 0.75, 1.5], [100, 200, 300], [81, 85, 88]);
-    pair([0, T1, 1], [100, 200, 300], [78, 81, 86]);
-    pair([0.5], [500], [86], true);
-    rush([0, 0.75, 1.5, 2, 2.5, 3], [50, 100, 200, 300, 500, 1e3], [81, 81, 83, 85, 86, 88]);
+    at2 += 8;
+    push(THREE, [10, 20, 30], [78, 81, 86]);
+    push(THREE, [30, 50, 100], [78, 81, 86]);
+    push(CLAP, [50, 50, 100, 100, 200], [81, 81, 83, 81, 86]);
+    push(PAIR, [100, 100, 200, 100, 200, 300], [78, 81, 83, 81, 83, 86]);
+    push(SEVEN, [100, 200, 300, 300, 500, 500, 1e3], [78, 81, 83, 86, 83, 86, 90]);
     scene("zako", 2, true);
-    wave("zako", [0, T1, 1, 1 + T1, 2], [1, 0, 2, 3, 5], [76, 76, 79, 79, 83]);
+    wave("zako", PAIR, [76, 79, 81, 79, 81, 83]);
     scene("nose", 2, true);
-    pair([0.5, 1, 1.5], [100, 200, 300], [79, 83, 86]);
-    pair([0, T1, T2], [100, 200, 300], [83, 79, 86]);
-    scene("zako", 1, true);
-    wave("zako", [0, 0.5, 1], [0, 1, 2], [79, 83, 86], 2);
-    scene("nose", 1, true);
-    pair([0.5, 1], [200, 300], [79, 84]);
-    scene("zako", 1, true);
-    wave("zako", [0.5, 1.5], [2, 0], [81, 86], 2);
-    scene("nose", 3, true);
-    pair([0, 0.75, 1.5], [100, 200, 300], [81, 85, 88]);
-    rush([0, 0.75, 1.5, 2.25, 3, 3.5], [100, 200, 300, 500, 700, 1e3], [81, 83, 85, 86, 88, 93]);
+    push(PAIR, [100, 200, 300, 200, 300, 500], [78, 81, 83, 81, 83, 86]);
+    scene("zako", 2, true);
+    wave("zako", SEVEN, [76, 79, 81, 83, 81, 83, 88]);
+    scene("nose", 2, true);
+    push(SEVEN, [100, 200, 300, 300, 500, 700, 1e3], [78, 81, 83, 86, 83, 86, 90]);
     scene("all3", 8);
-    wave("all3", [0, 0.75, 1.5, 3], [0, 1, 2, 6], [78, 81, 86, 90]);
-    wave("all3", [0.5, 1, 2.5, 3], [2, 0, 7, 6], [79, 83, 86, 91]);
-    wave("all3", [0, T1, T2, 2, 3], [6, 0, 1, 2, 7], [81, 83, 85, 88, 93]);
+    wave("all3", CLAP, [81, 81, 83, 81, 86]);
+    wave("all3", PAIR, [78, 81, 83, 81, 83, 86]);
+    wave("all3", SEVEN, [78, 81, 83, 86, 83, 86, 90]);
     c2.rolls.push({ game: "all3", at: at2, gap: 2, sleep: -1 });
     note("all3", 4, 6, "boss:74");
     phrase("all3", 8, [0, 2, 4].map((b) => ({ b, m: 62 })));
     at2 += 8;
     c2.finale = at2;
     c2.scenes.push({ game: "end3", from: at2, to: 9999, bar: 0, fast: false });
-    wave("end3", [0, 1.5, 3], [4, 5, 3], [79, 81, 86]);
+    wave("end3", THREE, [79, 81, 86], [4, 5, 3]);
     c2.end = c2.finale + 16;
     c2.notes.sort((a, b) => a.tap - b.tap).forEach((n, i) => {
       n.id = i;
@@ -375,11 +358,11 @@
     return c2;
   }
   var THIRD = third();
-  var SETS = [{ ver: 1, chart: REMIX, lessons: ["coco", "crown", "phone", "phoenix"] }, { ver: 1, chart: SECOND, lessons: ["lot", "dragon", "idol", "meoshi"] }, { ver: 2, chart: THIRD, lessons: ["zako", "nose"] }];
+  var SETS = [{ ver: 1, chart: REMIX, lessons: ["coco", "crown", "phone", "phoenix"] }, { ver: 1, chart: SECOND, lessons: ["lot", "dragon", "idol", "meoshi"] }, { ver: 3, chart: THIRD, lessons: ["zako", "nose"] }];
   var SOLO = ["phone", "phoenix", "idol", "nose"];
   function lesson(game) {
     const src = SETS.find((q) => q.lessons.includes(game)).chart, s = src.scenes.find((q) => q.game === game), from2 = Math.max(8, s.from), inn = (b) => b >= from2 && b < s.to;
-    const notes = src.notes.filter((n) => inn(n.tap)).map((n, id) => ({ ...n, id, demo: id === 0 && SOLO.includes(game) })), shown3 = notes[0].demo ? notes[0].tap : -1;
+    const notes = src.notes.filter((n) => inn(n.tap)).map((n, id) => ({ ...n, id, demo: SOLO.includes(game) && (id === 0 || game === "nose" && n.tap < src.phrases.find((p) => p.game === "nose" && p.taps.length).to) })), shown3 = notes[0].demo ? notes[0].tap : -1;
     return { ...src, begin: from2 - 4, notes, scenes: [{ ...s, from: from2, to: 9999 }], marks: src.marks.filter((m) => inn(m.beat)), rolls: src.rolls.filter((q) => inn(q.at)), draws: src.draws.filter((q) => inn(q.press)), spins: src.spins.filter((q) => inn(q.bet)), foes: src.foes.filter((q) => inn(q.call)), pushes: src.pushes.filter((q) => inn(q.cue)), swings: src.swings.filter(inn), phrases: src.phrases.filter((p) => inn(p.from)).map((p) => shown3 >= p.from && shown3 < p.to ? { ...p, taps: [], you: [] } : p), end: s.to + 0.5, finale: Infinity, lesson: game };
   }
 
@@ -2538,15 +2521,15 @@
     oval(c2, 0, 0, 44, 44, "#e6f5c0", 0);
     oval(c2, 0, 0, 24, 22, "#c98f4a", 6);
   });
-  var SPOT = [[165, 900, 1], [450, 900, 1], [735, 900, 1], [165, 590, 0.82], [450, 590, 0.82], [735, 590, 0.82], [118, 600, 0.8], [782, 600, 0.8]];
+  var SPOT = [[165, 900, 1], [450, 900, 1], [735, 900, 1], [165, 590, 0.82], [450, 590, 0.82], [735, 590, 0.82], [118, 600, 0.8], [782, 600, 0.8], [118, 338, 0.64], [782, 338, 0.64]];
   function waveOf(t) {
-    const t0 = t.b - t.lb, all = t.s.chart.foes.filter((f) => f.game !== "end3" && f.from >= t0 - 0.1), froms = [...new Set(all.map((f) => f.from))], k = Math.max(0, froms.filter((q) => q <= t.b + 0.35).length - 1), pick2 = (i) => all.filter((f) => f.from === froms[i]);
-    return { all, now: pick2(k), old: pick2(k - 1), t0 };
+    const s0 = t.b - t.lb, all = t.s.chart.foes.filter((f) => f.game !== "end3" && f.from >= s0 - 0.1), froms = [...new Set(all.map((f) => f.from))], k = Math.max(0, froms.filter((q) => q <= t.b + 0.35).length - 1), pick2 = (i) => all.filter((f) => f.from === froms[i]);
+    return { all, now: pick2(k), old: pick2(k - 1), t0: froms[0] ?? s0 };
   }
   function foe(c2, t, f) {
     const b = t.b, [x, y, s] = SPOT[f.pos], d = b - f.call;
     if (d < -0.35) return;
-    const a = act(t, f.hit, f.demo), side = f.pos % 3 === 0 || f.pos === 6 ? -1 : f.pos === 7 || f.pos % 3 === 2 ? 1 : f.n & 1 ? 1 : -1, land = d > 0 ? dip(d, 0.4) : 0;
+    const a = act(t, f.hit, f.demo), side = x < 300 ? -1 : x > 600 ? 1 : f.n & 1 ? 1 : -1, land = d > 0 ? dip(d, 0.4) : 0;
     if (a.ok) {
       const e = b - a.at, k = Math.max(0, e - 0.1);
       if (e > 1.6) return;
@@ -2637,7 +2620,7 @@
       oval(c2, SPOT[f.pos][0], SPOT[f.pos][1] + 4, b >= f.call && !act(t, f.hit, f.demo).ok ? 86 * SPOT[f.pos][2] : 0, 15, "rgba(90,40,30,.3)", 0);
       foe(c2, t, f);
     }
-    const first = all[0]?.demo, sw = first ? ease((b - t0 - 7.6) / 0.9) : 1;
+    const first = all[0]?.demo, sw = first ? ease((b - t0 - 6.7) / 0.9) : 1;
     if (sw < 1) hitter(c2, t, true, 1e3 * sw, all.filter((f) => f.demo));
     if (sw > 0) hitter(c2, t, false, -1e3 * (1 - sw), me ? now : []);
     yell(c2, t, 640, 900);
@@ -2708,7 +2691,7 @@
     c2.drawImage(c2.canvas, off * k * ux, off * k * uy);
     c2.restore();
   }
-  var CUTS = [[450, 370, -0.42], [450, 370, 0.4], [450, 430, -0.08], [450, 270, 0.12], [450, 480, 0.55], [450, 340, -0.9]];
+  var CUTS = [[450, 370, -0.42], [450, 370, 0.4], [450, 430, -0.08], [450, 270, 0.12], [450, 480, 0.55], [450, 340, -0.9], [450, 400, 0.8]];
   var slab = (c2, w, h, y = 0) => {
     const k = h * 0.3;
     for (const [p, q] of [[-w + k, -h], [w - k, -h], [w, -h + k], [w, h - k], [w - k, h], [-w + k, h], [-w, h - k], [-w, -h + k]]) c2.lineTo(p, y + q);
@@ -2729,7 +2712,12 @@
     text(c2, "PUSH", 0, -u + h * 0.06, w * 0.52, hex("#c3c8dc", "#fffaf0", lit), w * 0.12);
   }
   var OSE = [["押", 200, 285, 270, -0.12], ["せ", 610, 625, 260, -0.06], ["！", 775, 560, 290, 0.14]];
-  var WORDS = { 1: [OSE], 2: [[OSE[0]], [OSE[1], OSE[2]]], 3: OSE.map((g) => [g]), 6: [["ボ", 158, 290, 200, -0.14], ["タ", 350, 232, 200, -0.05], ["ン", 550, 232, 200, 0.05], ["を", 742, 295, 180, 0.14], ["押", 240, 632, 240, -0.08], ["せ", 660, 632, 235, 0.06]].map((g) => [g]) };
+  var WORDS = {
+    3: OSE,
+    5: [["い", 165, 290, 220, -0.14], ["ま", 380, 225, 220, 0.04], ["押", 180, 625, 240, -0.08], ["せ", 500, 635, 225, 0.05], ["！", 760, 580, 280, 0.14]],
+    6: [["ボ", 158, 290, 200, -0.14], ["タ", 350, 232, 200, -0.05], ["ン", 550, 232, 200, 0.05], ["を", 742, 295, 180, 0.14], ["押", 240, 632, 240, -0.08], ["せ", 660, 632, 235, 0.06]],
+    7: [["ボ", 158, 290, 200, -0.14], ["タ", 350, 232, 200, -0.05], ["ン", 550, 232, 200, 0.05], ["を", 742, 295, 180, 0.14], ["押", 190, 632, 235, -0.08], ["せ", 500, 638, 225, 0.05], ["！", 760, 590, 280, 0.14]]
+  };
   var LCD = { x: 62, w: 776, bottom: 738 };
   var REEL = [[1, 2, 0, 4, 1, 3], [2, 1, 4, 0, 3, 1], [4, 1, 2, 1, 0, 3]];
   function slot(c2, v, b, q, screen) {
@@ -2823,9 +2811,9 @@
       const BG = [["#e8308a", "#ff6fb4"], ["#ff7a1e", "#ffb04a"], ["#1fa7a0", "#5fd8cc"], ["#6a3fd0", "#9a78f0"]][Math.floor(t.lb / 4) % 4];
       fill(c2, v, hot > 0 ? BG[0] : "#33205f");
       rays(c2, v, 450, 400, b * 0.12, hot > 0 ? BG[1] : "#402a75", 18);
-      const intro = !t.fast && t.lb < 3.8;
+      const intro = !t.fast && t.lb < 7.6;
       if (intro) for (const [i, s] of ["上乗せ", "チャンス！"].entries()) {
-        const d = t.lb - i * 1, x = 1 - ease((t.lb - 3.4) / 0.35);
+        const d = t.lb - i * 2, x = 1 - ease((t.lb - 7.1) / 0.35);
         if (d > 0) at(c2, 450, 290 + i * 190, (d < 0.12 ? lerp(2.4, 1, d / 0.12) : 1 + 0.06 * jolt((d - 0.12) * BEAT, 34, 9)) * x, -0.06, () => {
           text(c2, s, 0, 0, 170 - i * 34, INK, 46);
           text(c2, s, 0, 0, 170 - i * 34, i ? "#ffe45c" : "#ff6fb4", 20, "#fffaf0");
@@ -2855,7 +2843,7 @@
         c2.fillRect(X0, Y0, W, H);
         c2.restore();
       }
-      const cuts = !slash ? [] : G.map((q, i) => ({ s: CUTS[i % 6], d: b - q.p.cue, gone: end(q) })).filter((x) => x.d >= 0 && b < x.gone + 0.14);
+      const cuts = !slash ? [] : G.map((q, i) => ({ s: CUTS[i % 7], d: b - q.p.cue, gone: end(q) })).filter((x) => x.d >= 0 && b < x.gone + 0.14);
       if (mono > 0) for (const { s, d, gone } of cuts.slice(-2)) slip(c2, s[0], s[1], s[2], 34 * out(d / 0.12) * (1 - clamp((b - gone) / 0.14)));
       for (const { s, d, gone } of cuts) at(c2, s[0], s[1], 1, s[2], () => {
         const w = (1 - clamp((b - gone) / 0.14)) * (7 + 34 * (1 - ease(d / 0.35))), L = 1500, x0 = lerp(-L, L, clamp(d / 0.1));
@@ -2870,7 +2858,7 @@
       });
       const Y = 455, R = 200, nx = G.find((q) => b <= end(q) && !q.a.ok), leave = 1 - ease((over - 0.35) / 0.25), close = (q) => soon(t, q.a, Math.min(1, q === G[0] ? 1 : q.p.beat - G[G.indexOf(q) - 1].p.beat));
       if (G.length && leave > 0) {
-        const d0 = b - G[0].p.cue, u = G.filter((q) => q.a.ok).pop(), near = nx ? close(nx) : 0, words = WORDS[G.length] ?? G.map(() => OSE);
+        const d0 = b - G[0].p.cue, u = G.filter((q) => q.a.ok).pop(), near = nx ? close(nx) : 0, words = WORDS[G.length];
         if (near > 0) at(c2, 450, Y, 1, 0, () => {
           const q = 60 + 170 * (1 - near);
           shape(c2, null, 22, () => slab(c2, R + q, R * 0.42 + q));
@@ -2881,16 +2869,14 @@
         G.forEach((q, i) => {
           const d = b - q.p.cue, n = q === nx ? close(q) : 0, gone = q.a.ok ? (b - q.a.at) / 0.4 : 0, drop = q.a.ok ? 0 : clamp((b - q.a.dead) / 0.4);
           if (d < 0 || gone >= 1 || drop >= 1) return;
-          for (const [w, x, y, size, tilt] of words[i]) {
-            const s = (d < 0.12 ? lerp(2.6, 1, d / 0.12) : 1 + 0.08 * jolt((d - 0.12) * BEAT, 36, 10)) * (1 + 0.14 * n * n + 0.7 * gone), g2 = out(gone);
-            c2.save();
-            c2.globalAlpha *= 1 - Math.max(gone, drop);
-            at(c2, x + (x - 450) * 0.9 * g2, y + (y - Y) * 0.9 * g2 + 160 * drop * drop, s, tilt * (1 + 3 * g2) + 0.5 * drop, () => {
-              text(c2, w, 0, 0, size, INK, size * 0.24);
-              text(c2, w, 0, 0, size, hex("#c9cde2", "#ff3b3b", drop > 0 ? 0 : lit), size * 0.09, hex("#5a6088", "#ffe45c", drop > 0 ? 0 : lit));
-            });
-            c2.restore();
-          }
+          const [w, x, y, size, tilt] = words[i], s = (d < 0.12 ? lerp(2.6, 1, d / 0.12) : 1 + 0.08 * jolt((d - 0.12) * BEAT, 36, 10)) * (1 + 0.14 * n * n + 0.7 * gone), g2 = out(gone);
+          c2.save();
+          c2.globalAlpha *= 1 - Math.max(gone, drop);
+          at(c2, x + (x - 450) * 0.9 * g2, y + (y - Y) * 0.9 * g2 + 160 * drop * drop, s, tilt * (1 + 3 * g2) + 0.5 * drop, () => {
+            text(c2, w, 0, 0, size, INK, size * 0.24);
+            text(c2, w, 0, 0, size, hex("#c9cde2", "#ff3b3b", drop > 0 ? 0 : lit), size * 0.09, hex("#5a6088", "#ffe45c", drop > 0 ? 0 : lit));
+          });
+          c2.restore();
         });
       }
       if (mono <= 0) number();
@@ -4477,7 +4463,7 @@
   function hud(c2, v, s, b) {
     const ch2 = s.chart, wide = v.x1 - v.x0 > 1500, W = wide ? 1e3 : 860, x0 = wide ? clamp(v.x1 - 60 - W, 450 - W / 2, 1240) : 450 - W / 2, H = 88, gap = 12;
     const you = v.y1 - (wide ? 78 : Math.max(96, Math.min(180, (v.y1 - 1130) * 0.5))), demo = you - H - gap, line = x0 + 232, step = 92, x = (q) => line + (q - b) * step, seen = (q) => q > b - 1.6 && q < b + 9;
-    const near = (q) => Math.max(0, 1 - Math.abs(b - q - 0.08) * 4), on = ch2.phrases.some((p2) => p2.you.some(([f, e]) => b >= f && b < e)), show = shown(ch2).filter((q) => seen(q.b)), notes = ch2.notes.filter((n) => !n.demo && seen(n.tap)), model = ch2.notes.find((n) => n.demo), solo = !!model && b > model.tap + 0.7;
+    const near = (q) => Math.max(0, 1 - Math.abs(b - q - 0.08) * 4), on = ch2.phrases.some((p2) => p2.you.some(([f, e]) => b >= f && b < e)), show = shown(ch2).filter((q) => seen(q.b)), notes = ch2.notes.filter((n) => !n.demo && seen(n.tap)), models = ch2.notes.filter((n) => n.demo), model = models.find((n) => b < n.tap + 0.45) ?? models[models.length - 1], solo = !!model && b > models[models.length - 1].tap + 0.7;
     const lane = (y, back, draw) => {
       shape(c2, back, 8, () => c2.roundRect(x0, y - H / 2, W, H, 26));
       c2.save();
@@ -4699,7 +4685,7 @@
     if (state !== "play") return;
     const perf = stamp > 0 && Math.abs(performance.now() - stamp) < 500 ? stamp : performance.now(), b = beatAt(perf), ch2 = sim.chart;
     if (b < ch2.begin + 1) return;
-    if (b > ch2.finale && b < ch2.finale + 4) {
+    if (b > ch2.finale && b < ch2.finale + 4 && !ch2.notes.some((n) => Math.abs(n.tap - b) * BEAT <= WHIFF)) {
       snd.hit("clap", 0.6);
       return;
     }
