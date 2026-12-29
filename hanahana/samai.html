@@ -87,6 +87,11 @@ details[open] summary::after{content:'－'}
 .fold{padding:0 2px 20px;font-size:14px;color:#c4beb7}
 .fold p+p,.fold dl+p{margin-top:10px}
 .fold dt{font-weight:700;color:var(--text);margin-top:8px}
+.acc{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
+.acc caption{text-align:left;font-weight:700;color:var(--text);padding-bottom:6px}
+.acc th,.acc td{padding:9px 0;border-top:1px solid var(--border);text-align:left;font-weight:400;color:var(--text)}
+.acc td{text-align:right;font-weight:700}
+.acc .ref th,.acc .ref td{border-top-color:#5a5a5a}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
 .chips span{font-size:12px;background:var(--surface-2);border-radius:6px;padding:3px 9px}
 .site-nav{border-top:1px solid var(--border);padding:34px 24px 40px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
@@ -159,6 +164,15 @@ footer{border-top:1px solid var(--border);padding:28px 24px;text-align:center;fo
     <p>AT機のG数は、データの元によって数え方が違います。同じ台でも、型が違うと推定する差枚が大きく変わります。</p>
     <dl><dt>通常G型</dt><dd>AT中のG数を含まない</dd><dt>AT込み型</dt><dd>AT中のG数も含む</dd><dt>計算型</dt><dd>AT中のG数を差枚から計算して足している</dd></dl>
     <p>型は、当たり回数に対するG数の多さを機種ごとに比べて推測します。AT機が20台で約9割、35台以上で95%以上当たります。型は店によっても変わるので、1つの店ずつ貼ってください。</p>
+    <table class="acc">
+      <caption>その機種だけを10台入れたときの、型の正解率</caption>
+      <tr><th>カバネリ 海門決戦</th><td>96%</td></tr>
+      <tr><th>攻殻機動隊</th><td>90%</td></tr>
+      <tr><th>モンスターハンターライズ</th><td>85%</td></tr>
+      <tr><th>東京喰種</th><td>84%</td></tr>
+      <tr><th>ゴッドイーター リザレクション</th><td>82%</td></tr>
+      <tr class="ref"><th>いろいろなAT機を混ぜて10台</th><td>83%</td></tr>
+    </table>
   </div></details>
   <details><summary>対応機種</summary><div class="fold" id="machines"></div></details>
 </main>
