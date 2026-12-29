@@ -6,6 +6,10 @@
   <title>Death Impact / 煉獄小僧 | Sparebeat 創作譜面</title>
   <meta name="description" content="ブラウザ音楽ゲーム「Sparebeat（スペアビート）」の創作譜面「Death Impact」。このページでそのままプレイできます。">
   <link rel="canonical" href="https://gureslot.github.io/hanahana/sparebeat/d_impact.html">
+  <script>
+    // Sparebeatのタイムラインは埋め込み元のURLごとに分かれるので、URLを正規の形にそろえる
+    if (location.origin === "https://gureslot.github.io") history.replaceState(null, "", document.querySelector('link[rel="canonical"]').href + location.hash);
+  </script>
   <meta property="og:title" content="Death Impact / 煉獄小僧 | Sparebeat 創作譜面">
   <meta property="og:description" content="ブラウザ音楽ゲーム「Sparebeat（スペアビート）」の創作譜面「Death Impact」。このページでそのままプレイできます。">
   <meta property="og:image" content="https://gureslot.github.io/hanahana/header.jpg">
@@ -69,6 +73,16 @@
       background:#ff2a6d;
       color:#000;
     }
+
+    .timeline{
+      display:block;
+      width:100%;
+      max-width:960px;
+      height:400px;
+      margin:24px auto 0;
+      border:0;
+      background:#fff;
+    }
   </style>
 </head>
 
@@ -77,7 +91,7 @@
 
   <div class="app-wrap">
     <div id="app-wrapper">
-      <iframe id="sparebeat" src="https://sparebeat.com/embed/" frameborder="0"></iframe>
+      <iframe id="sparebeat" referrerpolicy="no-referrer-when-downgrade" src="https://sparebeat.com/embed/" frameborder="0"></iframe>
     </div>
   </div>
 
@@ -135,6 +149,8 @@
       }
     });
   </script>
+
+  <iframe class="timeline" src="https://sparebeat.com/embed/timeline/dda44da08932130416a6880d33eb2356" title="この曲のタイムライン" loading="lazy"></iframe>
 
   <div class="back">
     <a href="../sparebeat.html">一覧へ戻る</a>
