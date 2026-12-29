@@ -64,11 +64,12 @@ h2{font-size:14px;font-weight:700;margin-bottom:12px}
 .mrow b{text-align:right;font-size:16px}
 .mrow[aria-pressed=true]{background:#2b2b2b;box-shadow:-8px 0 0 #2b2b2b,8px 0 0 #2b2b2b}
 .few{font-size:12px;color:var(--muted);border-top:1px solid var(--border);padding:16px 0 6px}
-#mbox{margin-bottom:20px}
+.stats:has(+[hidden]){margin-bottom:0}
 #mbox h2{margin-bottom:8px}
 #mbox .link{width:100%;min-height:44px;border-top:1px solid var(--border);text-align:center}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:4px}
 select{min-height:44px;background:#0b0b0b;border:1px solid var(--border);border-radius:10px;padding:0 12px;font-size:14px;min-width:0}
+#fd{width:100%;margin-bottom:18px}
 .tools select{flex:1 1 130px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--border);padding:14px 0 13px}
 .row:first-child{border-top:0}
@@ -145,10 +146,14 @@ footer{border-top:1px solid var(--border);padding:28px 24px;text-align:center;fo
   </section>
 
   <section class="panel" id="resBox" hidden>
+    <select id="fd" aria-label="日付で絞る" hidden></select>
     <div class="stats" id="stats"></div>
     <div id="mbox"></div>
+  </section>
+
+  <section class="panel" id="listBox" hidden>
+    <h2>1台ごとの推定差枚</h2>
     <div class="tools">
-      <select id="fd" aria-label="日付で絞る" hidden></select>
       <select id="so" aria-label="並び順"></select>
     </div>
     <div id="list"></div>
@@ -395,7 +400,7 @@ function machines(){
   if(l.length>7){const b=el('button','link',openAll?'上位だけにする':`残り${l.length-top.length}機種を見る`);b.onclick=()=>{openAll=!openAll;draw()};box.append(b)}
 }
 function draw(){
-  $('resBox').hidden=!done.length;if(!done.length)return;
+  $('resBox').hidden=$('listBox').hidden=!done.length;if(!done.length)return;
   if(!ofDay().some(r=>r.m.n===fm))fm='';
   const a=view(),max=Math.max(1000,...a.map(r=>Math.max(Math.abs(r.lo),Math.abs(r.hi),Math.abs(r.y||0)))),x=v=>50+v/max*50;
   const avg=mean(a);
